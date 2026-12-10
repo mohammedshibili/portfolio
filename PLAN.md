@@ -22,9 +22,16 @@
 > - Scaffolded component shells in `src/components/`: `Navbar.astro`, `Hero.astro`, `Projects.astro`, `Skills.astro`, `Contact.astro`, and `Footer.astro`, wired into `src/pages/index.astro`.
 > - Next up (Phase 2): Design and implement component layouts/tokens in Tailwind CSS, and populate `src/data/portfolio.ts`.
 
-### Phase 2: UI Design & Content Integration (Claude Code)
-- [ ] Build `BaseLayout.astro`, `Hero.astro`, `Projects.astro`, `Skills.astro`, `Contact.astro`
-- [ ] Populate `src/data/portfolio.ts`
+### Phase 2: UI Design & Content Integration (Reassigned from Claude Code → Google Antigravity)
+- [x] Build `BaseLayout.astro`, `Hero.astro`, `Projects.astro`, `Skills.astro`, `Contact.astro`
+- [x] Populate `src/data/portfolio.ts`
+
+> **Handoff Note (Antigravity → ChatGPT Codex):**
+> Phase 2 was reassigned to Antigravity and completed.
+> - `src/data/portfolio.ts` exports strongly-typed `profile`, `projects`, `skills`, and `socials` populated with clear `{{TOKEN}}` placeholders.
+> - `src/layouts/BaseLayout.astro` implements the dark theme (`bg-zinc-950 text-zinc-100`), skip-to-content link, sticky/blurred `<header>` (`Navbar.astro`), `<main>` container (`max-w-5xl mx-auto px-4 sm:px-6 lg:px-8`), and `<footer>` (`Footer.astro`).
+> - Implemented `Hero.astro`, `Projects.astro`, `Skills.astro`, and `Contact.astro` (including copy-to-clipboard feedback and social icon links) and assembled in `src/pages/index.astro`.
+> - Next up (Phase 3): Audit semantic HTML / WCAG AA contrast / `aria-*` labels, inject OpenGraph/Twitter/JSON-LD metadata, and verify clean `npm run build`.
 
 ### Phase 3: Code Quality, Accessibility & SEO Audit (ChatGPT Codex)
 - [ ] Audit semantic HTML, aria labels, WCAG AA contrast

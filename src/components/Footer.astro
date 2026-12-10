@@ -1,7 +1,17 @@
 ---
-// Footer component scaffold — to be designed and populated in Phase 2.
+import { profile } from '../data/portfolio';
+
+const currentYear = new Date().getFullYear();
 ---
 
-<footer>
-  <!-- PLACEHOLDER: FOOTER -->
-</footer>
+<div class="flex flex-col items-center justify-between gap-4 py-8 text-sm text-zinc-400 sm:flex-row">
+  <p>
+    &copy; {currentYear} {profile.name}. Built with Astro &amp; Tailwind CSS.
+  </p>
+  <a
+    href="#hero"
+    class="rounded-md px-2 py-1 text-zinc-400 transition-colors hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+  >
+    Back to top &uarr;
+  </a>
+</div>

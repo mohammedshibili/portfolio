@@ -1,7 +1,40 @@
 ---
-// Skills section scaffold — to be designed and populated in Phase 2.
+import { skills, type Skill, type SkillCategory } from '../data/portfolio';
+
+const categories: SkillCategory[] = ['Frontend', 'Backend', 'Tools & Cloud'];
+
+const groupedSkills = categories.map((category) => ({
+  category,
+  items: skills.filter((skill: Skill) => skill.category === category),
+}));
 ---
 
-<section id="skills">
-  <!-- PLACEHOLDER: SKILLS_CONTENT -->
+<section id="skills" aria-labelledby="skills-heading" class="border-t border-zinc-800/80 py-16 sm:py-20">
+  <div class="flex flex-col gap-2">
+    <h2 id="skills-heading" class="text-2xl font-bold tracking-tight text-zinc-100 sm:text-3xl">
+      Skills &amp; Stack
+    </h2>
+    <p class="text-sm text-zinc-400 sm:text-base">
+      Core technologies and tooling across frontend, backend, and cloud workflows.
+    </p>
+  </div>
+
+  <div class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    {
+      groupedSkills.map(({ category, items }) => (
+        <div class="min-w-0 rounded-xl border border-zinc-800 bg-zinc-900/40 p-6">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-emerald-400">
+            {category}
+          </h3>
+          <ul aria-label={`${category} skills`} class="mt-4 flex flex-wrap gap-2">
+            {items.map((skill) => (
+              <li class="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-sm font-medium text-zinc-200 transition-colors hover:border-zinc-700 hover:text-zinc-100">
+                {skill.name}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
 </section>

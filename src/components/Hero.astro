@@ -1,7 +1,60 @@
 ---
-// Hero section scaffold — to be designed and populated in Phase 2.
+import { profile } from '../data/portfolio';
 ---
 
-<section id="hero">
-  <!-- PLACEHOLDER: HERO_CONTENT -->
+<section id="hero" aria-labelledby="hero-heading" class="py-16 sm:py-24 lg:py-32">
+  <div class="max-w-3xl">
+    <div class="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/70 px-3.5 py-1 text-xs font-medium text-zinc-300">
+      <span aria-hidden="true" class="h-2 w-2 rounded-full bg-emerald-400"></span>
+      <span>{profile.availability}</span>
+      <span aria-hidden="true" class="text-zinc-600">&bull;</span>
+      <span>{profile.location}</span>
+    </div>
+
+    <h1
+      id="hero-heading"
+      class="mt-6 break-words text-4xl font-bold tracking-tight text-zinc-100 sm:text-5xl lg:text-6xl"
+    >
+      Hi, I'm{' '}
+      <span class="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
+        {profile.name}
+      </span>
+    </h1>
+
+    <p class="mt-4 text-xl font-medium text-zinc-300 sm:text-2xl">
+      {profile.role}
+    </p>
+
+    <p class="mt-6 max-w-2xl text-base leading-relaxed text-zinc-400 sm:text-lg">
+      {profile.bio}
+    </p>
+
+    <div class="mt-8 flex flex-wrap items-center gap-4">
+      <a
+        href="#projects"
+        class="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-zinc-950 transition-colors hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+      >
+        <span>View Projects</span>
+        <svg
+          aria-hidden="true"
+          class="h-4 w-4"
+          viewBox="0 0 20 20"
+          fill="currentColor"
+        >
+          <path
+            fill-rule="evenodd"
+            d="M10 3a.75.75 0 0 1 .75.75v10.638l3.96-4.158a.75.75 0 1 1 1.08 1.04l-5.25 5.5a.75.75 0 0 1-1.08 0l-5.25-5.5a.75.75 0 1 1 1.08-1.04l3.96 4.158V3.75A.75.75 0 0 1 10 3Z"
+            clip-rule="evenodd"
+          />
+        </svg>
+      </a>
+
+      <a
+        href="#contact"
+        class="inline-flex items-center justify-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/60 px-5 py-2.5 text-sm font-medium text-zinc-100 transition-colors hover:border-zinc-700 hover:bg-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+      >
+        Get in Touch
+      </a>
+    </div>
+  </div>
 </section>
