@@ -11,9 +11,16 @@
 - [x] Establish `AGENTS.md`, `CLAUDE.md`, and `PLAN.md`
 
 ### Phase 1: Tech Stack & Scaffolding (Google Antigravity)
-- [ ] Scaffold Astro project (static output mode, strict TypeScript)
-- [ ] Configure Tailwind CSS integration
-- [ ] Set up `src/styles/global.css` and component directories
+- [x] Scaffold Astro project (static output mode, strict TypeScript)
+- [x] Configure Tailwind CSS integration
+- [x] Set up `src/styles/global.css` and component directories
+
+> **Handoff Note (Antigravity → Claude Code):**
+> Astro (`output: 'static'`, strict TypeScript) and Tailwind CSS v4 (`@tailwindcss/vite`) are configured and verified.
+> - `src/layouts/BaseLayout.astro` imports `src/styles/global.css` (with `@layer base` smooth scrolling + reduced-motion fallback).
+> - `src/data/portfolio.ts` exports strongly-typed `Profile`, `Project`, `Skill`, and `SocialLink` interfaces plus empty/placeholder exports ready to populate.
+> - Scaffolded component shells in `src/components/`: `Navbar.astro`, `Hero.astro`, `Projects.astro`, `Skills.astro`, `Contact.astro`, and `Footer.astro`, wired into `src/pages/index.astro`.
+> - Next up (Phase 2): Design and implement component layouts/tokens in Tailwind CSS, and populate `src/data/portfolio.ts`.
 
 ### Phase 2: UI Design & Content Integration (Claude Code)
 - [ ] Build `BaseLayout.astro`, `Hero.astro`, `Projects.astro`, `Skills.astro`, `Contact.astro`
