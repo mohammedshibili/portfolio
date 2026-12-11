@@ -1,4 +1,4 @@
-/**
+ 	/**
  * Portfolio domain data contracts and template token placeholders.
  * Replace `{{TOKEN}}` placeholders with final profile, project, skill, and social content.
  */
@@ -11,119 +11,276 @@ export interface SocialLink {
   url: string;
 }
 
+
 export interface Profile {
   name: string;
-  role: string;
-  tagline: string;
-  bio: string;
-  email: string;
+  title: string;
   location: string;
-  availability: string;
+  email: string;
+  bio: string;
+  certifications: string[];
 }
 
 export interface Project {
-  id: string;
   title: string;
   description: string;
   tags: string[];
-  repoUrl?: string;
+  githubUrl?: string;
   liveUrl?: string;
-  year?: string;
-  featured?: boolean;
 }
 
-export type SkillCategory = 'Frontend' | 'Backend' | 'Tools & Cloud';
+export interface SkillGroup {
+  category: string;
+  items: string[];
+}
 
-export interface Skill {
+export interface SocialLink {
   name: string;
-  category: SkillCategory;
+  url: string;
+  icon: string;
 }
 
 export const profile: Profile = {
-  name: '{{USER_NAME}}',
-  role: '{{USER_TITLE}}',
-  tagline: '{{USER_TAGLINE}}',
-  bio: '{{USER_BIO}}',
-  email: '{{USER_EMAIL}}',
-  location: '{{USER_LOCATION}}',
-  availability: '{{USER_AVAILABILITY}}',
+  name: "Mohammed Shibili Basheer",
+  title: "Network Security & Cloud Infrastructure Engineer",
+  location: "Dubai, UAE",
+  email: "shibili227@gmail.com",
+  bio: "Network Security and Cloud Infrastructure Engineer with hands-on experience in enterprise firewall administration, multi-site network infrastructure, cloud computing, identity and access management, and cybersecurity operations. Experienced in Fortinet and Sophos security solutions, Microsoft Azure, AWS, Microsoft Sentinel SIEM, and endpoint management. Skilled in infrastructure optimization, security monitoring, IT automation, and supporting enterprise compliance requirements. CCNA, AZ-104, and MD-102 certified, with multiple Best Performer recognitions for technical excellence and operational contributions.",
+  certifications: [
+    "Cisco Certified Network Associate (CCNA)",
+    "Microsoft Certified: Azure Administrator Associate (AZ-104)",
+    "Microsoft 365 Certified: Endpoint Administrator Associate (MD-102)",
+  ],
 };
 
 export const projects: Project[] = [
   {
-    id: 'project-1',
-    title: '{{PROJECT_1_NAME}}',
-    description: '{{PROJECT_1_DESCRIPTION}}',
-    tags: ['{{PROJECT_1_TECH_1}}', '{{PROJECT_1_TECH_2}}', '{{PROJECT_1_TECH_3}}'],
-    repoUrl: 'https://github.com/{{GITHUB_USERNAME}}/{{PROJECT_1_SLUG}}',
-    liveUrl: 'https://{{PROJECT_1_DOMAIN}}',
-    year: '{{PROJECT_1_YEAR}}',
-    featured: true,
+    title: "Enterprise Network Security & Multi-Site Infrastructure",
+    description:
+      "Administered enterprise Fortinet FortiGate and Sophos firewalls across multiple network environments with privileged administrative access. Managed firewall security policies, SD-WAN, High Availability (HA), traffic shaping, network segmentation, wireless infrastructure, and SSL/IPsec VPN connectivity. Performed firmware upgrades, network troubleshooting, security log analysis, and infrastructure optimization to maintain operational reliability.",
+    tags: [
+      "Fortinet FortiGate",
+      "Sophos Firewall",
+      "SD-WAN",
+      "High Availability",
+      "Network Security",
+      "IPsec/SSL VPN",
+      "VLANs",
+    ],
   },
   {
-    id: 'project-2',
-    title: '{{PROJECT_2_NAME}}',
-    description: '{{PROJECT_2_DESCRIPTION}}',
-    tags: ['{{PROJECT_2_TECH_1}}', '{{PROJECT_2_TECH_2}}', '{{PROJECT_2_TECH_3}}'],
-    repoUrl: 'https://github.com/{{GITHUB_USERNAME}}/{{PROJECT_2_SLUG}}',
-    liveUrl: 'https://{{PROJECT_2_DOMAIN}}',
-    year: '{{PROJECT_2_YEAR}}',
-    featured: true,
+    title: "Microsoft Sentinel SIEM & Security Monitoring",
+    description:
+      "Deployed and configured Microsoft Sentinel for centralized security monitoring and log analytics. Implemented a Linux-based Syslog server on Microsoft Azure to collect and forward network firewall and endpoint security telemetry. Configured analytics rules, security alerts, and log management processes to improve security visibility and threat detection capabilities.",
+    tags: [
+      "Microsoft Sentinel",
+      "SIEM",
+      "Azure Virtual Machines",
+      "Linux Syslog",
+      "Log Analytics",
+      "Threat Detection",
+      "KQL",
+    ],
   },
   {
-    id: 'project-3',
-    title: '{{PROJECT_3_NAME}}',
-    description: '{{PROJECT_3_DESCRIPTION}}',
-    tags: ['{{PROJECT_3_TECH_1}}', '{{PROJECT_3_TECH_2}}', '{{PROJECT_3_TECH_3}}'],
-    repoUrl: 'https://github.com/{{GITHUB_USERNAME}}/{{PROJECT_3_SLUG}}',
-    liveUrl: 'https://{{PROJECT_3_DOMAIN}}',
-    year: '{{PROJECT_3_YEAR}}',
+    title: "Multi-Cloud Infrastructure & Virtual Desktop Solutions",
+    description:
+      "Administered Microsoft Azure and AWS cloud environments, supporting virtual machines, cloud networking, security configurations, and virtual desktop infrastructure. Managed Windows 365 Cloud PCs and Amazon WorkSpaces, evaluated Azure Virtual Desktop, and troubleshot connectivity, authentication, and performance issues across cloud-hosted environments.",
+    tags: [
+      "Microsoft Azure",
+      "AWS",
+      "Windows 365",
+      "Amazon WorkSpaces",
+      "Azure Virtual Desktop",
+      "Cloud Networking",
+      "Azure Virtual Network",
+    ],
   },
   {
-    id: 'project-4',
-    title: '{{PROJECT_4_NAME}}',
-    description: '{{PROJECT_4_DESCRIPTION}}',
-    tags: ['{{PROJECT_4_TECH_1}}', '{{PROJECT_4_TECH_2}}', '{{PROJECT_4_TECH_3}}'],
-    repoUrl: 'https://github.com/{{GITHUB_USERNAME}}/{{PROJECT_4_SLUG}}',
-    liveUrl: 'https://{{PROJECT_4_DOMAIN}}',
-    year: '{{PROJECT_4_YEAR}}',
+    title: "Identity, Access Management & Endpoint Security",
+    description:
+      "Administered Microsoft Entra ID, Microsoft Intune, Microsoft 365, and enterprise endpoint security solutions. Managed user identities, device enrollment, Conditional Access, authentication policies, endpoint compliance, and security configurations. Investigated endpoint incidents, application failures, and system crashes using advanced diagnostic tools.",
+    tags: [
+      "Microsoft Entra ID",
+      "Microsoft Intune",
+      "Conditional Access",
+      "Identity & Access Management",
+      "Endpoint Security",
+      "Microsoft 365",
+      "WinDbg",
+    ],
+  },
+  {
+    title: "IT Helpdesk & Workflow Automation",
+    description:
+      "Designed and developed IT service management workflows using Microsoft Power Platform. Implemented automated ticket assignment, classification, escalation, and resolution workflows through Power Automate, Microsoft Teams Adaptive Cards, and SharePoint. Prototyped a role-based Power Apps helpdesk application with SLA tracking, operational dashboards, and automated notifications.",
+    tags: [
+      "Power Automate",
+      "Power Apps",
+      "SharePoint",
+      "Microsoft Teams",
+      "Adaptive Cards",
+      "JSON",
+      "IT Automation",
+      "ITSM",
+    ],
+  },
+  {
+    title: "Hybrid Identity & Cloud Architecture Design",
+    description:
+      "Designed and documented a proposed hybrid identity architecture integrating Windows Server 2022 Active Directory with Microsoft Entra ID using Microsoft Entra Connect. Evaluated organizational units, identity synchronization, device management, licensing requirements, and deployment considerations. Conducted a separate proof-of-concept and cost analysis for an AWS-hosted Squid proxy solution.",
+    tags: [
+      "Windows Server 2022",
+      "Active Directory",
+      "Microsoft Entra Connect",
+      "Hybrid Identity",
+      "AWS Lightsail",
+      "Squid Proxy",
+      "Architecture Design",
+    ],
+  },
+  {
+    title: "Infrastructure Reporting & Process Automation",
+    description:
+      "Developed automated infrastructure tracking, operational reporting, and IT inventory management solutions using Microsoft Excel, SharePoint, and Power Automate. Streamlined recurring security reporting and administrative workflows to improve operational efficiency and documentation consistency.",
+    tags: [
+      "Microsoft Excel",
+      "Power Automate",
+      "SharePoint",
+      "Reporting",
+      "Infrastructure Management",
+      "Process Automation",
+    ],
+  },
+  {
+    title: "Python Data Processing Module",
+    description:
+      "Developed a Python-based data processing module using structured programming, algorithms, and data structures to streamline data transformation and analysis workflows.",
+    tags: [
+      "Python",
+      "Data Structures",
+      "Algorithms",
+      "Data Processing",
+    ],
+    githubUrl: "https://github.com/mohammedshibili",
   },
 ];
 
-export const skills: Skill[] = [
-  { name: '{{SKILL_FRONTEND_1}}', category: 'Frontend' },
-  { name: '{{SKILL_FRONTEND_2}}', category: 'Frontend' },
-  { name: '{{SKILL_FRONTEND_3}}', category: 'Frontend' },
-  { name: '{{SKILL_FRONTEND_4}}', category: 'Frontend' },
-  { name: '{{SKILL_BACKEND_1}}', category: 'Backend' },
-  { name: '{{SKILL_BACKEND_2}}', category: 'Backend' },
-  { name: '{{SKILL_BACKEND_3}}', category: 'Backend' },
-  { name: '{{SKILL_BACKEND_4}}', category: 'Backend' },
-  { name: '{{SKILL_TOOLS_1}}', category: 'Tools & Cloud' },
-  { name: '{{SKILL_TOOLS_2}}', category: 'Tools & Cloud' },
-  { name: '{{SKILL_TOOLS_3}}', category: 'Tools & Cloud' },
-  { name: '{{SKILL_TOOLS_4}}', category: 'Tools & Cloud' },
+export const skills: SkillGroup[] = [
+  {
+    category: "Network Security & Firewalls",
+    items: [
+      "Fortinet FortiGate",
+      "Sophos Firewall",
+      "Cisco ASA",
+      "Cisco Routing & Switching",
+      "Palo Alto Networks - Fundamentals",
+      "SD-WAN",
+      "High Availability (HA)",
+      "IPsec & SSL VPNs",
+      "Firewall Policy Administration",
+      "Network Segmentation & VLANs",
+      "Wireless Network Administration",
+      "TCP/IP, DNS & DHCP",
+      "Wireshark",
+    ],
+  },
+  {
+    category: "Cloud Infrastructure & Virtualization",
+    items: [
+      "Microsoft Azure",
+      "Amazon Web Services (AWS)",
+      "Azure Virtual Networks & NSGs",
+      "Azure Virtual Machines",
+      "AWS EC2, VPC & Lightsail",
+      "Cloud Networking",
+      "Windows 365 Cloud PC",
+      "Amazon WorkSpaces",
+      "Azure Virtual Desktop",
+      "Windows Server 2022",
+      "Linux Administration",
+    ],
+  },
+  {
+    category: "Cybersecurity & SIEM",
+    items: [
+      "Microsoft Sentinel",
+      "Azure Log Analytics",
+      "Linux Syslog",
+      "Security Event Monitoring",
+      "Threat Detection & Alert Analysis",
+      "Endpoint Security",
+      "Security Policy Administration",
+      "Security Incident Troubleshooting",
+      "Kusto Query Language (KQL)",
+    ],
+  },
+  {
+    category: "Identity & Endpoint Management",
+    items: [
+      "Microsoft Entra ID",
+      "Microsoft Intune",
+      "Microsoft 365 Administration",
+      "Exchange Online",
+      "Conditional Access",
+      "Multi-Factor Authentication (MFA)",
+      "Identity & Access Management (IAM)",
+      "Active Directory Domain Services",
+      "Microsoft Entra Connect",
+      "Device Compliance & Configuration",
+    ],
+  },
+  {
+    category: "IT Automation & Diagnostics",
+    items: [
+      "PowerShell",
+      "Python",
+      "Microsoft Power Automate",
+      "Microsoft Power Apps",
+      "SharePoint Online",
+      "Microsoft Teams Adaptive Cards",
+      "JSON",
+      "Microsoft Excel Automation",
+      "WinDbg",
+      "Infrastructure Troubleshooting",
+      "IT Service Management",
+    ],
+  },
+  {
+    category: "Governance, Compliance & Documentation",
+    items: [
+      "ISO 27001",
+      "ISO 9001",
+      "SOC 2 Type II",
+      "HIPAA",
+      "Security Reporting",
+      "Infrastructure Documentation",
+      "Standard Operating Procedures (SOPs)",
+      "IT Asset Management",
+      "Cloud Cost Analysis",
+    ],
+  },
 ];
 
 export const socials: SocialLink[] = [
   {
-    platform: 'github',
-    label: 'GitHub',
-    url: 'https://github.com/{{GITHUB_USERNAME}}',
+    name: "LinkedIn",
+    url: "https://www.linkedin.com/in/mohammedxshibili/",
+    label: "linkedin",
   },
   {
-    platform: 'linkedin',
-    label: 'LinkedIn',
-    url: 'https://linkedin.com/in/{{LINKEDIN_USERNAME}}',
+    name: "GitHub",
+    url: "https://github.com/mohammedshibili",
+    label: "github",
   },
   {
-    platform: 'x',
-    label: 'X',
-    url: 'https://x.com/{{X_HANDLE}}',
+    name: "Email",
+    url: "mailto:shibili227@gmail.com",
+    label: "email",
   },
   {
-    platform: 'website',
-    label: 'Website',
-    url: 'https://{{USER_WEBSITE}}',
-  },
+    name: "WhatsApp",
+    url: "https://wa.me/+918606697810",
+    label: "whatsapp",
+  }
 ];
