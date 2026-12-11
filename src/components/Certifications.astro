@@ -1,44 +1,7 @@
 ---
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
 import { certifications } from '../data/portfolio';
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
-
-const resolvedCertifications = certifications.map((cert) => {
-  const hasLogoFile = cert.logo
-    ? existsSync(join(process.cwd(), 'public', cert.logo.replace(/^\//, '')))
-    : false;
-  const logoSrc = cert.logo ? `${basePath}${cert.logo}` : undefined;
-  return { ...cert, hasLogoFile, logoSrc };
-});
-
-const certificateGallery = [
-  {
-    title: 'Cisco Certified Network Associate (CCNA)',
-    issuer: 'Cisco',
-    file: 'ccna-certificate.png',
-    width: 600,
-    height: 600,
-    alt: 'Cisco Certified Network Associate (CCNA) official certification badge',
-  },
-  {
-    title: 'Microsoft 365 Certified: Endpoint Administrator Associate',
-    issuer: 'Microsoft · MD-102',
-    file: 'm365-endpoint-admin-certificate.png',
-    width: 600,
-    height: 600,
-    alt: 'Microsoft 365 Certified: Modern Desktop and Endpoint Administrator Associate official certification badge',
-  },
-  {
-    title: 'Microsoft Certified: Azure Administrator Associate',
-    issuer: 'Microsoft · AZ-104',
-    file: 'azure-admin-certificate.jpg',
-    width: 457,
-    height: 461,
-    alt: 'Microsoft Certified: Azure Administrator Associate official certification badge',
-  },
-];
 ---
 
 <section
@@ -46,127 +9,147 @@ const certificateGallery = [
   aria-labelledby="certifications-heading"
   class="border-t border-zinc-200 py-16 sm:py-20 dark:border-zinc-800/80"
 >
-  <div class="flex flex-col gap-2">
+  <div data-reveal class="flex flex-col gap-2">
+    <p class="font-mono text-xs font-medium uppercase tracking-widest text-teal-700 dark:text-emerald-400">
+      // 04. CREDENTIALS
+    </p>
     <h2 id="certifications-heading" class="text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-zinc-100">
       Certifications &amp; Credentials
     </h2>
     <p class="text-sm text-zinc-600 sm:text-base dark:text-zinc-400">
-      Industry-recognized certifications and specialized security training with verifiable credential IDs.
+      Industry-recognized vendor certifications. Select any credential to inspect verification IDs and scope.
     </p>
   </div>
 
-  <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
+  <div class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
     {
-      resolvedCertifications.map((cert) => (
-        <article class="flex min-w-0 flex-col justify-between rounded-xl border border-zinc-200 bg-white p-6 shadow-xs transition-colors hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/40 dark:shadow-none dark:hover:border-zinc-700 dark:hover:bg-zinc-900/70">
-          <div>
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex min-w-0 items-start gap-4">
-                <div class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50 p-1.5 dark:border-zinc-800 dark:bg-zinc-950">
-                  {cert.hasLogoFile && cert.logoSrc && (
-                    <img
-                      src={cert.logoSrc}
-                      alt={`${cert.title} badge`}
-                      width="48"
-                      height="48"
-                      loading="lazy"
-                      decoding="async"
-                      class="h-full w-full object-contain"
-                      onerror="this.hidden=true;this.nextElementSibling?.classList.remove('hidden')"
-                    />
-                  )}
-                  <svg
-                    aria-hidden="true"
-                    class:list={[
-                      'h-7 w-7 text-teal-600 dark:text-teal-400',
-                      cert.hasLogoFile ? 'hidden' : '',
-                    ]}
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.75"
-                  >
-                    {cert.badge === 'CCNA' ? (
-                      <>
-                        <circle cx="12" cy="12" r="9" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h8M12 8v8M9.5 9.5l5 5M14.5 9.5l-5 5" />
-                      </>
-                    ) : cert.badge.includes('MD-102') ? (
-                      <>
-                        <rect x="3" y="4" width="18" height="12" rx="2" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 20h8M12 16v4m-2.5-8.5 1.75 1.75 3.25-3.5" />
-                      </>
-                    ) : cert.badge.includes('AZ-104') ? (
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="M6.5 19h10.25a4.25 4.25 0 0 0 .64-8.45A5.5 5.5 0 0 0 6.8 9.2 3.75 3.75 0 0 0 6.5 19Z"
-                      />
-                    ) : (
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"
-                      />
-                    )}
-                  </svg>
-                </div>
+      certifications.map((cert, index) => {
+        const panelId = `cert-panel-${cert.id}`;
 
-                <div class="min-w-0">
-                  <p class="text-xs font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-400">
-                    {cert.issuer}
-                  </p>
-                  <h3 class="mt-1 break-words text-lg font-semibold leading-snug text-zinc-900 dark:text-zinc-100">
-                    {cert.title}
-                  </h3>
-                </div>
+        return (
+          <article
+            data-reveal
+            style={`--reveal-index: ${index};`}
+            class="card-glow flex min-w-0 flex-col justify-between rounded-xl border border-zinc-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/45 dark:shadow-none"
+          >
+            <div>
+              <div class="flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-lg border border-zinc-100 bg-white p-4 dark:border-zinc-800/80">
+                <img
+                  src={`${basePath}${cert.logo}`}
+                  alt={cert.alt}
+                  width={cert.width}
+                  height={cert.height}
+                  loading="lazy"
+                  decoding="async"
+                  class="max-h-full max-w-full object-contain"
+                />
               </div>
 
-              <span class="shrink-0 rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-xs font-medium text-teal-800 dark:border-teal-900/60 dark:bg-teal-950/50 dark:text-teal-300">
-                {cert.badge}
-              </span>
-            </div>
-          </div>
+              <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+                <span class="font-mono text-xs font-semibold uppercase tracking-wider text-teal-700 dark:text-emerald-400">
+                  {cert.issuer}
+                </span>
+                <span class="rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 font-mono text-xs font-medium text-teal-800 dark:border-teal-900/60 dark:bg-teal-950/50 dark:text-teal-300">
+                  {cert.badge}
+                </span>
+              </div>
 
-          <p class="mt-4 break-words border-t border-zinc-200/80 pt-3 font-mono text-xs leading-relaxed text-zinc-600 dark:border-zinc-800/70 dark:text-zinc-400">
-            {cert.detail}
-          </p>
-        </article>
-      ))
+              <h3 class="mt-2.5 break-words text-lg font-semibold leading-snug text-zinc-900 dark:text-zinc-100">
+                {cert.title}
+              </h3>
+            </div>
+
+            <div class="mt-4 border-t border-zinc-200/80 pt-3 dark:border-zinc-800/70">
+              <button
+                type="button"
+                data-cert-toggle
+                aria-expanded="false"
+                aria-controls={panelId}
+                class="flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left font-mono text-xs font-medium text-teal-700 transition-colors hover:bg-zinc-100 hover:text-teal-800 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-teal-600 dark:text-emerald-400 dark:hover:bg-zinc-800/70 dark:hover:text-emerald-300 dark:focus-visible:ring-emerald-400"
+              >
+                <span data-cert-toggle-label>Inspect Credential ID</span>
+                <svg
+                  aria-hidden="true"
+                  data-cert-chevron
+                  class="h-4 w-4 shrink-0 transition-transform duration-200"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+              </button>
+
+              <div
+                id={panelId}
+                data-cert-panel
+                aria-hidden="true"
+                class="cert-panel grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-300 ease-out"
+              >
+                <div class="overflow-hidden">
+                  <div class="mt-2 space-y-2 rounded-lg border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-zinc-950/80">
+                    <div class="space-y-1 font-mono text-xs text-zinc-700 dark:text-zinc-300">
+                      <p class="break-all">
+                        <span class="font-semibold text-zinc-900 dark:text-zinc-100">
+                          {cert.id === 'ccna' ? 'Cisco ID No.:' : 'Credential ID:'}
+                        </span>{' '}
+                        {cert.credentialId}
+                      </p>
+                      {cert.certNumber && (
+                        <p class="break-all">
+                          <span class="font-semibold text-zinc-900 dark:text-zinc-100">
+                            Certification No.:
+                          </span>{' '}
+                          {cert.certNumber}
+                        </p>
+                      )}
+                    </div>
+                    <p class="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+                      {cert.summary}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        );
+      })
     }
   </div>
-
-  <div class="mt-10">
-    <h3 class="text-sm font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-400">
-      Verified Credential Badges
-    </h3>
-
-    <div class="mt-4 grid grid-cols-1 gap-6 sm:grid-cols-3">
-      {
-        certificateGallery.map((item) => (
-          <figure class="flex min-w-0 flex-col rounded-xl border border-zinc-200 bg-white p-4 shadow-xs transition-colors hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-none dark:hover:border-zinc-700">
-            <div class="flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-lg border border-zinc-100 bg-white p-4 dark:border-zinc-800/80">
-              <img
-                src={`${basePath}/images/certifications/${item.file}`}
-                alt={item.alt}
-                width={item.width}
-                height={item.height}
-                loading="lazy"
-                decoding="async"
-                class="max-h-full max-w-full object-contain"
-              />
-            </div>
-            <figcaption class="mt-3 flex flex-col gap-0.5">
-              <span class="text-xs font-medium text-teal-700 dark:text-teal-400">
-                {item.issuer}
-              </span>
-              <span class="break-words text-sm font-semibold leading-snug text-zinc-900 dark:text-zinc-100">
-                {item.title}
-              </span>
-            </figcaption>
-          </figure>
-        ))
-      }
-    </div>
-  </div>
 </section>
+
+<script>
+  const toggles = document.querySelectorAll<HTMLButtonElement>('[data-cert-toggle]');
+
+  toggles.forEach((button) => {
+    const panelId = button.getAttribute('aria-controls');
+    const panel = panelId ? document.getElementById(panelId) : null;
+    const chevron = button.querySelector<SVGElement>('[data-cert-chevron]');
+    const label = button.querySelector<HTMLElement>('[data-cert-toggle-label]');
+
+    if (!panel) return;
+
+    button.addEventListener('click', () => {
+      const isOpen = button.getAttribute('aria-expanded') === 'true';
+      const nextOpen = !isOpen;
+
+      button.setAttribute('aria-expanded', String(nextOpen));
+      panel.setAttribute('aria-hidden', String(!nextOpen));
+      panel.classList.toggle('grid-rows-[1fr]', nextOpen);
+      panel.classList.toggle('grid-rows-[0fr]', !nextOpen);
+      panel.classList.toggle('opacity-100', nextOpen);
+      panel.classList.toggle('opacity-0', !nextOpen);
+
+      if (chevron) {
+        chevron.classList.toggle('rotate-180', nextOpen);
+      }
+
+      if (label) {
+        label.textContent = nextOpen ? 'Hide Credential ID' : 'Inspect Credential ID';
+      }
+    });
+  });
+</script>

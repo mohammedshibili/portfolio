@@ -3,7 +3,10 @@ import { projects } from '../data/portfolio';
 ---
 
 <section id="projects" aria-labelledby="projects-heading" class="border-t border-zinc-200 py-16 sm:py-20 dark:border-zinc-800/80">
-  <div class="flex flex-col gap-2">
+  <div data-reveal class="flex flex-col gap-2">
+    <p class="font-mono text-xs font-medium uppercase tracking-widest text-teal-700 dark:text-emerald-400">
+      // 02. DEPLOYMENTS
+    </p>
     <h2 id="projects-heading" class="text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-zinc-100">
       Selected Projects &amp; Experience
     </h2>
@@ -14,8 +17,12 @@ import { projects } from '../data/portfolio';
 
   <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
     {
-      projects.map((project) => (
-        <article class="group flex min-w-0 flex-col justify-between rounded-xl border border-zinc-200 bg-white p-6 shadow-xs transition-colors hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/40 dark:shadow-none dark:hover:border-zinc-700 dark:hover:bg-zinc-900/70">
+      projects.map((project, index) => (
+        <article
+          data-reveal
+          style={`--reveal-index: ${index % 4};`}
+          class="card-glow group flex min-w-0 flex-col justify-between rounded-xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/40 dark:shadow-none"
+        >
           <div>
             <h3 class="break-words text-lg font-semibold text-zinc-900 transition-colors group-hover:text-emerald-700 dark:text-zinc-100 dark:group-hover:text-emerald-400">
               {project.title}
@@ -27,7 +34,7 @@ import { projects } from '../data/portfolio';
 
             <ul role="list" aria-label={`${project.title} technologies`} class="mt-4 flex flex-wrap gap-2">
               {project.tags.map((tag) => (
-                <li class="rounded-full border border-zinc-200 bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-800 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300">
+                <li class="rounded-full border border-zinc-200 bg-zinc-100 px-2.5 py-0.5 font-mono text-xs font-medium text-zinc-800 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300">
                   {tag}
                 </li>
               ))}

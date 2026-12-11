@@ -34,11 +34,18 @@ export interface SocialLink {
 }
 
 export interface Certification {
+  id: string;
   title: string;
   issuer: string;
   detail: string;
+  credentialId: string;
+  certNumber?: string;
+  summary: string;
   badge: string;
-  logo?: string;
+  logo: string;
+  width: number;
+  height: number;
+  alt: string;
 }
 
 export interface Education {
@@ -295,31 +302,48 @@ export const socials: SocialLink[] = [
 
 export const certifications: Certification[] = [
   {
+    id: "ccna",
     title: "Cisco Certified Network Associate (CCNA)",
     issuer: "Cisco",
     detail: "Cisco ID No.: CSCO14508658",
+    credentialId: "CSCO14508658",
+    summary:
+      "Validates enterprise routing, switching, VLAN segmentation, IPsec/VPN connectivity, and foundational network security operations.",
     badge: "CCNA",
-    logo: "/badges/ccna.png",
+    logo: "/images/certifications/ccna-certificate.png",
+    width: 600,
+    height: 600,
+    alt: "Cisco Certified Network Associate (CCNA) official certification badge",
   },
   {
-    title: "Microsoft 365 Certified: Endpoint Administrator Associate",
+    id: "md-102",
+    title: "Microsoft 365 Certified: Endpoint Administrator Associate (MD-102)",
     issuer: "Microsoft",
     detail: "Credential ID: 64C767A685EB600B · Certification No.: D45CE4-68L30E",
+    credentialId: "64C767A685EB600B",
+    certNumber: "D45CE4-68L30E",
+    summary:
+      "Demonstrates Microsoft Intune device enrollment, compliance policies, Conditional Access enforcement, and Windows 365 endpoint security.",
     badge: "MD-102 / M365",
-    logo: "/badges/md-102.png",
+    logo: "/images/certifications/m365-endpoint-admin-certificate.png",
+    width: 600,
+    height: 600,
+    alt: "Microsoft 365 Certified: Modern Desktop and Endpoint Administrator Associate official certification badge",
   },
   {
-    title: "Microsoft Certified: Azure Administrator Associate",
+    id: "az-104",
+    title: "Microsoft Certified: Azure Administrator Associate (AZ-104)",
     issuer: "Microsoft",
     detail: "Credential ID: 9DED86DD6FFAD7CC · Certification No.: 795F1N-C50AB7",
+    credentialId: "9DED86DD6FFAD7CC",
+    certNumber: "795F1N-C50AB7",
+    summary:
+      "Covers Azure virtual networks, NSGs, compute governance, Microsoft Entra ID administration, and cloud monitoring operations.",
     badge: "AZ-104 / Azure",
-    logo: "/badges/az-104.png",
-  },
-  {
-    title: "Ethical Hacking Workshop",
-    issuer: "IIT Madras",
-    detail: "Workshop Certificate",
-    badge: "Security",
+    logo: "/images/certifications/azure-admin-certificate.jpg",
+    width: 457,
+    height: 461,
+    alt: "Microsoft Certified: Azure Administrator Associate official certification badge",
   },
 ];
 

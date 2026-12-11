@@ -7,7 +7,10 @@ import { education } from '../data/portfolio';
   aria-labelledby="education-heading"
   class="border-t border-zinc-200 py-16 sm:py-20 dark:border-zinc-800/80"
 >
-  <div class="flex flex-col gap-2">
+  <div data-reveal class="flex flex-col gap-2">
+    <p class="font-mono text-xs font-medium uppercase tracking-widest text-teal-700 dark:text-emerald-400">
+      // 05. EDUCATION
+    </p>
     <h2 id="education-heading" class="text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-zinc-100">
       Education
     </h2>
@@ -18,8 +21,12 @@ import { education } from '../data/portfolio';
 
   <div class="mt-8 grid grid-cols-1 gap-6">
     {
-      education.map((entry) => (
-        <article class="flex min-w-0 flex-col justify-between gap-4 rounded-xl border border-zinc-200 bg-white p-6 shadow-xs transition-colors hover:border-zinc-300 sm:flex-row sm:items-center dark:border-zinc-800 dark:bg-zinc-900/40 dark:shadow-none dark:hover:border-zinc-700 dark:hover:bg-zinc-900/70">
+      education.map((entry, index) => (
+        <article
+          data-reveal
+          style={`--reveal-index: ${index};`}
+          class="card-glow flex min-w-0 flex-col justify-between gap-4 rounded-xl border border-zinc-200 bg-white p-6 shadow-xs sm:flex-row sm:items-center dark:border-zinc-800 dark:bg-zinc-900/40 dark:shadow-none"
+        >
           <div class="flex min-w-0 items-start gap-4">
             <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-teal-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-teal-400">
               <svg
@@ -49,7 +56,7 @@ import { education } from '../data/portfolio';
           </div>
 
           <div class="flex flex-wrap items-center gap-2.5 sm:shrink-0 sm:justify-end">
-            <span class="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-medium text-teal-800 dark:border-teal-900/60 dark:bg-teal-950/50 dark:text-teal-300">
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-3 py-1 font-mono text-xs font-medium text-teal-800 dark:border-teal-900/60 dark:bg-teal-950/50 dark:text-teal-300">
               <svg
                 aria-hidden="true"
                 class="h-3.5 w-3.5 text-teal-600 dark:text-teal-400"

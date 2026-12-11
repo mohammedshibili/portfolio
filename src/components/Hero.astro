@@ -2,69 +2,315 @@
 import { profile } from '../data/portfolio';
 ---
 
-<section id="hero" aria-labelledby="hero-heading" class="py-16 sm:py-24 lg:py-32">
-  <div class="max-w-3xl">
-    <div class="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3.5 py-1 text-xs font-medium text-zinc-700 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-300 dark:shadow-none">
-      <span aria-hidden="true" class="h-2 w-2 rounded-full bg-emerald-600 dark:bg-emerald-400"></span>
-      <span>{profile.location}</span>
-    </div>
-
-    <h1
-      id="hero-heading"
-      class="mt-6 break-words text-4xl font-bold tracking-tight text-zinc-900 sm:text-5xl lg:text-6xl dark:text-zinc-100"
+<section id="hero" aria-labelledby="hero-heading" class="relative overflow-hidden py-14 sm:py-20 lg:py-24">
+  <!-- Subtle SVG network-grid & topology backdrop -->
+  <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+    <svg
+      class="h-full w-full text-teal-600/10 dark:text-emerald-400/10"
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none"
     >
-      Hi, I'm{' '}
-      <span class="bg-gradient-to-r from-emerald-700 via-teal-700 to-cyan-700 bg-clip-text text-transparent forced-colors:bg-none forced-colors:text-[CanvasText] dark:from-emerald-400 dark:via-teal-300 dark:to-cyan-400">
-        {profile.name}
-      </span>
-    </h1>
+      <defs>
+        <pattern id="hero-net-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+          <path d="M 48 0 L 0 0 0 48" stroke="currentColor" stroke-width="1" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#hero-net-grid)" />
+      <g class="text-teal-600/20 dark:text-cyan-400/20" stroke="currentColor" stroke-width="1.25">
+        <line x1="68%" y1="18%" x2="84%" y2="34%" />
+        <line x1="84%" y1="34%" x2="76%" y2="62%" />
+        <line x1="76%" y1="62%" x2="92%" y2="74%" />
+        <line x1="68%" y1="18%" x2="90%" y2="14%" />
+      </g>
+      <g class="fill-teal-600/25 dark:fill-emerald-400/25">
+        <circle cx="68%" cy="18%" r="4" />
+        <circle cx="84%" cy="34%" r="5" />
+        <circle cx="76%" cy="62%" r="4" />
+        <circle cx="92%" cy="74%" r="3.5" />
+        <circle cx="90%" cy="14%" r="3.5" />
+      </g>
+    </svg>
+    <div class="absolute inset-0 bg-gradient-to-b from-transparent via-zinc-50/40 to-zinc-50 dark:via-zinc-950/35 dark:to-zinc-950"></div>
+  </div>
 
-    <p class="mt-4 text-xl font-medium text-zinc-700 sm:text-2xl dark:text-zinc-300">
-      {profile.title}
-    </p>
+  <div class="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-8">
+    <!-- Left Column: Two-Line Hero Intro -->
+    <div class="min-w-0 lg:col-span-7">
+      <p class="font-mono text-xs font-medium uppercase tracking-widest text-teal-700 dark:text-emerald-400">
+        // 01. INFRASTRUCTURE
+      </p>
 
-    <p class="mt-6 max-w-2xl text-base leading-relaxed text-zinc-600 sm:text-lg dark:text-zinc-400">
-      {profile.bio}
-    </p>
+      <h1 id="hero-heading" class="mt-5 tracking-tight">
+        <span class="block text-2xl font-semibold sm:text-3xl lg:text-[2rem]">
+          <span
+            id="hero-greeting"
+            class="hero-greeting-enter hero-greeting-shimmer inline-block bg-gradient-to-r from-emerald-700 via-teal-600 to-emerald-700 bg-clip-text text-transparent forced-colors:bg-none forced-colors:text-[CanvasText] dark:from-emerald-300 dark:via-cyan-300 dark:to-emerald-400"
+          >
+            Hi, Good Evening
+          </span><span
+            aria-hidden="true"
+            class="greeting-cursor ml-1 inline-block font-mono text-emerald-700 dark:text-emerald-400"
+          >_</span>
+        </span>
 
-    {
-      profile.certifications.length > 0 && (
-        <ul role="list" aria-label="Certifications" class="mt-6 flex flex-wrap gap-2">
-          {profile.certifications.map((cert) => (
-            <li class="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-emerald-300">
-              {cert}
-            </li>
-          ))}
-        </ul>
-      )
-    }
+        <span class="mt-2 block break-words text-4xl font-bold text-zinc-900 sm:text-5xl lg:text-[3.15rem] lg:leading-[1.12] dark:text-zinc-100">
+          I'm{' '}
+          <span class="bg-gradient-to-r from-emerald-700 via-teal-700 to-cyan-700 bg-clip-text text-transparent forced-colors:bg-none forced-colors:text-[CanvasText] dark:from-emerald-400 dark:via-teal-300 dark:to-cyan-400">
+            {profile.name}
+          </span>
+        </span>
+      </h1>
 
-    <div class="mt-8 flex flex-wrap items-center gap-4">
-      <a
-        href="#projects"
-        class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-50 dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400 dark:focus-visible:ring-emerald-400 dark:focus-visible:ring-offset-zinc-950"
-      >
-        <span>View Projects</span>
-        <svg
-          aria-hidden="true"
-          class="h-4 w-4"
-          viewBox="0 0 20 20"
-          fill="currentColor"
+      <p class="mt-4 text-lg font-medium text-zinc-700 sm:text-xl dark:text-zinc-300">
+        {profile.title}
+      </p>
+
+      <p class="mt-4 max-w-2xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
+        {profile.bio}
+      </p>
+
+      {
+        profile.certifications.length > 0 && (
+          <ul role="list" aria-label="Certifications" class="mt-6 flex flex-wrap gap-2">
+            {profile.certifications.map((cert) => (
+              <li class="rounded-md border border-teal-200 bg-teal-50 px-3 py-1 font-mono text-xs font-medium text-teal-800 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-emerald-300">
+                {cert}
+              </li>
+            ))}
+          </ul>
+        )
+      }
+
+      <div class="mt-8 flex flex-wrap items-center gap-4">
+        <a
+          href="#projects"
+          class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-50 dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400 dark:focus-visible:ring-emerald-400 dark:focus-visible:ring-offset-zinc-950"
         >
-          <path
-            fill-rule="evenodd"
-            d="M10 3a.75.75 0 0 1 .75.75v10.638l3.96-4.158a.75.75 0 1 1 1.08 1.04l-5.25 5.5a.75.75 0 0 1-1.08 0l-5.25-5.5a.75.75 0 1 1 1.08-1.04l3.96 4.158V3.75A.75.75 0 0 1 10 3Z"
-            clip-rule="evenodd"
-          />
-        </svg>
-      </a>
+          <span>View Projects</span>
+          <svg
+            aria-hidden="true"
+            class="h-4 w-4"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+          >
+            <path
+              fill-rule="evenodd"
+              d="M10 3a.75.75 0 0 1 .75.75v10.638l3.96-4.158a.75.75 0 1 1 1.08 1.04l-5.25 5.5a.75.75 0 0 1-1.08 0l-5.25-5.5a.75.75 0 1 1 1.08-1.04l3.96 4.158V3.75A.75.75 0 0 1 10 3Z"
+              clip-rule="evenodd"
+            />
+          </svg>
+        </a>
 
-      <a
-        href="#contact"
-        class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-zinc-300 bg-white px-5 py-2.5 text-sm font-medium text-zinc-900 transition-colors hover:border-zinc-400 hover:bg-zinc-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-50 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-100 dark:hover:border-zinc-700 dark:hover:bg-zinc-900 dark:focus-visible:ring-emerald-400 dark:focus-visible:ring-offset-zinc-950"
-      >
-        Get in Touch
-      </a>
+        <a
+          href="#contact"
+          class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-zinc-300 bg-white px-5 py-2.5 text-sm font-medium text-zinc-900 transition-colors hover:border-zinc-400 hover:bg-zinc-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-50 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-100 dark:hover:border-zinc-700 dark:hover:bg-zinc-900 dark:focus-visible:ring-emerald-400 dark:focus-visible:ring-offset-zinc-950"
+        >
+          Establish Connection
+        </a>
+      </div>
     </div>
+
+    <!-- Right Column: Playful "Ethical Recon" Interactive Terminal Card -->
+    <aside
+      aria-label="Ethical Recon terminal packet inspection"
+      class="card-glow min-w-0 overflow-hidden rounded-xl border border-zinc-200 bg-white/95 shadow-xs lg:col-span-5 lg:mt-6 dark:border-zinc-800 dark:bg-zinc-900/75 dark:shadow-none"
+    >
+      <div class="flex items-center justify-between gap-2 border-b border-zinc-200 bg-zinc-100/90 px-4 py-2.5 dark:border-zinc-800 dark:bg-zinc-950/85">
+        <div class="flex min-w-0 items-center gap-2">
+          <span aria-hidden="true" class="flex items-center gap-1.5">
+            <span class="h-2.5 w-2.5 rounded-full bg-zinc-300 dark:bg-zinc-700"></span>
+            <span class="h-2.5 w-2.5 rounded-full bg-zinc-300 dark:bg-zinc-700"></span>
+            <span class="h-2.5 w-2.5 rounded-full bg-emerald-600 dark:bg-emerald-400"></span>
+          </span>
+          <span class="truncate font-mono text-[11px] font-semibold text-zinc-700 dark:text-zinc-300">
+            ethical-recon.sh
+          </span>
+        </div>
+
+        <button
+          id="recon-rescan"
+          type="button"
+          class="inline-flex min-h-9 shrink-0 cursor-pointer items-center rounded-md border border-zinc-300 bg-white px-2.5 py-1 font-mono text-[11px] font-semibold text-teal-700 transition-colors hover:border-teal-400 hover:bg-teal-50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-emerald-400 dark:hover:border-emerald-500/60 dark:hover:bg-emerald-500/10 dark:focus-visible:ring-emerald-400"
+        >
+          [ Re-scan ]
+        </button>
+      </div>
+
+      <div class="space-y-2.5 p-4 font-mono text-xs leading-relaxed">
+        <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+          $ inspect --local-session --passive
+        </p>
+
+        <div id="recon-output" aria-hidden="true" class="space-y-1.5 break-words text-zinc-700 dark:text-zinc-300">
+          <p data-recon-line="0">&gt; TZ_PROBE: Detecting local timezone...</p>
+          <p data-recon-line="1">&gt; UA_FINGERPRINT: Parsing client agent...</p>
+          <p data-recon-line="2">&gt; VIEWPORT_FRAME: Measuring display...</p>
+          <p data-recon-line="3">&gt; LOCALE_HEADER: Reading language...</p>
+          <p
+            data-recon-line="4"
+            class="mt-2 rounded-lg border border-teal-200 bg-teal-50/90 p-2.5 font-semibold text-teal-900 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
+          >
+            &gt; VERDICT: Friendly human verified. Firewall rule #42: ALLOW_COFFEE_CHAT
+          </p>
+        </div>
+
+        <p id="recon-live-status" class="sr-only" aria-live="polite"></p>
+      </div>
+    </aside>
   </div>
 </section>
+
+<script>
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const CIPHER_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&*+';
+
+  // 1. Dynamic time-of-day greeting with brief cipher-decode character transition
+  const greetingEl = document.getElementById('hero-greeting');
+  if (greetingEl) {
+    const hour = new Date().getHours();
+    let targetGreeting = 'Hi, Good Evening';
+    if (hour >= 5 && hour <= 11) {
+      targetGreeting = 'Hi, Good Morning';
+    } else if (hour >= 12 && hour <= 16) {
+      targetGreeting = 'Hi, Good Afternoon';
+    }
+
+    if (reducedMotion) {
+      greetingEl.textContent = targetGreeting;
+    } else {
+      let frame = 0;
+      const totalFrames = 14;
+      const decodeInterval = window.setInterval(() => {
+        frame += 1;
+        const resolvedCount = Math.floor((frame / totalFrames) * targetGreeting.length);
+        let scrambled = '';
+        for (let i = 0; i < targetGreeting.length; i += 1) {
+          const ch = targetGreeting[i];
+          if (ch === ' ' || ch === ',' || i < resolvedCount) {
+            scrambled += ch;
+          } else {
+            scrambled += CIPHER_CHARS[Math.floor(Math.random() * CIPHER_CHARS.length)];
+          }
+        }
+        greetingEl.textContent = scrambled;
+
+        if (frame >= totalFrames) {
+          window.clearInterval(decodeInterval);
+          greetingEl.textContent = targetGreeting;
+        }
+      }, 24);
+    }
+  }
+
+  // 2. Ethical Recon local packet inspection terminal
+  const reconOutput = document.getElementById('recon-output');
+  const reconStatus = document.getElementById('recon-live-status');
+  const rescanBtn = document.getElementById('recon-rescan');
+
+  const summarizeUserAgent = (ua: string): string => {
+    let browser = 'Browser';
+    if (ua.includes('Edg/')) browser = 'Edge';
+    else if (ua.includes('Chrome/') && !ua.includes('Chromium/')) browser = 'Chrome';
+    else if (ua.includes('Firefox/')) browser = 'Firefox';
+    else if (ua.includes('Safari/') && !ua.includes('Chrome/')) browser = 'Safari';
+
+    let os = 'Unknown OS';
+    if (ua.includes('Windows')) os = 'Windows';
+    else if (ua.includes('Mac OS X')) os = 'macOS';
+    else if (ua.includes('Android')) os = 'Android';
+    else if (ua.includes('iPhone') || ua.includes('iPad')) os = 'iOS';
+    else if (ua.includes('Linux')) os = 'Linux';
+
+    return `${browser} / ${os}`;
+  };
+
+  if (reconOutput && rescanBtn) {
+    const lineEls = Array.from(reconOutput.querySelectorAll<HTMLElement>('[data-recon-line]'));
+    let activeTimers: number[] = [];
+
+    const clearReconTimers = () => {
+      activeTimers.forEach((id) => {
+        window.clearTimeout(id);
+        window.clearInterval(id);
+      });
+      activeTimers = [];
+    };
+
+    const runRecon = () => {
+      clearReconTimers();
+
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+      const uaSummary = summarizeUserAgent(navigator.userAgent || '');
+      const screenDims = `${window.screen.width}x${window.screen.height}`;
+      const lang = navigator.language || 'en-US';
+      const verdict = '> VERDICT: Friendly human verified. Firewall rule #42: ALLOW_COFFEE_CHAT';
+
+      const finalLines = [
+        `> TZ_PROBE: ${tz}`,
+        `> UA_FINGERPRINT: ${uaSummary}`,
+        `> VIEWPORT_FRAME: ${screenDims}`,
+        `> LOCALE_HEADER: ${lang}`,
+        verdict,
+      ];
+
+      if (reducedMotion) {
+        lineEls.forEach((el, idx) => {
+          el.textContent = finalLines[idx] ?? '';
+          el.style.opacity = '1';
+        });
+        if (reconStatus) {
+          reconStatus.textContent = finalLines.join(' ');
+        }
+        return;
+      }
+
+      lineEls.forEach((el) => {
+        el.style.opacity = '0.35';
+      });
+
+      finalLines.forEach((targetText, lineIdx) => {
+        const el = lineEls[lineIdx];
+        if (!el) return;
+
+        const startTimer = window.setTimeout(() => {
+          el.style.opacity = '1';
+          let step = 0;
+          const maxSteps = 7;
+
+          const intervalId = window.setInterval(() => {
+            step += 1;
+            const prefixEnd = targetText.indexOf(':') + 2;
+            const resolvedLimit =
+              prefixEnd + Math.floor((step / maxSteps) * Math.max(0, targetText.length - prefixEnd));
+
+            let out = '';
+            for (let i = 0; i < targetText.length; i += 1) {
+              const ch = targetText[i];
+              if (i < resolvedLimit || ch === ' ' || ch === ':') {
+                out += ch;
+              } else {
+                out += CIPHER_CHARS[Math.floor(Math.random() * CIPHER_CHARS.length)];
+              }
+            }
+            el.textContent = out;
+
+            if (step >= maxSteps) {
+              window.clearInterval(intervalId);
+              el.textContent = targetText;
+              if (lineIdx === finalLines.length - 1 && reconStatus) {
+                reconStatus.textContent = verdict;
+              }
+            }
+          }, 22);
+
+          activeTimers.push(intervalId);
+        }, lineIdx * 105);
+
+        activeTimers.push(startTimer);
+      });
+    };
+
+    runRecon();
+    rescanBtn.addEventListener('click', runRecon);
+  }
+</script>

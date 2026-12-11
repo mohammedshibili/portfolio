@@ -5,7 +5,10 @@ const skillGroups: SkillGroup[] = skills;
 ---
 
 <section id="skills" aria-labelledby="skills-heading" class="border-t border-zinc-200 py-16 sm:py-20 dark:border-zinc-800/80">
-  <div class="flex flex-col gap-2">
+  <div data-reveal class="flex flex-col gap-2">
+    <p class="font-mono text-xs font-medium uppercase tracking-widest text-teal-700 dark:text-emerald-400">
+      // 03. CAPABILITIES
+    </p>
     <h2 id="skills-heading" class="text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-zinc-100">
       Skills &amp; Competencies
     </h2>
@@ -16,9 +19,13 @@ const skillGroups: SkillGroup[] = skills;
 
   <div class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
     {
-      skillGroups.map(({ category, items }) => (
-        <div class="min-w-0 rounded-xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/40 dark:shadow-none">
-          <h3 class="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+      skillGroups.map(({ category, items }, index) => (
+        <div
+          data-reveal
+          style={`--reveal-index: ${index % 3};`}
+          class="card-glow min-w-0 rounded-xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/40 dark:shadow-none"
+        >
+          <h3 class="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
             {category}
           </h3>
           <ul role="list" aria-label={`${category} skills`} class="mt-4 flex flex-wrap gap-2">
