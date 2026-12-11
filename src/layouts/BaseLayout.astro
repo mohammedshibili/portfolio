@@ -59,26 +59,38 @@ const structuredData = {
     {imageUrl && <meta name="twitter:image" content={imageUrl} />}
     {imageUrl && <meta name="twitter:image:alt" content={image.alt} />}
     <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />
+    <script is:inline>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme = stored === 'light' || stored === 'dark' ? stored : 'dark';
+          document.documentElement.classList.toggle('dark', theme === 'dark');
+          document.documentElement.style.colorScheme = theme;
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
   </head>
-  <body class="flex min-h-screen flex-col bg-zinc-950 text-zinc-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+  <body class="flex min-h-screen flex-col bg-zinc-50 text-zinc-900 antialiased transition-colors duration-200 selection:bg-emerald-500/20 selection:text-emerald-900 dark:bg-zinc-950 dark:text-zinc-100 dark:selection:bg-emerald-500/30 dark:selection:text-emerald-200">
     <a
       href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-emerald-500 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-zinc-950 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-emerald-700 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-50 dark:focus:bg-emerald-500 dark:focus:text-zinc-950 dark:focus-visible:ring-emerald-300 dark:focus-visible:ring-offset-zinc-950"
     >
       Skip to content
     </a>
 
-    <header class="sticky top-0 z-40 border-b border-zinc-800/80 bg-zinc-950/80 backdrop-blur-md">
+    <header class="sticky top-0 z-40 border-b border-zinc-200/80 bg-zinc-50/85 backdrop-blur-md dark:border-zinc-800/80 dark:bg-zinc-950/80">
       <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <Navbar />
       </div>
     </header>
 
-    <main id="main-content" tabindex="-1" class="mx-auto w-full max-w-5xl flex-1 px-4 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-inset sm:px-6 lg:px-8">
+    <main id="main-content" tabindex="-1" class="mx-auto w-full max-w-5xl flex-1 px-4 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-inset sm:px-6 lg:px-8 dark:focus-visible:ring-emerald-400">
       <slot />
     </main>
 
-    <footer class="border-t border-zinc-800/80 bg-zinc-950">
+    <footer class="border-t border-zinc-200/80 bg-zinc-50 dark:border-zinc-800/80 dark:bg-zinc-950">
       <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <Footer />
       </div>

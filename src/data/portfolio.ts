@@ -33,6 +33,21 @@ export interface SocialLink {
   icon?: string;
 }
 
+export interface Certification {
+  title: string;
+  issuer: string;
+  detail: string;
+  badge: string;
+  logo?: string;
+}
+
+export interface Education {
+  degree: string;
+  institution: string;
+  duration: string;
+  score: string;
+}
+
 export const profile: Profile = {
   name: "Mohammed Shibili Basheer",
   title: "Network Security & Cloud Infrastructure Engineer",
@@ -276,4 +291,43 @@ export const socials: SocialLink[] = [
     url: "https://wa.me/+918606697810",
     label: "whatsapp",
   }
+];
+
+export const certifications: Certification[] = [
+  {
+    title: "Cisco Certified Network Associate (CCNA)",
+    issuer: "Cisco",
+    detail: "Cisco ID No.: CSCO14508658",
+    badge: "CCNA",
+    logo: "/badges/ccna.png",
+  },
+  {
+    title: "Microsoft 365 Certified: Endpoint Administrator Associate",
+    issuer: "Microsoft",
+    detail: "Credential ID: 64C767A685EB600B · Certification No.: D45CE4-68L30E",
+    badge: "MD-102 / M365",
+    logo: "/badges/md-102.png",
+  },
+  {
+    title: "Microsoft Certified: Azure Administrator Associate",
+    issuer: "Microsoft",
+    detail: "Credential ID: 9DED86DD6FFAD7CC · Certification No.: 795F1N-C50AB7",
+    badge: "AZ-104 / Azure",
+    logo: "/badges/az-104.png",
+  },
+  {
+    title: "Ethical Hacking Workshop",
+    issuer: "IIT Madras",
+    detail: "Workshop Certificate",
+    badge: "Security",
+  },
+];
+
+export const education: Education[] = [
+  {
+    degree: "Bachelor of Technology in Information Technology",
+    institution: "APJ Abdul Kalam Technological University",
+    duration: "July 2019 – December 2023",
+    score: "CGPA: 7.0 / 10.0",
+  },
 ];

@@ -2,12 +2,12 @@
 import { profile, socials } from '../data/portfolio';
 ---
 
-<section id="contact" aria-labelledby="contact-heading" class="border-t border-zinc-800/80 py-16 sm:py-24">
-  <div class="mx-auto max-w-2xl rounded-2xl border border-zinc-800 bg-zinc-900/40 px-6 py-12 text-center sm:px-10">
-    <h2 id="contact-heading" class="text-2xl font-bold tracking-tight text-zinc-100 sm:text-3xl">
+<section id="contact" aria-labelledby="contact-heading" class="border-t border-zinc-200 py-16 sm:py-24 dark:border-zinc-800/80">
+  <div class="mx-auto max-w-2xl rounded-2xl border border-zinc-200 bg-white px-6 py-12 text-center shadow-xs sm:px-10 dark:border-zinc-800 dark:bg-zinc-900/40 dark:shadow-none">
+    <h2 id="contact-heading" class="text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-zinc-100">
       Get in Touch
     </h2>
-    <p class="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-zinc-400 sm:text-base">
+    <p class="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-400">
       Open to network security, cloud infrastructure, and cybersecurity engineering opportunities. Feel free to reach out directly.
     </p>
 
@@ -15,7 +15,7 @@ import { profile, socials } from '../data/portfolio';
       <a
         href={`mailto:${profile.email}`}
         aria-label="Email Me"
-        class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-zinc-950 transition-colors hover:bg-emerald-400 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+        class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-50 dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400 dark:focus-visible:ring-emerald-400 dark:focus-visible:ring-offset-zinc-950"
       >
         <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
           <path d="M3 4a2 2 0 0 0-2 2v1.161l8.441 4.221a1.25 1.25 0 0 0 1.118 0L19 7.162V6a2 2 0 0 0-2-2H3Z" />
@@ -27,9 +27,9 @@ import { profile, socials } from '../data/portfolio';
       <button
         type="button"
         data-copy-email={profile.email}
-        class="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-zinc-700 bg-zinc-950 px-5 py-2.5 text-sm font-medium text-zinc-100 transition-colors hover:border-zinc-600 hover:bg-zinc-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+        class="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-zinc-300 bg-zinc-50 px-5 py-2.5 text-sm font-medium text-zinc-900 transition-colors hover:border-zinc-400 hover:bg-zinc-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:border-zinc-600 dark:hover:bg-zinc-900 dark:focus-visible:ring-emerald-400 dark:focus-visible:ring-offset-zinc-950"
       >
-        <svg aria-hidden="true" data-copy-icon class="h-4 w-4 text-zinc-400" viewBox="0 0 20 20" fill="currentColor">
+        <svg aria-hidden="true" data-copy-icon class="h-4 w-4 text-zinc-600 dark:text-zinc-400" viewBox="0 0 20 20" fill="currentColor">
           <path d="M7 3.5A1.5 1.5 0 0 1 8.5 2h3.879a1.5 1.5 0 0 1 1.06.44l3.122 3.12A1.5 1.5 0 0 1 17 6.622V12.5a1.5 1.5 0 0 1-1.5 1.5h-1v-3.379a3 3 0 0 0-.879-2.121L10.5 5.379A3 3 0 0 0 8.379 4.5H7v-1Z" />
           <path d="M4.5 6A1.5 1.5 0 0 0 3 7.5v9A1.5 1.5 0 0 0 4.5 18h7a1.5 1.5 0 0 0 1.5-1.5v-5.879a1.5 1.5 0 0 0-.44-1.06L9.44 6.439A1.5 1.5 0 0 0 8.378 6H4.5Z" />
         </svg>
@@ -37,7 +37,7 @@ import { profile, socials } from '../data/portfolio';
       </button>
     </div>
 
-    <p class="mt-3 break-all text-xs text-zinc-400">
+    <p class="mt-3 break-all text-xs text-zinc-600 dark:text-zinc-400">
       {profile.email}
     </p>
     <p class="sr-only" data-copy-status role="status"></p>
@@ -57,7 +57,7 @@ import { profile, socials } from '../data/portfolio';
                 rel={isExternal ? 'noopener noreferrer' : undefined}
                 aria-label={accessibleLabel}
                 title={accessibleLabel}
-                class="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-950 text-zinc-400 transition-colors hover:border-zinc-700 hover:text-zinc-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+                class="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-600 transition-colors hover:border-zinc-300 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:bg-zinc-900 dark:hover:text-zinc-100 dark:focus-visible:ring-emerald-400 dark:focus-visible:ring-offset-zinc-950"
               >
                 {iconKey === 'github' && (
                   <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
