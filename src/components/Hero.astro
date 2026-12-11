@@ -6,8 +6,6 @@ import { profile } from '../data/portfolio';
   <div class="max-w-3xl">
     <div class="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/70 px-3.5 py-1 text-xs font-medium text-zinc-300">
       <span aria-hidden="true" class="h-2 w-2 rounded-full bg-emerald-400"></span>
-      <span>{profile.availability}</span>
-      <span aria-hidden="true" class="text-zinc-600">&bull;</span>
       <span>{profile.location}</span>
     </div>
 
@@ -22,17 +20,29 @@ import { profile } from '../data/portfolio';
     </h1>
 
     <p class="mt-4 text-xl font-medium text-zinc-300 sm:text-2xl">
-      {profile.role}
+      {profile.title}
     </p>
 
     <p class="mt-6 max-w-2xl text-base leading-relaxed text-zinc-400 sm:text-lg">
       {profile.bio}
     </p>
 
+    {
+      profile.certifications.length > 0 && (
+        <ul role="list" aria-label="Certifications" class="mt-6 flex flex-wrap gap-2">
+          {profile.certifications.map((cert) => (
+            <li class="rounded-md border border-zinc-800 bg-zinc-900/60 px-3 py-1 text-xs font-medium text-emerald-300">
+              {cert}
+            </li>
+          ))}
+        </ul>
+      )
+    }
+
     <div class="mt-8 flex flex-wrap items-center gap-4">
       <a
         href="#projects"
-        class="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-zinc-950 transition-colors hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+        class="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-zinc-950 transition-colors hover:bg-emerald-400 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
       >
         <span>View Projects</span>
         <svg
@@ -51,7 +61,7 @@ import { profile } from '../data/portfolio';
 
       <a
         href="#contact"
-        class="inline-flex items-center justify-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/60 px-5 py-2.5 text-sm font-medium text-zinc-100 transition-colors hover:border-zinc-700 hover:bg-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+        class="inline-flex items-center justify-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/60 px-5 py-2.5 text-sm font-medium text-zinc-100 transition-colors hover:border-zinc-700 hover:bg-zinc-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
       >
         Get in Touch
       </a>

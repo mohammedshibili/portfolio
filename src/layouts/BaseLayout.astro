@@ -2,17 +2,36 @@
 import '../styles/global.css';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
-import { profile } from '../data/portfolio';
+import { profile, socials } from '../data/portfolio';
 
 interface Props {
   title?: string;
   description?: string;
+  image?: { src: string; alt: string };
 }
 
 const {
-  title = `${profile.name} — ${profile.role}`,
-  description = profile.tagline,
+  title = `${profile.name} — ${profile.title}`,
+  description = profile.bio.split(/(?<=\.)\s/, 1)[0],
+  image = {
+    src: `${import.meta.env.BASE_URL.replace(/\/$/, '')}/social-preview.png`,
+    alt: `${profile.name} — ${profile.title}`,
+  },
 } = Astro.props;
+
+const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site).href;
+const imageUrl = canonical && new URL(image.src, canonical).href;
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  jobTitle: profile.title,
+  description: profile.bio,
+  url: canonical,
+  sameAs: socials
+    .filter(({ label }) => ['github', 'linkedin', 'x'].includes(label))
+    .map(({ url }) => url),
+};
 ---
 
 <!doctype html>
@@ -25,11 +44,24 @@ const {
     <link rel="icon" href="/favicon.ico" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {imageUrl && <meta property="og:image" content={imageUrl} />}
+    {imageUrl && <meta property="og:image:alt" content={image.alt} />}
+    <meta name="twitter:card" content={imageUrl ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {imageUrl && <meta name="twitter:image" content={imageUrl} />}
+    {imageUrl && <meta name="twitter:image:alt" content={image.alt} />}
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />
   </head>
   <body class="flex min-h-screen flex-col bg-zinc-950 text-zinc-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
     <a
       href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-emerald-500 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-zinc-950 focus:outline-none focus:ring-2 focus:ring-emerald-300"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-emerald-500 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-zinc-950 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
     >
       Skip to content
     </a>
@@ -40,7 +72,7 @@ const {
       </div>
     </header>
 
-    <main id="main-content" class="mx-auto w-full max-w-5xl flex-1 px-4 sm:px-6 lg:px-8">
+    <main id="main-content" tabindex="-1" class="mx-auto w-full max-w-5xl flex-1 px-4 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-inset sm:px-6 lg:px-8">
       <slot />
     </main>
 

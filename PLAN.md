@@ -28,19 +28,26 @@
 
 > **Handoff Note (Antigravity → ChatGPT Codex):**
 > Phase 2 was reassigned to Antigravity and completed.
-> - `src/data/portfolio.ts` exports strongly-typed `profile`, `projects`, `skills`, and `socials` populated with clear `{{TOKEN}}` placeholders.
+> - `src/data/portfolio.ts` holds Mohammed Shibili Basheer's real `profile`, `projects` (`Project[]`), `skills` (`SkillGroup[]`), and `socials` (`SocialLink[]`) data.
 > - `src/layouts/BaseLayout.astro` implements the dark theme (`bg-zinc-950 text-zinc-100`), skip-to-content link, sticky/blurred `<header>` (`Navbar.astro`), `<main>` container (`max-w-5xl mx-auto px-4 sm:px-6 lg:px-8`), and `<footer>` (`Footer.astro`).
-> - Implemented `Hero.astro`, `Projects.astro`, `Skills.astro`, and `Contact.astro` (including copy-to-clipboard feedback and social icon links) and assembled in `src/pages/index.astro`.
+> - `Hero.astro`, `Projects.astro`, `Skills.astro`, and `Contact.astro` (with inline SVG icons for LinkedIn, GitHub, Email, WhatsApp and copy-to-clipboard feedback) are aligned with the updated `Profile`, `Project`, `SkillGroup`, and `SocialLink` interfaces and verified via `npm run build`.
 > - Next up (Phase 3): Audit semantic HTML / WCAG AA contrast / `aria-*` labels, inject OpenGraph/Twitter/JSON-LD metadata, and verify clean `npm run build`.
 
 ### Phase 3: Code Quality, Accessibility & SEO Audit (ChatGPT Codex)
-- [ ] Audit semantic HTML, aria labels, WCAG AA contrast
-- [ ] Inject OpenGraph, Twitter Card, and JSON-LD schema
-- [ ] Verify clean `npm run build`
+- [x] Audit semantic HTML, aria labels, WCAG AA contrast
+- [x] Inject OpenGraph, Twitter Card, and JSON-LD schema
+- [x] Verify clean `npm run build`
+
+> Verified heading order, decorative icons, accessible action names, keyboard focus styles, and text color pairs from the built page. The lowest tested text contrast was 4.84:1.
+> Set `SITE_URL` to the final public URL in the deployment build environment to enable absolute canonical and social image URLs. Verified the generated tags and Person JSON-LD with a test URL.
 
 ### Phase 4: Automated Browser QA (Antigravity Browser Agent)
-- [ ] Test Desktop (1440x900) and Mobile (390x844) viewports
-- [ ] Fix overflow or layout glitches
+- [x] Test Desktop (1440x900) and Mobile (390x844) viewports
+- [x] Check for horizontal overflow and layout glitches during keyboard navigation
+- [x] Run Lighthouse with desktop and mobile presets
+
+> Chrome passed forward and reverse tab navigation, visible focus at all 15 tab stops, skip-link focus, the project anchor, keyboard activation of Copy Email, and forced-colors focus. Neither viewport had horizontal overflow.
+> Lighthouse 13.8.0 scored 100 in Performance, Accessibility, Best Practices, and SEO for both presets on the local static preview built with a test `SITE_URL`.
 
 ### Phase 5: GitHub & Live Hosting
 - [ ] Push to GitHub and deploy to Vercel/Netlify

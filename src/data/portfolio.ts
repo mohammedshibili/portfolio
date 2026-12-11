@@ -1,16 +1,8 @@
- 	/**
- * Portfolio domain data contracts and template token placeholders.
- * Replace `{{TOKEN}}` placeholders with final profile, project, skill, and social content.
+/**
+ * Portfolio domain data contracts and content.
  */
 
-export type SocialPlatform = 'github' | 'linkedin' | 'x' | 'website';
-
-export interface SocialLink {
-  platform: SocialPlatform;
-  label: string;
-  url: string;
-}
-
+export type SocialPlatform = 'github' | 'linkedin' | 'email' | 'whatsapp' | 'x' | 'website';
 
 export interface Profile {
   name: string;
@@ -37,7 +29,8 @@ export interface SkillGroup {
 export interface SocialLink {
   name: string;
   url: string;
-  icon: string;
+  label: SocialPlatform | (string & {});
+  icon?: string;
 }
 
 export const profile: Profile = {
