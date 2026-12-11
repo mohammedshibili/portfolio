@@ -49,6 +49,7 @@
 
 > Chrome passed forward and reverse tab navigation, visible focus at all 15 tab stops, skip-link focus, the project anchor, keyboard activation of Copy Email, and forced-colors focus. Neither viewport had horizontal overflow.
 > Lighthouse 13.8.0 scored 100 in Performance, Accessibility, Best Practices, and SEO for both presets on the local static preview built with a test `SITE_URL`.
+> Live Antigravity Browser QA on `http://localhost:4321` (`1440x900` & `390x844` mobile emulation): verified 0 console/page errors, all sections visible, all 4 contact social SVGs (`LinkedIn`, `GitHub`, `Email`, `WhatsApp`) rendered (`20x20` inside `44x44` targets), smooth-scroll nav links (`#projects`, `#skills`, `#contact`), and `Copy Email` feedback. Fixed 390px header brand truncation and upgraded navbar, hero CTA, contact action, social icon, and footer tap targets to `>= 44px` height with `scrollWidth <= innerWidth` (`1425 <= 1440` desktop, `390 <= 390` mobile), followed by clean `npm run build`.
 
 ### Phase 5: GitHub & Live Hosting
 - [ ] Push to GitHub and deploy to Vercel/Netlify
