@@ -40,6 +40,7 @@
 
 > Verified heading order, decorative icons, accessible action names, keyboard focus styles, and text color pairs from the built page. The lowest tested text contrast was 4.84:1.
 > Set `SITE_URL` to the final public URL in the deployment build environment to enable absolute canonical and social image URLs. Verified the generated tags and Person JSON-LD with a test URL.
+> Follow-up review added a solid hero name color in forced-colors mode and made favicon URLs respect Astro's base path. The static build passed with a test `SITE_URL`. Checked the generated heading order, decorative SVGs, focus ring classes, canonical URL, social image tags, and Person JSON-LD.
 
 ### Phase 4: Automated Browser QA (Antigravity Browser Agent)
 - [x] Test Desktop (1440x900) and Mobile (390x844) viewports
