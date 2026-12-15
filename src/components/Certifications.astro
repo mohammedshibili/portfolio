@@ -7,17 +7,17 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 <section
   id="certifications"
   aria-labelledby="certifications-heading"
-  class="border-t border-zinc-200 py-16 sm:py-20 dark:border-zinc-800/80"
+  class="border-t border-slate-200 py-16 sm:py-20 dark:border-cyan-500/20"
 >
   <div data-reveal class="flex flex-col gap-2">
-    <p class="font-mono text-xs font-medium uppercase tracking-widest text-teal-700 dark:text-emerald-400">
-      // 04. CREDENTIALS
+    <p class="font-mono text-xs font-medium uppercase tracking-widest text-cyan-700 dark:text-[#00F0FF]">
+      // 07. SECURITY CLEARANCE VAULT
     </p>
-    <h2 id="certifications-heading" class="text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-zinc-100">
-      Certifications &amp; Credentials
+    <h2 id="certifications-heading" class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-[#E6F1FF]">
+      Security Clearance Vault
     </h2>
-    <p class="text-sm text-zinc-600 sm:text-base dark:text-zinc-400">
-      Industry-recognized vendor certifications. Select any credential to inspect verification IDs and scope.
+    <p class="text-sm text-slate-600 sm:text-base dark:text-slate-400">
+      Earned vendor credentials. Hover, focus, or tap any badge to trigger holographic verification and inspect clearance scope.
     </p>
   </div>
 
@@ -27,94 +27,134 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
         const panelId = `cert-panel-${cert.id}`;
 
         return (
-          <article
-            data-reveal
-            style={`--reveal-index: ${index};`}
-            class="card-glow flex min-w-0 flex-col justify-between rounded-xl border border-zinc-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/45 dark:shadow-none"
-          >
-            <div>
-              <div class="flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-lg border border-zinc-100 bg-white p-4 dark:border-zinc-800/80">
-                <img
-                  src={`${basePath}${cert.logo}`}
-                  alt={cert.alt}
-                  width={cert.width}
-                  height={cert.height}
-                  loading="lazy"
-                  decoding="async"
-                  class="max-h-full max-w-full object-contain"
-                />
+          <div data-reveal class="vault-stage min-w-0">
+            <article
+              data-vault-card
+              tabindex="0"
+              aria-label={`${cert.title} (${cert.issuer})`}
+              class="vault-card hud-panel card-glow group relative flex h-full min-w-0 flex-col justify-between rounded-xl border border-slate-200 p-5 shadow-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-700 dark:border-cyan-500/25 dark:shadow-none dark:focus-visible:ring-[#00F0FF]"
+            >
+              <div>
+                <div class="flex items-start justify-between gap-3">
+                  <div
+                    data-cert-badge
+                    class="vault-badge-wrap flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 shadow-xs dark:border-cyan-500/35 dark:bg-[#06080D]/95"
+                  >
+                    <img
+                      src={`${basePath}${cert.badgeImage}`}
+                      alt={cert.badgeAlt}
+                      width="64"
+                      height="64"
+                      loading="lazy"
+                      decoding="async"
+                      class="vault-badge-img h-full w-full object-contain"
+                      onerror="this.hidden=true;this.nextElementSibling?.classList.remove('hidden')"
+                    />
+                    {cert.id === 'ccna' ? (
+                      <svg aria-hidden="true" class="vault-badge-img hidden h-7 w-7 text-cyan-700 dark:text-[#00F0FF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                        <circle cx="12" cy="12" r="9" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h8M12 8v8M9.5 9.5l5 5M14.5 9.5l-5 5" />
+                      </svg>
+                    ) : cert.id === 'md-102' ? (
+                      <svg aria-hidden="true" class="vault-badge-img hidden h-7 w-7 text-cyan-700 dark:text-[#00F0FF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                        <rect x="3" y="4" width="18" height="12" rx="2" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 20h8M12 16v4m-2.5-8.5 1.75 1.75 3.25-3.5" />
+                      </svg>
+                    ) : (
+                      <svg aria-hidden="true" class="vault-badge-img hidden h-7 w-7 text-cyan-700 dark:text-[#00F0FF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M6.5 19h10.25a4.25 4.25 0 0 0 .64-8.45A5.5 5.5 0 0 0 6.8 9.2 3.75 3.75 0 0 0 6.5 19Z"
+                        />
+                      </svg>
+                    )}
+                  </div>
+
+                  <div class="flex flex-col items-end gap-1.5">
+                    <span class="rounded-full border border-cyan-300 bg-cyan-50 px-2.5 py-0.5 font-mono text-xs font-semibold text-cyan-800 dark:border-cyan-500/40 dark:bg-cyan-950/50 dark:text-[#00F0FF]">
+                      {cert.badge}
+                    </span>
+                    <span class="font-mono text-[10px] uppercase tracking-wider text-emerald-700 dark:text-[#00FF9D]">
+                      VAULT_{String(index + 1).padStart(2, '0')}
+                    </span>
+                  </div>
+                </div>
+
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-mono text-xs font-semibold uppercase tracking-wider text-cyan-700 dark:text-[#00F0FF]">
+                    {cert.issuer}
+                  </span>
+                  <span class="font-mono text-[11px] text-slate-600 dark:text-slate-400">
+                    {cert.status}
+                  </span>
+                </div>
+
+                <h3 class="mt-2 break-words text-lg font-semibold leading-snug text-slate-900 dark:text-[#E6F1FF]">
+                  {cert.title}
+                </h3>
               </div>
 
-              <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
-                <span class="font-mono text-xs font-semibold uppercase tracking-wider text-teal-700 dark:text-emerald-400">
-                  {cert.issuer}
-                </span>
-                <span class="rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 font-mono text-xs font-medium text-teal-800 dark:border-teal-900/60 dark:bg-teal-950/50 dark:text-teal-300">
-                  {cert.badge}
-                </span>
-              </div>
-
-              <h3 class="mt-2.5 break-words text-lg font-semibold leading-snug text-zinc-900 dark:text-zinc-100">
-                {cert.title}
-              </h3>
-            </div>
-
-            <div class="mt-4 border-t border-zinc-200/80 pt-3 dark:border-zinc-800/70">
-              <button
-                type="button"
-                data-cert-toggle
-                aria-expanded="false"
-                aria-controls={panelId}
-                class="flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left font-mono text-xs font-medium text-teal-700 transition-colors hover:bg-zinc-100 hover:text-teal-800 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-teal-600 dark:text-emerald-400 dark:hover:bg-zinc-800/70 dark:hover:text-emerald-300 dark:focus-visible:ring-emerald-400"
-              >
-                <span data-cert-toggle-label>Inspect Credential ID</span>
-                <svg
-                  aria-hidden="true"
-                  data-cert-chevron
-                  class="h-4 w-4 shrink-0 transition-transform duration-200"
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
+              <!-- Floating HUD Tooltip (desktop hover/focus) + Tap-to-Expand Panel (mobile & click) -->
+              <div class="mt-4 border-t border-slate-200/80 pt-3 dark:border-cyan-500/20">
+                <button
+                  type="button"
+                  data-cert-toggle
+                  aria-expanded="false"
+                  aria-controls={panelId}
+                  class="flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left font-mono text-xs font-semibold text-cyan-700 transition-colors hover:bg-slate-100 hover:text-cyan-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-700 dark:text-[#00F0FF] dark:hover:bg-cyan-500/10 dark:hover:text-[#00FF9D] dark:focus-visible:ring-[#00F0FF]"
                 >
-                  <path
-                    fill-rule="evenodd"
-                    d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z"
-                    clip-rule="evenodd"
-                  />
-                </svg>
-              </button>
+                  <span data-cert-toggle-label>Inspect Clearance Scope</span>
+                  <svg
+                    aria-hidden="true"
+                    data-cert-chevron
+                    class="h-4 w-4 shrink-0 transition-transform duration-200"
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
+                  >
+                    <path
+                      fill-rule="evenodd"
+                      d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
+                </button>
 
-              <div
-                id={panelId}
-                data-cert-panel
-                aria-hidden="true"
-                class="cert-panel grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-300 ease-out"
-              >
-                <div class="overflow-hidden">
-                  <div class="mt-2 space-y-2 rounded-lg border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-zinc-950/80">
-                    <div class="space-y-1 font-mono text-xs text-zinc-700 dark:text-zinc-300">
-                      <p class="break-all">
-                        <span class="font-semibold text-zinc-900 dark:text-zinc-100">
-                          {cert.id === 'ccna' ? 'Cisco ID No.:' : 'Credential ID:'}
-                        </span>{' '}
-                        {cert.credentialId}
+                <div
+                  id={panelId}
+                  data-cert-panel
+                  aria-hidden="true"
+                  class="cert-panel grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-300 ease-out md:group-hover:grid-rows-[1fr] md:group-hover:opacity-100 md:group-focus-within:grid-rows-[1fr] md:group-focus-within:opacity-100"
+                >
+                  <div class="overflow-hidden">
+                    <div
+                      data-cert-panel-inner
+                      class="hud-chamfer mt-2 space-y-2 border border-cyan-200 bg-slate-50/95 p-3 shadow-sm dark:border-cyan-500/40 dark:bg-[#06080D]/95 dark:shadow-[0_0_24px_-8px_rgba(0,240,255,0.3)]"
+                    >
+                      <div class="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-wider text-emerald-700 dark:text-[#00FF9D]">
+                        <span>{cert.issuer}</span>
+                        <span>{cert.status}</span>
+                      </div>
+                      <p class="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+                        {cert.summary}
                       </p>
-                      {cert.certNumber && (
-                        <p class="break-all">
-                          <span class="font-semibold text-zinc-900 dark:text-zinc-100">
-                            Certification No.:
-                          </span>{' '}
-                          {cert.certNumber}
-                        </p>
+                      {cert.verifyUrl && (
+                        <a
+                          href={cert.verifyUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="inline-flex items-center gap-1 font-mono text-xs font-medium text-cyan-700 underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-700 dark:text-[#00F0FF] dark:focus-visible:ring-[#00F0FF]"
+                        >
+                          <span>Verify with {cert.issuer}</span>
+                          <span aria-hidden="true">&rarr;</span>
+                        </a>
                       )}
                     </div>
-                    <p class="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-                      {cert.summary}
-                    </p>
                   </div>
                 </div>
               </div>
-            </div>
-          </article>
+            </article>
+          </div>
         );
       })
     }
@@ -122,17 +162,65 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 </section>
 
 <script>
+  import { animate } from 'animejs';
+  import { playHoverTick } from '../scripts/cyberAudio';
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const supportsHoverFine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  // 1. Pointer-tracking 3D tilt physics + micro-click audio on Security Clearance Vault cards
+  const vaultCards = document.querySelectorAll<HTMLElement>('[data-vault-card]');
+  vaultCards.forEach((card) => {
+    card.addEventListener('mouseenter', () => playHoverTick());
+    card.addEventListener('focus', () => playHoverTick());
+
+    if (supportsHoverFine && !prefersReducedMotion) {
+      let rafId = 0;
+      let nextRx = 0;
+      let nextRy = 0;
+
+      const applyTilt = () => {
+        rafId = 0;
+        card.style.transform = `perspective(1000px) rotateX(${nextRx.toFixed(2)}deg) rotateY(${nextRy.toFixed(2)}deg)`;
+      };
+
+      card.addEventListener('pointermove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const px = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
+        const py = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
+        nextRy = px * 11;
+        nextRx = -py * 11;
+        if (!rafId) {
+          rafId = window.requestAnimationFrame(applyTilt);
+        }
+      });
+
+      card.addEventListener('pointerleave', () => {
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        card.style.transform = '';
+      });
+    }
+  });
+
+  // 2. Click / touch expandable clearance panel with Anime.js micro-animation
   const toggles = document.querySelectorAll<HTMLButtonElement>('[data-cert-toggle]');
 
   toggles.forEach((button) => {
     const panelId = button.getAttribute('aria-controls');
     const panel = panelId ? document.getElementById(panelId) : null;
+    const panelInner = panel?.querySelector<HTMLElement>('[data-cert-panel-inner]');
+    const card = button.closest<HTMLElement>('[data-vault-card]');
+    const badgeBox = card?.querySelector<HTMLElement>('[data-cert-badge]');
     const chevron = button.querySelector<SVGElement>('[data-cert-chevron]');
     const label = button.querySelector<HTMLElement>('[data-cert-toggle-label]');
 
     if (!panel) return;
 
     button.addEventListener('click', () => {
+      playHoverTick(false);
       const isOpen = button.getAttribute('aria-expanded') === 'true';
       const nextOpen = !isOpen;
 
@@ -143,12 +231,40 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
       panel.classList.toggle('opacity-100', nextOpen);
       panel.classList.toggle('opacity-0', !nextOpen);
 
-      if (chevron) {
-        chevron.classList.toggle('rotate-180', nextOpen);
+      if (label) {
+        label.textContent = nextOpen ? 'Hide Clearance Scope' : 'Inspect Clearance Scope';
       }
 
-      if (label) {
-        label.textContent = nextOpen ? 'Hide Credential ID' : 'Inspect Credential ID';
+      if (prefersReducedMotion) {
+        if (chevron) {
+          chevron.style.transform = nextOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+        }
+        return;
+      }
+
+      if (chevron) {
+        animate(chevron, {
+          rotate: nextOpen ? 180 : 0,
+          duration: 240,
+          ease: 'outCubic',
+        });
+      }
+
+      if (badgeBox && nextOpen) {
+        animate(badgeBox, {
+          scale: [1, 1.07, 1],
+          duration: 320,
+          ease: 'outBack',
+        });
+      }
+
+      if (panelInner && nextOpen) {
+        animate(panelInner, {
+          opacity: [0, 1],
+          translateY: [-6, 0],
+          duration: 260,
+          ease: 'outCubic',
+        });
       }
     });
   });

@@ -37,15 +37,12 @@ export interface Certification {
   id: string;
   title: string;
   issuer: string;
-  detail: string;
-  credentialId: string;
-  certNumber?: string;
-  summary: string;
   badge: string;
-  logo: string;
-  width: number;
-  height: number;
-  alt: string;
+  badgeImage: string;
+  badgeAlt: string;
+  status: string;
+  summary: string;
+  verifyUrl?: string;
 }
 
 export interface Education {
@@ -72,7 +69,7 @@ export const projects: Project[] = [
   {
     title: "Enterprise Network Security & Multi-Site Infrastructure",
     description:
-      "Administered enterprise Fortinet FortiGate and Sophos firewalls across multiple network environments with privileged administrative access. Managed firewall security policies, SD-WAN, High Availability (HA), traffic shaping, network segmentation, wireless infrastructure, and SSL/IPsec VPN connectivity. Performed firmware upgrades, network troubleshooting, security log analysis, and infrastructure optimization to maintain operational reliability.",
+      "Administered FortiGate and Sophos firewalls, managed SSL/IPsec VPNs and security policies, and reviewed logs to troubleshoot connectivity.",
     tags: [
       "Fortinet FortiGate",
       "Sophos Firewall",
@@ -305,45 +302,34 @@ export const certifications: Certification[] = [
     id: "ccna",
     title: "Cisco Certified Network Associate (CCNA)",
     issuer: "Cisco",
-    detail: "Cisco ID No.: CSCO14508658",
-    credentialId: "CSCO14508658",
+    badge: "CCNA",
+    badgeImage: "/badges/ccna.svg",
+    badgeAlt: "Cisco CCNA certification badge",
+    status: "Earned credential",
     summary:
       "Validates enterprise routing, switching, VLAN segmentation, IPsec/VPN connectivity, and foundational network security operations.",
-    badge: "CCNA",
-    logo: "/images/certifications/ccna-certificate.png",
-    width: 600,
-    height: 600,
-    alt: "Cisco Certified Network Associate (CCNA) official certification badge",
   },
   {
     id: "md-102",
     title: "Microsoft 365 Certified: Endpoint Administrator Associate (MD-102)",
     issuer: "Microsoft",
-    detail: "Credential ID: 64C767A685EB600B · Certification No.: D45CE4-68L30E",
-    credentialId: "64C767A685EB600B",
-    certNumber: "D45CE4-68L30E",
+    badge: "MD-102 / M365",
+    badgeImage: "/badges/md-102.svg",
+    badgeAlt: "Microsoft 365 Endpoint Administrator Associate certification badge",
+    status: "Earned credential",
     summary:
       "Demonstrates Microsoft Intune device enrollment, compliance policies, Conditional Access enforcement, and Windows 365 endpoint security.",
-    badge: "MD-102 / M365",
-    logo: "/images/certifications/m365-endpoint-admin-certificate.png",
-    width: 600,
-    height: 600,
-    alt: "Microsoft 365 Certified: Modern Desktop and Endpoint Administrator Associate official certification badge",
   },
   {
     id: "az-104",
     title: "Microsoft Certified: Azure Administrator Associate (AZ-104)",
     issuer: "Microsoft",
-    detail: "Credential ID: 9DED86DD6FFAD7CC · Certification No.: 795F1N-C50AB7",
-    credentialId: "9DED86DD6FFAD7CC",
-    certNumber: "795F1N-C50AB7",
+    badge: "AZ-104 / Azure",
+    badgeImage: "/badges/az-104.svg",
+    badgeAlt: "Microsoft Azure Administrator Associate certification badge",
+    status: "Earned credential",
     summary:
       "Covers Azure virtual networks, NSGs, compute governance, Microsoft Entra ID administration, and cloud monitoring operations.",
-    badge: "AZ-104 / Azure",
-    logo: "/images/certifications/azure-admin-certificate.jpg",
-    width: 457,
-    height: 461,
-    alt: "Microsoft Certified: Azure Administrator Associate official certification badge",
   },
 ];
 

@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import PingAgent from '../components/PingAgent.astro';
+import NetworkCanvas from '../components/NetworkCanvas.astro';
 import { profile, socials } from '../data/portfolio';
 
 interface Props {
@@ -76,41 +77,76 @@ const structuredData = {
         } catch (e) {
           document.documentElement.classList.add('dark');
         }
-
-        var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if ('IntersectionObserver' in window && !reducedMotion) {
-          document.documentElement.classList.add('js-ready');
+        try {
+          if (
+            'IntersectionObserver' in window &&
+            !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          ) {
+            document.documentElement.classList.add('io-ready');
+          }
+        } catch (e) {
+          // Keep elements visible by default.
         }
       })();
     </script>
   </head>
-  <body class="flex min-h-screen flex-col bg-zinc-50 text-zinc-900 antialiased transition-colors duration-200 selection:bg-emerald-500/20 selection:text-emerald-900 dark:bg-zinc-950 dark:text-zinc-100 dark:selection:bg-emerald-500/30 dark:selection:text-emerald-200">
+  <body class="flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased transition-colors duration-200 selection:bg-cyan-500/20 selection:text-cyan-950 dark:bg-[#06080D] dark:text-[#E6F1FF] dark:selection:bg-[#00F0FF]/25 dark:selection:text-[#00F0FF]">
+    <NetworkCanvas />
+    <div aria-hidden="true" class="hud-scanlines pointer-events-none fixed inset-0 -z-10"></div>
+
     <!-- Thin top scroll-progress bar -->
     <div aria-hidden="true" class="pointer-events-none fixed left-0 right-0 top-0 z-50 h-[2px]">
       <div
         id="scroll-progress-bar"
-        class="h-full w-full origin-left scale-x-0 bg-gradient-to-r from-emerald-600 via-teal-500 to-cyan-500 dark:from-emerald-400 dark:via-teal-300 dark:to-cyan-400"
+        class="h-full w-full origin-left scale-x-0 bg-gradient-to-r from-cyan-700 via-emerald-600 to-cyan-600 dark:from-[#00F0FF] dark:via-[#00FF9D] dark:to-[#00F0FF]"
       ></div>
     </div>
 
+    <!-- Fixed Top-Right Cyberpunk Equalizer Audio Toggle (z-9999) -->
+    <button
+      id="hud-audio-toggle"
+      type="button"
+      data-audio-on="false"
+      aria-label="Toggle HUD WebAudio effects"
+      aria-pressed="false"
+      title="Toggle Cyberpunk WebAudio SFX"
+      class="hud-chamfer fixed right-3 top-2.5 z-[9999] inline-flex h-11 w-11 cursor-pointer items-center justify-center border border-rose-400/70 bg-white/85 shadow-sm backdrop-blur-md transition-colors hover:border-cyan-500 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-700 data-[audio-on=true]:border-cyan-600 dark:border-[#FF0055]/60 dark:bg-[#06080D]/85 dark:hover:border-[#00F0FF] dark:data-[audio-on=true]:border-[#00F0FF] dark:data-[audio-on=true]:shadow-[0_0_16px_rgba(0,240,255,0.35)] dark:focus-visible:ring-[#00F0FF] sm:right-4 sm:top-2.5"
+    >
+      <span aria-hidden="true" class="relative flex h-5 w-5 items-end justify-center gap-[2.5px]">
+        <span class="eq-bar-1 h-4 w-[2.5px] origin-bottom rounded-xs bg-rose-600 transition-transform data-[audio-on=true]:bg-cyan-700 dark:bg-[#FF0055] dark:in-[[data-audio-on=true]]:bg-[#00F0FF] [transform:scaleY(0.28)]"></span>
+        <span class="eq-bar-2 h-4 w-[2.5px] origin-bottom rounded-xs bg-rose-600 transition-transform dark:bg-[#FF0055] dark:in-[[data-audio-on=true]]:bg-[#00F0FF] [transform:scaleY(0.28)]"></span>
+        <span class="eq-bar-3 h-4 w-[2.5px] origin-bottom rounded-xs bg-rose-600 transition-transform dark:bg-[#FF0055] dark:in-[[data-audio-on=true]]:bg-[#00F0FF] [transform:scaleY(0.28)]"></span>
+        <span class="eq-bar-4 h-4 w-[2.5px] origin-bottom rounded-xs bg-rose-600 transition-transform dark:bg-[#FF0055] dark:in-[[data-audio-on=true]]:bg-[#00F0FF] [transform:scaleY(0.28)]"></span>
+        <svg
+          class="pointer-events-none absolute inset-0 h-5 w-5 text-rose-600 transition-opacity in-[[data-audio-on=true]]:opacity-0 dark:text-[#FF0055]"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        >
+          <path stroke-linecap="round" d="M3 17L17 3" />
+        </svg>
+      </span>
+    </button>
+
     <a
       href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-emerald-700 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-50 dark:focus:bg-emerald-500 dark:focus:text-zinc-950 dark:focus-visible:ring-emerald-300 dark:focus-visible:ring-offset-zinc-950"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-cyan-700 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-600 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50 dark:focus:bg-[#00F0FF] dark:focus:text-[#07090E] dark:focus-visible:ring-[#00F0FF] dark:focus-visible:ring-offset-[#07090E]"
     >
       Skip to content
     </a>
 
-    <header class="sticky top-0 z-40 border-b border-zinc-200/80 bg-zinc-50/80 backdrop-blur-md dark:border-zinc-800/80 dark:bg-zinc-950/75">
+    <header class="sticky top-0 z-40 border-b border-slate-200/85 bg-slate-50/85 backdrop-blur-md dark:border-cyan-500/20 dark:bg-[#06080D]/80">
       <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <Navbar />
       </div>
     </header>
 
-    <main id="main-content" tabindex="-1" class="mx-auto w-full max-w-5xl flex-1 px-4 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-inset sm:px-6 lg:px-8 dark:focus-visible:ring-emerald-400">
+    <main id="main-content" tabindex="-1" class="mx-auto w-full max-w-5xl flex-1 px-4 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-700 focus-visible:ring-inset sm:px-6 lg:px-8 dark:focus-visible:ring-[#00F0FF]">
       <slot />
     </main>
 
-    <footer class="border-t border-zinc-200/80 bg-zinc-50 dark:border-zinc-800/80 dark:bg-zinc-950">
+    <footer class="border-t border-slate-200/85 bg-slate-50/90 backdrop-blur-sm dark:border-cyan-500/20 dark:bg-[#06080D]/90">
       <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <Footer />
       </div>
@@ -119,29 +155,70 @@ const structuredData = {
     <PingAgent />
 
     <script>
+      import { isAudioEnabled, playClickLatch, playHoverTick, toggleAudio } from '../scripts/cyberAudio';
+
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const supportsHoverFine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-      // 1. Scroll-reveal observer
-      const revealEls = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      // 0. Top-right Cyberpunk 4-bar Equalizer Audio Toggle
+      const hudAudioBtn = document.getElementById('hud-audio-toggle');
+      if (hudAudioBtn) {
+        const syncAudioBtn = (enabled: boolean) => {
+          hudAudioBtn.setAttribute('data-audio-on', String(enabled));
+          hudAudioBtn.setAttribute('aria-pressed', String(enabled));
+          hudAudioBtn.querySelectorAll<HTMLElement>('[class*="eq-bar-"]').forEach((bar) => {
+            bar.classList.toggle('bg-cyan-700', enabled);
+            bar.classList.toggle('bg-rose-600', !enabled);
+            bar.classList.toggle('dark:bg-[#00F0FF]', enabled);
+            bar.classList.toggle('dark:bg-[#FF0055]', !enabled);
+          });
+        };
+
+        syncAudioBtn(isAudioEnabled());
+
+        hudAudioBtn.addEventListener('click', () => {
+          const next = toggleAudio();
+          syncAudioBtn(next);
+        });
+
+        window.addEventListener('cyber-audio-change', (event) => {
+          const detail = (event as CustomEvent<{ enabled?: boolean }>).detail;
+          if (typeof detail?.enabled === 'boolean') syncAudioBtn(detail.enabled);
+        });
+      }
+
+      // 1. Staggered 3D card entrances via IntersectionObserver (Hero remains immediately visible)
+      const heroReveals = document.querySelectorAll<HTMLElement>('#hero [data-reveal]');
+      heroReveals.forEach((el) => el.classList.add('is-visible'));
+
+      const sections = document.querySelectorAll<HTMLElement>('main > section:not(#hero)');
+      sections.forEach((section) => {
+        const targets = section.querySelectorAll<HTMLElement>('[data-reveal]');
+        targets.forEach((el, idx) => {
+          el.style.setProperty('--reveal-index', String(idx));
+        });
+      });
+
+      const revealTargets = document.querySelectorAll<HTMLElement>('main > section:not(#hero) [data-reveal]');
       if (prefersReducedMotion || !('IntersectionObserver' in window)) {
-        revealEls.forEach((el) => el.classList.add('is-visible'));
+        document.documentElement.classList.remove('io-ready');
+        revealTargets.forEach((el) => el.classList.add('is-visible'));
       } else {
         const observer = new IntersectionObserver(
-          (entries) => {
+          (entries, obs) => {
             entries.forEach((entry) => {
               if (entry.isIntersecting) {
                 entry.target.classList.add('is-visible');
-                observer.unobserve(entry.target);
+                obs.unobserve(entry.target);
               }
             });
           },
-          { rootMargin: '0px 0px -40px 0px', threshold: 0.08 }
+          { threshold: 0.06, rootMargin: '0px 0px -24px 0px' }
         );
 
-        revealEls.forEach((el) => {
+        revealTargets.forEach((el) => {
           const rect = el.getBoundingClientRect();
-          if (rect.top < window.innerHeight) {
+          if (rect.top < window.innerHeight * 0.95) {
             el.classList.add('is-visible');
           } else {
             observer.observe(el);
@@ -171,19 +248,41 @@ const structuredData = {
         window.addEventListener('resize', scheduleProgress, { passive: true });
       }
 
-      // 3. Mouse-tracking radial spotlight borders on cards (fine pointer + motion allowed)
+      // 3. Mouse-tracking radial spotlight borders & smooth 3D perspective tilt on cards
       if (supportsHoverFine && !prefersReducedMotion) {
         let spotlightRaf = 0;
         let lastEvent: PointerEvent | null = null;
+        let lastTiltedCard: HTMLElement | null = null;
 
         const updateSpotlight = () => {
           spotlightRaf = 0;
           if (!lastEvent) return;
           const target = (lastEvent.target as HTMLElement | null)?.closest<HTMLElement>('.card-glow');
-          if (!target) return;
+
+          if (lastTiltedCard && lastTiltedCard !== target && !lastTiltedCard.hasAttribute('data-vault-card')) {
+            lastTiltedCard.style.transform = '';
+          }
+
+          if (!target) {
+            lastTiltedCard = null;
+            return;
+          }
+
           const rect = target.getBoundingClientRect();
-          target.style.setProperty('--mouse-x', `${lastEvent.clientX - rect.left}px`);
-          target.style.setProperty('--mouse-y', `${lastEvent.clientY - rect.top}px`);
+          const relX = lastEvent.clientX - rect.left;
+          const relY = lastEvent.clientY - rect.top;
+          target.style.setProperty('--mouse-x', `${relX}px`);
+          target.style.setProperty('--mouse-y', `${relY}px`);
+
+          // Apply gentle 3D perspective tilt on main UI cards (Vault cards handle deeper tilt themselves)
+          if (!target.hasAttribute('data-vault-card')) {
+            const nx = relX / Math.max(1, rect.width) - 0.5;
+            const ny = relY / Math.max(1, rect.height) - 0.5;
+            const rx = (-ny * 4.5).toFixed(2);
+            const ry = (nx * 4.5).toFixed(2);
+            target.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-2px)`;
+            lastTiltedCard = target;
+          }
         };
 
         document.addEventListener(
@@ -196,6 +295,29 @@ const structuredData = {
           },
           { passive: true }
         );
+
+        document.querySelectorAll<HTMLElement>('.card-glow:not([data-vault-card])').forEach((card) => {
+          card.addEventListener('pointerleave', () => {
+            card.style.transform = '';
+          });
+        });
+
+        // Subtle WebAudio micro-click & click latch on standard UI controls
+        document.addEventListener(
+          'pointerenter',
+          (e) => {
+            const interactive = (e.target as HTMLElement | null)?.closest('button, a[href]');
+            if (interactive) playHoverTick();
+          },
+          true
+        );
+
+        document.addEventListener('click', (e) => {
+          const target = (e.target as HTMLElement | null)?.closest(
+            'a[href], #theme-toggle, #recon-rescan, #header-ping-btn, #ping-close, [data-ping-chip], [data-vault-card]'
+          );
+          if (target) playClickLatch();
+        });
 
         // 4. Cipher-scramble hover effect on // 01..05 section tags
         const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#/_';

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Microsoft 365 Endpoint Administrator Associate certification badge">
+  <!-- Outer shield -->
+  <path d="M64 6 108 20v46c0 28-18 47-44 56-26-9-44-28-44-56V20L64 6Z" fill="#52525B" />
+  <!-- Top dark slate section -->
+  <path d="M64 12 102 24v28H26V24l38-12Z" fill="#3F3F46" />
+  <!-- Bottom blue associate section -->
+  <path d="M26 78h76c-3 18-17 31-38 38-21-7-35-20-38-38Z" fill="#0369A1" />
+  <!-- Center white banner -->
+  <rect x="8" y="47" width="112" height="33" rx="9" fill="#FFFFFF" stroke="#3F3F46" stroke-width="3.5" />
+  <!-- Header text -->
+  <text x="64" y="30" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF">Microsoft 365</text>
+  <text x="64" y="41" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="7.5" font-weight="600" letter-spacing="1.4" fill="#E4E4E7">CERTIFIED</text>
+  <!-- Banner text -->
+  <text x="64" y="61" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="800" fill="#18181B">ENDPOINT ADMIN</text>
+  <text x="64" y="74" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" letter-spacing="0.8" fill="#0369A1">MD-102</text>
+  <!-- Associate & 2 stars -->
+  <text x="64" y="92" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="9" font-weight="700" letter-spacing="1" fill="#FFFFFF">ASSOCIATE</text>
+  <polygon points="52,96 54,101 59,101 55,104 56.5,109 52,106 47.5,109 49,104 45,101 50,101" fill="#FFFFFF" />
+  <polygon points="76,96 78,101 83,101 79,104 80.5,109 76,106 71.5,109 73,104 69,101 74,101" fill="#FFFFFF" />
+</svg>
