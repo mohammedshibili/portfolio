@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta
+      name="description"
+      content="Selected network security and cloud infrastructure work by Mohammed Shibili Basheer."
+    />
+    <meta name="theme-color" content="#090909" />
+    <title>Mohammed Shibili Basheer | Network Security Engineer</title>
+
+    <!-- Google Fonts: Poppins (Display), Space Grotesk (Headings), Manrope (UI/Body), IBM Plex Mono (Technical), Mrs Saint Delafield (Script Accent) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&family=Mrs+Saint+Delafield&family=Poppins:wght@700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+    />
+
+    <!-- Tailwind CSS Play CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              obsidian: '#090909',
+              surface: '#111317',
+              acid: '#c4ff32',
+              'acid-bright': '#d5ff72',
+              paper: '#f5f4ef',
+              olive: '#4a6a00',
+              lilac: '#c29cff',
+            },
+            fontFamily: {
+              display: ['Poppins', 'system-ui', 'sans-serif'],
+              heading: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+              sans: ['Manrope', 'system-ui', 'sans-serif'],
+              mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'Consolas', 'monospace'],
+              script: ['"Mrs Saint Delafield"', 'cursive'],
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #090909;
+        --panel: #101318;
+        --fg: #fafafa;
+        --muted: #a1a7b3;
+        --acid: #c4ff32;
+        --acid-bright: #d5ff72;
+        --line: rgba(255, 255, 255, 0.14);
+        --card-radius: clamp(22px, 3vw, 40px);
+        --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        background-color: var(--bg);
+      }
+
+      html.lenis,
+      html.lenis body {
+        height: auto;
+      }
+
+      .lenis.lenis-smooth {
+        scroll-behavior: auto !important;
+      }
+
+      body {
+        margin: 0;
+        background-color: var(--bg);
+        color: var(--fg);
+        font-family: 'Manrope', system-ui, sans-serif;
+        line-height: 1.6;
+        overflow-x: clip;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a:focus-visible,
+      button:focus-visible,
+      summary:focus-visible {
+        outline: 2px solid var(--acid);
+        outline-offset: 4px;
+      }
+
+      /* Subtle inline SVG grain texture matching reference atmospheric depth */
+      .grain-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        pointer-events: none;
+        opacity: 0.055;
+        mix-blend-mode: soft-light;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      }
+
+      /* Sticky Glassmorphic Header */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        transition:
+          background-color 0.35s ease,
+          border-color 0.35s ease,
+          backdrop-filter 0.35s ease,
+          padding 0.35s ease;
+        border-bottom: 1px solid transparent;
+      }
+
+      .topbar.is-scrolled {
+        background: rgba(9, 9, 9, 0.84);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom-color: rgba(255, 255, 255, 0.1);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+      }
+
+      .nav-link {
+        position: relative;
+        color: #b4bac5;
+        transition: color 0.25s ease;
+      }
+
+      .nav-link:hover,
+      .nav-link.is-active {
+        color: #ffffff;
+      }
+
+      .nav-link::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        bottom: -6px;
+        width: 5px;
+        height: 5px;
+        border-radius: 9999px;
+        background: var(--acid);
+        box-shadow: 0 0 10px rgba(196, 255, 50, 0.75);
+        transform: translateX(-50%) scale(0);
+        opacity: 0;
+        transition:
+          transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 0.25s ease;
+      }
+
+      .nav-link:hover::after,
+      .nav-link.is-active::after {
+        transform: translateX(-50%) scale(1);
+        opacity: 1;
+      }
+
+      /* Acid-lime Scroll Progress Bar */
+      #scroll-progress {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -1px;
+        height: 2px;
+        background: linear-gradient(90deg, var(--acid), #d5ff72, #8de8ff);
+        transform-origin: left center;
+        transform: scaleX(0);
+        will-change: transform;
+      }
+
+      /* Hero Atmospheric Background */
+      .hero-stage {
+        background:
+          radial-gradient(at 58% 34%, rgba(36, 40, 38, 0.92), rgba(16, 16, 18, 0.95) 42%, #060606 78%);
+      }
+
+      /* Status Dot Pulse */
+      @keyframes status-pulse {
+        0%,
+        100% {
+          box-shadow: 0 0 0 0 rgba(196, 255, 50, 0.65);
+        }
+        50% {
+          box-shadow: 0 0 0 7px rgba(196, 255, 50, 0);
+        }
+      }
+
+      .status-dot {
+        display: inline-block;
+        width: 0.52rem;
+        height: 0.52rem;
+        border-radius: 9999px;
+        background: var(--acid);
+        box-shadow: 0 0 14px rgba(196, 255, 50, 0.85);
+        animation: status-pulse 2.4s ease-in-out infinite;
+      }
+
+      /* Gradient Text Shimmer & Figma Selection Box Accent */
+      @keyframes text-shimmer {
+        0% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+        100% {
+          background-position: 0% 50%;
+        }
+      }
+
+      .shimmer-accent {
+        background: linear-gradient(110deg, #c4ff32 0%, #eaffab 45%, #8cf2ce 75%, #c4ff32 100%);
+        background-size: 220% auto;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation: text-shimmer 7s ease-in-out infinite;
+      }
+
+      .figma-frame {
+        position: relative;
+        display: inline-block;
+        padding: 0.04em 0.18em;
+        border: 1px dashed rgba(196, 255, 50, 0.45);
+        border-radius: 4px;
+      }
+
+      .figma-handle {
+        position: absolute;
+        width: 7px;
+        height: 7px;
+        background: #ffffff;
+        border: 1.5px solid #090909;
+        box-shadow: 0 0 0 1px rgba(196, 255, 50, 0.7);
+      }
+
+      /* Editorial Script Overlap Eyebrow */
+      .script-note {
+        font-family: 'Mrs Saint Delafield', cursive;
+        font-weight: 400;
+        font-size: clamp(2.1rem, 3.8vw, 3.6rem);
+        line-height: 0.85;
+        transform: rotate(-6deg);
+        transform-origin: left bottom;
+        pointer-events: none;
+        user-select: none;
+      }
+
+      /* Cursor-Tracking Spotlight & Glass Cards */
+      .spotlight-card {
+        --mx: 50%;
+        --my: 50%;
+        position: relative;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background:
+          radial-gradient(
+            420px circle at var(--mx) var(--my),
+            rgba(196, 255, 50, 0.11),
+            transparent 45%
+          ),
+          linear-gradient(155deg, rgba(255, 255, 255, 0.045), rgba(14, 16, 20, 0.92) 70%);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        transition:
+          border-color 0.28s ease,
+          box-shadow 0.28s ease,
+          transform 0.22s ease;
+        transform-style: preserve-3d;
+        will-change: transform;
+      }
+
+      .spotlight-card::before {
+        content: '';
+        position: absolute;
+        inset: -1px;
+        border-radius: inherit;
+        padding: 1px;
+        background: radial-gradient(
+          300px circle at var(--mx) var(--my),
+          rgba(196, 255, 50, 0.7),
+          transparent 48%
+        );
+        -webkit-mask:
+          linear-gradient(#fff 0 0) content-box,
+          linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.28s ease;
+      }
+
+      .spotlight-card:hover {
+        border-color: rgba(196, 255, 50, 0.32);
+        box-shadow: 0 24px 52px -18px rgba(0, 0, 0, 0.85);
+      }
+
+      .spotlight-card:hover::before {
+        opacity: 1;
+      }
+
+      /* Expandable Case Study Accordion */
+      .case-details summary {
+        list-style: none;
+      }
+      .case-details summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .case-chevron {
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .case-details[open] .case-chevron {
+        transform: rotate(45deg);
+      }
+
+      .case-content {
+        display: grid;
+        grid-template-rows: 0fr;
+        opacity: 0;
+        transition:
+          grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 0.28s ease;
+      }
+
+      .case-details[open] .case-content {
+        grid-template-rows: 1fr;
+        opacity: 1;
+      }
+
+      .case-inner {
+        overflow: hidden;
+      }
+
+      /* High-Contrast Stacked Sheets (#experience light paper, #credentials dark, #contact footer) */
+      .sheet-light {
+        background: #f5f4ef;
+        color: #111111;
+        border-top-left-radius: var(--card-radius);
+        border-top-right-radius: var(--card-radius);
+        box-shadow:
+          0 -20px 60px rgba(0, 0, 0, 0.55),
+          0 -2px 10px rgba(0, 0, 0, 0.2);
+      }
+
+      .sheet-dark {
+        background: #090909;
+        color: #fafafa;
+        border-top-left-radius: var(--card-radius);
+        border-top-right-radius: var(--card-radius);
+        box-shadow:
+          0 -20px 60px rgba(0, 0, 0, 0.45),
+          0 -1px 0 rgba(255, 255, 255, 0.12);
+      }
+
+      .sheet-contact {
+        background:
+          radial-gradient(ellipse at 78% 140%, rgba(76, 85, 26, 0.7), transparent 62%),
+          #090909;
+        border-top: 1px solid rgba(196, 255, 50, 0.35);
+        border-top-left-radius: var(--card-radius);
+        border-top-right-radius: var(--card-radius);
+        box-shadow: 0 -22px 64px rgba(0, 0, 0, 0.65);
+      }
+
+      /* Dashed Rule with Square End-Caps (matching reference Experience header) */
+      .dashed-cap-rule {
+        position: relative;
+        height: 1px;
+        border-top: 1px dashed rgba(18, 18, 18, 0.42);
+      }
+
+      .dashed-cap-rule::before,
+      .dashed-cap-rule::after {
+        content: '';
+        position: absolute;
+        top: -5px;
+        width: 9px;
+        height: 9px;
+        background: #131313;
+      }
+
+      .dashed-cap-rule::before {
+        left: 0;
+      }
+
+      .dashed-cap-rule::after {
+        right: 0;
+      }
+
+      /* Magnetic Button */
+      .magnetic-btn {
+        transition:
+          transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+          background-color 0.22s ease,
+          border-color 0.22s ease,
+          box-shadow 0.22s ease,
+          color 0.22s ease;
+        will-change: transform;
+      }
+
+      /* SVG Topology Signal Pulse */
+      @keyframes trace-flow {
+        to {
+          stroke-dashoffset: -36;
+        }
+      }
+
+      .topology-trace {
+        stroke-dasharray: 6 6;
+        animation: trace-flow 2.8s linear infinite;
+      }
+
+      @keyframes ring-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .topology-ring {
+        transform-origin: 233px 182px;
+        animation: ring-spin 36s linear infinite;
+      }
+
+      /* Reduced Motion Respect */
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        .status-dot,
+        .shimmer-accent,
+        .topology-trace,
+        .topology-ring {
+          animation: none !important;
+        }
+        .shimmer-accent {
+          color: #c4ff32;
+          background: none;
+        }
+        .spotlight-card,
+        .magnetic-btn,
+        .case-content,
+        .case-chevron {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+
+  <body class="bg-obsidian text-zinc-50 font-sans selection:bg-acid selection:text-obsidian">
+    <div aria-hidden="true" class="grain-overlay"></div>
+
+    <a
+      href="#work"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-acid focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-semibold focus:text-obsidian"
+    >
+      Skip to projects
+    </a>
+
+    <!-- Sticky Glassmorphic Navigation Bar -->
+    <header id="home" class="topbar">
+      <div class="mx-auto flex w-full max-w-[1180px] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3.5 sm:px-6 md:min-h-[82px] md:flex-nowrap md:py-0">
+        <a
+          href="#home"
+          class="group inline-flex items-center gap-3 rounded-lg py-1 font-mono text-xs font-semibold tracking-[0.06em] text-zinc-100"
+        >
+          <span
+            aria-hidden="true"
+            class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-white/[0.04] font-display text-base font-extrabold text-white transition-colors group-hover:border-acid/60"
+          >
+            MS<span class="text-acid">.</span>
+          </span>
+          <span class="leading-tight">
+            <span class="block text-white">MOHAMMED</span>
+            <span class="block text-[10px] font-medium tracking-[0.14em] text-zinc-400">
+              SHIBILI BASHEER
+            </span>
+          </span>
+        </a>
+
+        <nav
+          aria-label="Main navigation"
+          class="order-3 flex w-full items-center justify-between gap-2 border-t border-white/10 pt-2.5 text-[13px] font-semibold md:order-2 md:w-auto md:justify-center md:gap-7 md:border-t-0 md:pt-0"
+        >
+          <a href="#work" data-nav-link class="nav-link inline-flex min-h-[40px] items-center px-1">
+            Projects
+          </a>
+          <a href="#experience" data-nav-link class="nav-link inline-flex min-h-[40px] items-center px-1">
+            Experience
+          </a>
+          <a href="#credentials" data-nav-link class="nav-link inline-flex min-h-[40px] items-center px-1">
+            Credentials
+          </a>
+          <a href="#lab" data-nav-link class="nav-link inline-flex min-h-[40px] items-center px-1">
+            Lab
+          </a>
+        </nav>
+
+        <a
+          href="#contact"
+          data-magnetic
+          class="magnetic-btn order-2 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/25 bg-white/[0.03] px-5 py-2 text-sm font-bold text-white hover:border-acid/80 hover:bg-acid/10 hover:text-acid md:order-3"
+        >
+          <span>Contact</span>
+          <i data-lucide="arrow-up-right" aria-hidden="true" class="h-4 w-4"></i>
+        </a>
+      </div>
+      <div id="scroll-progress" aria-hidden="true"></div>
+    </header>
+
+    <main>
+      <!-- HERO SECTION -->
+      <section
+        aria-labelledby="hero-title"
+        class="hero-stage relative overflow-hidden border-b border-white/10"
+      >
+        <!-- Ambient Wave-Contour Dot Mesh Canvas -->
+        <canvas
+          id="hero-mesh"
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 h-full w-full opacity-75"
+        ></canvas>
+
+        <!-- Cursor Ambient Radial Spotlight -->
+        <div
+          id="hero-spotlight"
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 transition-opacity duration-500"
+          style="background: radial-gradient(560px circle at 65% 32%, rgba(196, 255, 50, 0.085), transparent 62%);"
+        ></div>
+
+        <div class="relative z-10 mx-auto grid w-full max-w-[1180px] grid-cols-1 items-center gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.18fr_0.95fr] lg:gap-14 lg:py-24">
+          <div class="hero-copy min-w-0">
+            <div
+              data-hero-stagger
+              class="inline-flex flex-wrap items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 backdrop-blur-md"
+            >
+              <span class="status-dot" aria-hidden="true"></span>
+              <span class="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-acid">
+                Mohammed Shibili Basheer
+              </span>
+              <span aria-hidden="true" class="hidden text-white/25 sm:inline">·</span>
+              <span
+                id="hero-cycle-role"
+                class="hidden font-mono text-[11px] font-medium text-zinc-300 transition-opacity duration-300 sm:inline"
+              >
+                Perimeter Defense
+              </span>
+            </div>
+
+            <h1
+              id="hero-title"
+              data-hero-stagger
+              class="mt-6 font-display text-[clamp(2.7rem,6.1vw,5.4rem)] font-extrabold leading-[0.98] tracking-[-0.045em] text-white"
+            >
+              Network Security<br />
+              <span class="figma-frame mt-1">
+                <span class="figma-handle -left-1 -top-1" aria-hidden="true"></span>
+                <span class="figma-handle -right-1 -top-1" aria-hidden="true"></span>
+                <span class="figma-handle -bottom-1 -left-1" aria-hidden="true"></span>
+                <span class="figma-handle -bottom-1 -right-1" aria-hidden="true"></span>
+                <em class="shimmer-accent not-italic">Engineer.</em>
+              </span>
+            </h1>
+
+            <p
+              data-hero-stagger
+              class="mt-6 max-w-[40ch] text-base leading-relaxed text-zinc-300 sm:text-lg"
+            >
+              I secure network connections, build cloud infrastructure, and make security logs useful for investigation.
+            </p>
+
+            <div data-hero-stagger class="mt-8 flex flex-wrap items-center gap-3.5">
+              <a
+                href="#work"
+                data-magnetic
+                class="magnetic-btn group inline-flex min-h-[46px] items-center gap-2 rounded-full bg-acid px-6 py-2.5 text-sm font-bold text-obsidian shadow-[0_0_28px_rgba(196,255,50,0.22)] hover:bg-acid-bright hover:shadow-[0_0_36px_rgba(196,255,50,0.4)]"
+              >
+                <span>View projects</span>
+                <i
+                  data-lucide="arrow-down"
+                  aria-hidden="true"
+                  class="h-4 w-4 transition-transform duration-200 group-hover:translate-y-0.5"
+                ></i>
+              </a>
+
+              <a
+                href="mailto:shibili227@gmail.com?subject=CV%20request"
+                data-magnetic
+                class="magnetic-btn group inline-flex min-h-[46px] items-center gap-2 rounded-full border border-white/25 bg-white/[0.04] px-6 py-2.5 text-sm font-bold text-white backdrop-blur-sm hover:border-acid hover:bg-white/[0.08] hover:text-acid"
+              >
+                <span>Request CV</span>
+                <i
+                  data-lucide="arrow-up-right"
+                  aria-hidden="true"
+                  class="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                ></i>
+              </a>
+            </div>
+
+            <p
+              data-hero-stagger
+              class="mt-7 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs tracking-wide text-zinc-400"
+            >
+              <span>FortiGate / Sophos</span>
+              <span class="text-acid" aria-hidden="true">·</span>
+              <span>Azure / AWS</span>
+              <span class="text-acid" aria-hidden="true">·</span>
+              <span>Microsoft Sentinel</span>
+            </p>
+          </div>
+
+          <!-- FIG. 01 Conceptual Topology Card -->
+          <figure
+            data-hero-stagger
+            data-tilt
+            class="spotlight-card overflow-hidden rounded-2xl shadow-[0_28px_80px_rgba(0,0,0,0.75)]"
+          >
+            <figcaption class="flex min-h-[40px] items-center justify-between gap-2 border-b border-white/10 bg-[#141918]/90 px-4 py-2 font-mono text-[11px] tracking-[0.1em] text-zinc-300">
+              <span class="inline-flex items-center gap-2">
+                <span class="h-2 w-2 rounded-full bg-acid" aria-hidden="true"></span>
+                <span>FIG. 01</span>
+              </span>
+              <span class="text-zinc-400">CONCEPTUAL TOPOLOGY</span>
+            </figcaption>
+
+            <div class="relative bg-[#0c1312]">
+              <svg
+                viewBox="0 0 460 395"
+                role="img"
+                aria-labelledby="network-title"
+                class="block h-auto w-full"
+              >
+                <title id="network-title">
+                  Illustrative diagram connecting network edge security, cloud infrastructure, and security monitoring. Not a production diagram.
+                </title>
+                <defs>
+                  <pattern id="grid" width="23" height="23" patternUnits="userSpaceOnUse">
+                    <path d="M23 0H0V23" fill="none" stroke="#1e2d29" stroke-width="1"></path>
+                  </pattern>
+                  <radialGradient id="halo">
+                    <stop stop-color="#c4ff32" stop-opacity="0.24"></stop>
+                    <stop offset="1" stop-color="#c4ff32" stop-opacity="0"></stop>
+                  </radialGradient>
+                </defs>
+                <rect width="460" height="395" fill="url(#grid)" opacity="0.72"></rect>
+                <circle cx="233" cy="182" r="165" fill="url(#halo)"></circle>
+                <circle
+                  cx="233"
+                  cy="182"
+                  r="128"
+                  fill="none"
+                  stroke="#3d5c48"
+                  stroke-dasharray="3 8"
+                  class="topology-ring"
+                ></circle>
+                <circle cx="233" cy="182" r="94" fill="none" stroke="#3c5a52"></circle>
+
+                <!-- Static Base Connectors -->
+                <path
+                  d="M233 87V118M112 269l67-49m108 0 64 49"
+                  fill="none"
+                  stroke="#365949"
+                  stroke-width="2"
+                ></path>
+                <!-- Animated Signal Pulses -->
+                <path
+                  d="M233 87V118M112 269l67-49m108 0 64 49"
+                  fill="none"
+                  stroke="#c4ff32"
+                  stroke-width="2"
+                  class="topology-trace"
+                ></path>
+
+                <circle cx="233" cy="104" r="4.5" fill="#d5ff72"></circle>
+                <circle cx="145" cy="245" r="4.5" fill="#d5ff72"></circle>
+                <circle cx="319" cy="245" r="4.5" fill="#d5ff72"></circle>
+
+                <g font-family="'IBM Plex Mono', monospace" text-anchor="middle">
+                  <rect
+                    x="166"
+                    y="42"
+                    width="134"
+                    height="45"
+                    rx="10"
+                    fill="#101a18"
+                    stroke="#4b756c"
+                  ></rect>
+                  <text x="233" y="69" font-size="13.5" font-weight="600" fill="#e6faf4">
+                    NETWORK EDGE
+                  </text>
+                  <rect
+                    x="42"
+                    y="269"
+                    width="136"
+                    height="45"
+                    rx="10"
+                    fill="#101a18"
+                    stroke="#4b756c"
+                  ></rect>
+                  <text x="110" y="296" font-size="13.5" font-weight="600" fill="#e6faf4">
+                    AZURE / AWS
+                  </text>
+                  <rect
+                    x="282"
+                    y="269"
+                    width="136"
+                    height="45"
+                    rx="10"
+                    fill="#101a18"
+                    stroke="#4b756c"
+                  ></rect>
+                  <text x="350" y="296" font-size="13.5" font-weight="600" fill="#e6faf4">
+                    SENTINEL
+                  </text>
+                </g>
+
+                <path
+                  d="M233 126l50 25v34c0 26-26 45-50 57-24-12-50-31-50-57v-34z"
+                  fill="#0d1614"
+                  stroke="#c4ff32"
+                  stroke-width="2"
+                ></path>
+                <path
+                  d="M215 185l13 13 25-27"
+                  fill="none"
+                  stroke="#c4ff32"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="4"
+                ></path>
+              </svg>
+            </div>
+
+            <div class="flex min-h-[38px] items-center justify-between gap-2 border-t border-white/10 bg-[#141918]/90 px-4 py-2 font-mono text-[10px] tracking-[0.12em] text-zinc-400">
+              <span class="text-acid/90">EDGE → CLOUD → VISIBILITY</span>
+              <span>ILLUSTRATION</span>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <!-- 01 / SELECTED WORK -->
+      <section
+        id="work"
+        aria-labelledby="work-title"
+        class="mx-auto w-full max-w-[1180px] scroll-mt-20 px-4 py-16 sm:px-6 sm:py-24"
+      >
+        <div data-reveal-group class="relative">
+          <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p class="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-acid">
+                01 / SELECTED WORK
+              </p>
+              <div class="relative mt-9 sm:mt-11">
+                <span aria-hidden="true" class="script-note absolute -top-6 left-0 text-acid/85 sm:-top-7">
+                  Selected
+                </span>
+                <h2
+                  id="work-title"
+                  class="relative z-10 font-heading text-[clamp(2.2rem,5vw,4.25rem)] font-semibold leading-[1.02] tracking-[-0.055em] text-white"
+                >
+                  Security in practice.
+                </h2>
+              </div>
+            </div>
+            <p class="max-w-[38ch] text-sm text-zinc-400 sm:text-base">
+              Three examples of the problems I work on and the decisions I made.
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-10 grid grid-cols-1 items-start gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <!-- Card 01 -->
+          <article data-reveal-card data-tilt class="spotlight-card flex flex-col rounded-2xl p-6">
+            <div class="mb-5 flex items-center justify-between gap-3 font-mono text-[11px] font-semibold uppercase tracking-[0.12em]">
+              <span class="text-zinc-400">01</span>
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-acid/30 bg-acid/10 px-2.5 py-0.5 text-acid">
+                <i data-lucide="shield-check" aria-hidden="true" class="h-3.5 w-3.5"></i>
+                Network defense
+              </span>
+            </div>
+
+            <h3 class="font-heading text-2xl font-bold tracking-[-0.03em] text-white">
+              Firewalls &amp; VPNs
+            </h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-zinc-300">
+              Secured connectivity across enterprise networks with FortiGate and Sophos.
+            </p>
+
+            <ul class="mt-5 flex flex-wrap gap-1.5" aria-label="Technologies">
+              <li class="rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] font-medium text-zinc-200 transition-colors hover:border-acid/50 hover:text-acid">
+                FortiGate
+              </li>
+              <li class="rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] font-medium text-zinc-200 transition-colors hover:border-acid/50 hover:text-acid">
+                Sophos
+              </li>
+              <li class="rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] font-medium text-zinc-200 transition-colors hover:border-acid/50 hover:text-acid">
+                SSL / IPsec
+              </li>
+            </ul>
+
+            <details class="case-details mt-5 border-t border-white/10 pt-2">
+              <summary class="flex min-h-[44px] cursor-pointer items-center justify-between py-2 text-sm font-bold text-acid hover:text-acid-bright">
+                <span>Read case study</span>
+                <i data-lucide="plus" aria-hidden="true" class="case-chevron h-4 w-4"></i>
+              </summary>
+              <div class="case-content">
+                <div class="case-inner space-y-2.5 pb-2 pt-1 text-sm leading-relaxed text-zinc-300">
+                  <p>
+                    <strong class="text-white">Context:</strong> Enterprise firewall and remote-access operations across multiple network environments.
+                  </p>
+                  <p>
+                    <strong class="text-white">My work:</strong> Managed firewall security policies and SSL/IPsec VPNs, and reviewed firewall logs to troubleshoot connectivity.
+                  </p>
+                </div>
+              </div>
+            </details>
+          </article>
+
+          <!-- Card 02 -->
+          <article data-reveal-card data-tilt class="spotlight-card flex flex-col rounded-2xl p-6">
+            <div class="mb-5 flex items-center justify-between gap-3 font-mono text-[11px] font-semibold uppercase tracking-[0.12em]">
+              <span class="text-zinc-400">02</span>
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-lilac/35 bg-lilac/10 px-2.5 py-0.5 text-lilac">
+                <i data-lucide="radar" aria-hidden="true" class="h-3.5 w-3.5"></i>
+                Security monitoring
+              </span>
+            </div>
+
+            <h3 class="font-heading text-2xl font-bold tracking-[-0.03em] text-white">
+              Microsoft Sentinel
+            </h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-zinc-300">
+              Centralized firewall and endpoint logs for security monitoring.
+            </p>
+
+            <ul class="mt-5 flex flex-wrap gap-1.5" aria-label="Technologies">
+              <li class="rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] font-medium text-zinc-200 transition-colors hover:border-lilac/60 hover:text-lilac">
+                Azure
+              </li>
+              <li class="rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] font-medium text-zinc-200 transition-colors hover:border-lilac/60 hover:text-lilac">
+                Linux syslog
+              </li>
+              <li class="rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] font-medium text-zinc-200 transition-colors hover:border-lilac/60 hover:text-lilac">
+                Microsoft Sentinel
+              </li>
+            </ul>
+
+            <details class="case-details mt-5 border-t border-white/10 pt-2">
+              <summary class="flex min-h-[44px] cursor-pointer items-center justify-between py-2 text-sm font-bold text-acid hover:text-acid-bright">
+                <span>Read case study</span>
+                <i data-lucide="plus" aria-hidden="true" class="case-chevron h-4 w-4"></i>
+              </summary>
+              <div class="case-content">
+                <div class="case-inner space-y-2.5 pb-2 pt-1 text-sm leading-relaxed text-zinc-300">
+                  <p>
+                    <strong class="text-white">Context:</strong> Firewall and endpoint telemetry needed to be searchable in one place.
+                  </p>
+                  <p>
+                    <strong class="text-white">My work:</strong> Configured Azure-hosted Linux syslog collection, forwarded telemetry into Sentinel, and created analytics rules and alerts.
+                  </p>
+                </div>
+              </div>
+            </details>
+          </article>
+
+          <!-- Card 03 -->
+          <article data-reveal-card data-tilt class="spotlight-card flex flex-col rounded-2xl p-6 md:col-span-2 lg:col-span-1">
+            <div class="mb-5 flex items-center justify-between gap-3 font-mono text-[11px] font-semibold uppercase tracking-[0.12em]">
+              <span class="text-zinc-400">03</span>
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-acid/30 bg-acid/10 px-2.5 py-0.5 text-acid">
+                <i data-lucide="cloud" aria-hidden="true" class="h-3.5 w-3.5"></i>
+                Cloud infrastructure
+              </span>
+            </div>
+
+            <h3 class="font-heading text-2xl font-bold tracking-[-0.03em] text-white">
+              AWS proxy proof of concept
+            </h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-zinc-300">
+              Evaluated a cloud-hosted proxy design before rollout.
+            </p>
+
+            <ul class="mt-5 flex flex-wrap gap-1.5" aria-label="Technologies">
+              <li class="rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] font-medium text-zinc-200 transition-colors hover:border-acid/50 hover:text-acid">
+                AWS Lightsail
+              </li>
+              <li class="rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] font-medium text-zinc-200 transition-colors hover:border-acid/50 hover:text-acid">
+                Squid
+              </li>
+              <li class="rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] font-medium text-zinc-200 transition-colors hover:border-acid/50 hover:text-acid">
+                Cost analysis
+              </li>
+            </ul>
+
+            <details class="case-details mt-5 border-t border-white/10 pt-2">
+              <summary class="flex min-h-[44px] cursor-pointer items-center justify-between py-2 text-sm font-bold text-acid hover:text-acid-bright">
+                <span>Read case study</span>
+                <i data-lucide="plus" aria-hidden="true" class="case-chevron h-4 w-4"></i>
+              </summary>
+              <div class="case-content">
+                <div class="case-inner space-y-2.5 pb-2 pt-1 text-sm leading-relaxed text-zinc-300">
+                  <p>
+                    <strong class="text-white">Context:</strong> Compared options for running a proxy in AWS.
+                  </p>
+                  <p>
+                    <strong class="text-white">My work:</strong> Built a Squid proxy proof of concept on AWS Lightsail and documented the cost trade-offs.
+                  </p>
+                </div>
+              </div>
+            </details>
+          </article>
+        </div>
+      </section>
+
+      <!-- 02 / EXPERIENCE (High-Contrast Light Paper Sheet matching reference) -->
+      <section
+        id="experience"
+        aria-labelledby="experience-title"
+        class="sheet-light relative z-20 scroll-mt-16 pb-20 pt-16 sm:pb-24 sm:pt-20"
+      >
+        <div class="mx-auto w-full max-w-[1180px] px-4 sm:px-6">
+          <div data-reveal-group>
+            <p class="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-olive">
+              02 / EXPERIENCE
+            </p>
+            <div class="mt-9 flex flex-col gap-4 sm:mt-11 sm:flex-row sm:items-end sm:justify-between">
+              <div class="relative">
+                <span aria-hidden="true" class="script-note absolute -top-6 left-0 text-olive/80 sm:-top-7">
+                  Journey
+                </span>
+                <h2
+                  id="experience-title"
+                  class="relative z-10 font-heading text-[clamp(2.2rem,5vw,4.25rem)] font-semibold leading-[1.02] tracking-[-0.055em] text-[#111111]"
+                >
+                  In the field<span class="text-[#8ab414]">.</span>
+                </h2>
+              </div>
+            </div>
+            <div class="dashed-cap-rule mt-6" aria-hidden="true"></div>
+          </div>
+
+          <div class="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[0.85fr_1.35fr] lg:gap-14">
+            <div data-reveal-group class="text-sm leading-relaxed text-[#535353] sm:text-base">
+              <p>
+                Hands-on perimeter defense, Azure &amp; AWS cloud infrastructure, Microsoft Sentinel telemetry, and enterprise endpoint administration.
+              </p>
+            </div>
+
+            <ol class="relative space-y-8 pl-7">
+              <div
+                id="timeline-stem"
+                aria-hidden="true"
+                class="absolute bottom-2 left-1.5 top-2 w-px origin-top bg-[#161616]/30"
+              ></div>
+
+              <li data-timeline-item class="relative rounded-xl border border-[#161616]/15 bg-white/75 p-5 shadow-xs transition-transform duration-300 hover:-translate-y-0.5 sm:p-6">
+                <span
+                  aria-hidden="true"
+                  class="absolute -left-[27px] top-6 h-3 w-3 rounded-full border-2 border-[#f5f4ef] bg-[#4a6a00] shadow-[0_0_0_2px_rgba(74,106,0,0.3)]"
+                ></span>
+                <p class="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-olive">
+                  SEP 2024 – NOV 2026
+                </p>
+                <h3 class="mt-1.5 font-heading text-2xl font-bold tracking-[-0.03em] text-[#111111]">
+                  Network Engineer
+                </h3>
+                <p class="mt-0.5 text-sm font-bold text-[#222222]">Red Road Health Solutions</p>
+                <p class="mt-2.5 text-sm leading-relaxed text-[#4f524c] sm:text-base">
+                  Managed network security and supported cloud infrastructure, security monitoring, and endpoint administration.
+                </p>
+              </li>
+
+              <li data-timeline-item class="relative rounded-xl border border-[#161616]/15 bg-white/75 p-5 shadow-xs transition-transform duration-300 hover:-translate-y-0.5 sm:p-6">
+                <span
+                  aria-hidden="true"
+                  class="absolute -left-[27px] top-6 h-3 w-3 rounded-full border-2 border-[#f5f4ef] bg-[#4a6a00] shadow-[0_0_0_2px_rgba(74,106,0,0.3)]"
+                ></span>
+                <p class="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-olive">
+                  JUL – NOV 2023
+                </p>
+                <h3 class="mt-1.5 font-heading text-2xl font-bold tracking-[-0.03em] text-[#111111]">
+                  Network Engineer Trainee
+                </h3>
+                <p class="mt-0.5 text-sm font-bold text-[#222222]">Emigo Network Experts</p>
+                <p class="mt-2.5 text-sm leading-relaxed text-[#4f524c] sm:text-base">
+                  Worked with Cisco routing and switching, firewalls, and Microsoft cloud administration.
+                </p>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 / CREDENTIALS EARNED (Dark Sheet sliding cleanly after Light Experience sheet) -->
+      <section
+        id="credentials"
+        aria-labelledby="credentials-title"
+        class="sheet-dark relative z-30 -mt-7 scroll-mt-20 pb-16 pt-16 sm:pb-24 sm:pt-24"
+      >
+        <div class="mx-auto w-full max-w-[1180px] px-4 sm:px-6">
+          <div data-reveal-group class="relative">
+            <p class="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-acid">
+              03 / CREDENTIALS EARNED
+            </p>
+            <div class="relative mt-9 sm:mt-11">
+              <span aria-hidden="true" class="script-note absolute -top-6 left-0 text-acid/85 sm:-top-7">
+                Verified
+              </span>
+              <h2
+                id="credentials-title"
+                class="relative z-10 font-heading text-[clamp(2.2rem,5vw,4.25rem)] font-semibold leading-[1.02] tracking-[-0.055em] text-white"
+              >
+                Technical foundations.
+              </h2>
+            </div>
+          </div>
+
+          <div class="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            <article data-reveal-card data-tilt class="spotlight-card rounded-2xl p-6">
+              <div class="flex items-center justify-between gap-3">
+                <p class="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-acid">
+                  Cisco / CCNA
+                </p>
+                <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-acid/25 bg-acid/10 text-acid">
+                  <i data-lucide="network" aria-hidden="true" class="h-4 w-4"></i>
+                </span>
+              </div>
+              <h3 class="mt-5 font-heading text-xl font-bold leading-snug tracking-[-0.025em] text-white">
+                Cisco Certified Network Associate (CCNA)
+              </h3>
+            </article>
+
+            <article data-reveal-card data-tilt class="spotlight-card rounded-2xl p-6">
+              <div class="flex items-center justify-between gap-3">
+                <p class="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-acid">
+                  Microsoft / MD-102 / M365
+                </p>
+                <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-acid/25 bg-acid/10 text-acid">
+                  <i data-lucide="laptop-minimal-check" aria-hidden="true" class="h-4 w-4"></i>
+                </span>
+              </div>
+              <h3 class="mt-5 font-heading text-xl font-bold leading-snug tracking-[-0.025em] text-white">
+                Microsoft 365 Certified: Endpoint Administrator Associate (MD-102)
+              </h3>
+            </article>
+
+            <article data-reveal-card data-tilt class="spotlight-card rounded-2xl p-6 md:col-span-2 lg:col-span-1">
+              <div class="flex items-center justify-between gap-3">
+                <p class="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-acid">
+                  Microsoft / AZ-104 / Azure
+                </p>
+                <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-acid/25 bg-acid/10 text-acid">
+                  <i data-lucide="cloud-cog" aria-hidden="true" class="h-4 w-4"></i>
+                </span>
+              </div>
+              <h3 class="mt-5 font-heading text-xl font-bold leading-snug tracking-[-0.025em] text-white">
+                Microsoft Certified: Azure Administrator Associate (AZ-104)
+              </h3>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 / INTERACTIVE LAB -->
+      <section
+        id="lab"
+        aria-labelledby="lab-title"
+        class="mx-auto w-full max-w-[1180px] scroll-mt-20 border-t border-white/15 px-4 py-16 sm:px-6 sm:py-24"
+      >
+        <div class="grid grid-cols-1 gap-8 lg:grid-cols-[0.9fr_1.3fr] lg:gap-14">
+          <div data-reveal-group>
+            <p class="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-acid">
+              04 / INTERACTIVE LAB
+            </p>
+            <h2
+              id="lab-title"
+              class="mt-3 font-heading text-[clamp(2.2rem,5vw,4.1rem)] font-semibold leading-[1.02] tracking-[-0.055em] text-white"
+            >
+              Try the demos.
+            </h2>
+            <p class="mt-4 max-w-[38ch] text-sm leading-relaxed text-zinc-400 sm:text-base">
+              Hands-on portfolio demos, separate from my professional project work.
+            </p>
+          </div>
+
+          <div class="divide-y divide-white/15 border-y border-white/15">
+            <a
+              data-reveal-card
+              href="https://shibili-info.vercel.app/#packet-inspector"
+              class="group flex min-h-[68px] items-center justify-between gap-4 px-2 py-4 transition-colors hover:bg-white/[0.03]"
+            >
+              <div class="flex items-center gap-3.5">
+                <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] text-acid transition-colors group-hover:border-acid/60">
+                  <i data-lucide="shield-alert" aria-hidden="true" class="h-4 w-4"></i>
+                </span>
+                <span class="font-heading text-lg font-semibold text-white transition-colors group-hover:text-acid sm:text-xl">
+                  Packet Inspector
+                </span>
+              </div>
+              <span class="inline-flex items-center gap-2 font-mono text-xs text-acid">
+                <span class="hidden sm:inline">LAUNCH</span>
+                <i
+                  data-lucide="arrow-up-right"
+                  aria-hidden="true"
+                  class="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                ></i>
+              </span>
+            </a>
+
+            <a
+              data-reveal-card
+              href="https://shibili-info.vercel.app/#cli-terminal"
+              class="group flex min-h-[68px] items-center justify-between gap-4 px-2 py-4 transition-colors hover:bg-white/[0.03]"
+            >
+              <div class="flex items-center gap-3.5">
+                <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] text-acid transition-colors group-hover:border-acid/60">
+                  <i data-lucide="terminal" aria-hidden="true" class="h-4 w-4"></i>
+                </span>
+                <span class="font-heading text-lg font-semibold text-white transition-colors group-hover:text-acid sm:text-xl">
+                  Automation Terminal
+                </span>
+              </div>
+              <span class="inline-flex items-center gap-2 font-mono text-xs text-acid">
+                <span class="hidden sm:inline">LAUNCH</span>
+                <i
+                  data-lucide="arrow-up-right"
+                  aria-hidden="true"
+                  class="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                ></i>
+              </span>
+            </a>
+
+            <a
+              data-reveal-card
+              href="https://shibili-info.vercel.app/#speed-diagnostic"
+              class="group flex min-h-[68px] items-center justify-between gap-4 px-2 py-4 transition-colors hover:bg-white/[0.03]"
+            >
+              <div class="flex items-center gap-3.5">
+                <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] text-acid transition-colors group-hover:border-acid/60">
+                  <i data-lucide="activity" aria-hidden="true" class="h-4 w-4"></i>
+                </span>
+                <span class="font-heading text-lg font-semibold text-white transition-colors group-hover:text-acid sm:text-xl">
+                  Bandwidth Analyzer
+                </span>
+              </div>
+              <span class="inline-flex items-center gap-2 font-mono text-xs text-acid">
+                <span class="hidden sm:inline">LAUNCH</span>
+                <i
+                  data-lucide="arrow-up-right"
+                  aria-hidden="true"
+                  class="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                ></i>
+              </span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 05 / CONTACT & FOOTER SHEET -->
+    <footer id="contact" aria-labelledby="contact-title" class="sheet-contact relative z-30 scroll-mt-20 pt-16 sm:pt-24">
+      <div class="mx-auto w-full max-w-[1180px] px-4 sm:px-6">
+        <div data-reveal-group class="relative">
+          <p class="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-acid">
+            05 / CONTACT
+          </p>
+          <div class="relative mt-10 sm:mt-12">
+            <span aria-hidden="true" class="script-note absolute -top-6 left-0 text-acid/85 sm:-top-7">
+              Contact
+            </span>
+            <h2
+              id="contact-title"
+              class="relative z-10 font-display text-[clamp(2.8rem,8.5vw,6.4rem)] font-extrabold leading-[0.95] tracking-[-0.045em] text-white"
+            >
+              Let’s talk<span class="text-acid">.</span>
+            </h2>
+          </div>
+          <p class="mt-4 max-w-[44ch] text-base text-zinc-300 sm:text-lg">
+            Open to roles in network security and cloud infrastructure.
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center gap-3.5">
+            <a
+              href="mailto:shibili227@gmail.com"
+              data-magnetic
+              class="magnetic-btn group inline-flex min-h-[46px] items-center gap-2 rounded-full bg-acid px-6 py-2.5 text-sm font-bold text-obsidian hover:bg-acid-bright"
+            >
+              <i data-lucide="mail" aria-hidden="true" class="h-4 w-4"></i>
+              <span>Email me</span>
+              <i
+                data-lucide="arrow-up-right"
+                aria-hidden="true"
+                class="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              ></i>
+            </a>
+
+            <button
+              id="copy-email-btn"
+              type="button"
+              data-magnetic
+              class="magnetic-btn inline-flex min-h-[46px] cursor-pointer items-center gap-2 rounded-full border border-white/20 bg-white/[0.04] px-5 py-2.5 font-mono text-xs font-semibold text-zinc-200 hover:border-acid hover:text-acid"
+            >
+              <i data-lucide="copy" aria-hidden="true" class="h-3.5 w-3.5"></i>
+              <span id="copy-email-label">shibili227@gmail.com</span>
+            </button>
+
+            <a
+              href="https://www.linkedin.com/in/mohammedxshibili/"
+              data-magnetic
+              class="magnetic-btn group inline-flex min-h-[46px] items-center gap-2 rounded-full border border-white/25 bg-white/[0.03] px-5 py-2.5 text-sm font-bold text-white hover:border-acid hover:text-acid"
+            >
+              <span>LinkedIn</span>
+              <i
+                data-lucide="arrow-up-right"
+                aria-hidden="true"
+                class="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              ></i>
+            </a>
+
+            <a
+              href="https://github.com/mohammedshibili"
+              data-magnetic
+              class="magnetic-btn group inline-flex min-h-[46px] items-center gap-2 rounded-full border border-white/25 bg-white/[0.03] px-5 py-2.5 text-sm font-bold text-white hover:border-acid hover:text-acid"
+            >
+              <span>GitHub</span>
+              <i
+                data-lucide="arrow-up-right"
+                aria-hidden="true"
+                class="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              ></i>
+            </a>
+          </div>
+        </div>
+
+        <div class="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 py-6 text-sm text-zinc-400">
+          <span>Mohammed Shibili Basheer</span>
+          <a
+            href="#home"
+            class="inline-flex min-h-[44px] items-center gap-1.5 font-medium text-zinc-200 transition-colors hover:text-acid"
+          >
+            <span>Back to top</span>
+            <i data-lucide="arrow-up" aria-hidden="true" class="h-4 w-4"></i>
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- CDN Scripts: Lenis, GSAP + ScrollTrigger, Lucide -->
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const supportsHoverFine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+        // 1. Initialize Lucide Icons
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+
+        // 2. Ambient Wave-Contour Dot Canvas in Hero
+        const canvas = document.getElementById('hero-mesh');
+        if (canvas && canvas.getContext) {
+          const ctx = canvas.getContext('2d');
+          let width = 0;
+          let height = 0;
+          let dpr = 1;
+          let mouseX = 0.6;
+          let mouseY = 0.35;
+          let targetX = 0.6;
+          let targetY = 0.35;
+          let t = 0;
+
+          const resizeCanvas = () => {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            width = Math.max(300, Math.floor(rect.width));
+            height = Math.max(360, Math.floor(rect.height));
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          };
+
+          const drawMesh = () => {
+            if (!ctx) return;
+            ctx.clearRect(0, 0, width, height);
+            mouseX += (targetX - mouseX) * 0.06;
+            mouseY += (targetY - mouseY) * 0.06;
+
+            const step = width < 640 ? 34 : 30;
+            const cols = Math.ceil(width / step) + 1;
+            const rows = Math.ceil(height / step) + 1;
+            const focusX = mouseX * width;
+            const focusY = mouseY * height;
+
+            for (let r = 0; r < rows; r += 1) {
+              for (let c = 0; c < cols; c += 1) {
+                const bx = c * step;
+                const by = r * step;
+                const wave = Math.sin(c * 0.28 + t) * 4 + Math.cos(r * 0.32 + t * 0.85) * 4;
+                const px = bx + wave * 0.35;
+                const py = by + wave * 0.55;
+
+                const dx = px - focusX;
+                const dy = py - focusY;
+                const dist = Math.hypot(dx, dy);
+                const influence = Math.max(0, 1 - dist / 260);
+
+                const radius = 1 + influence * 1.5;
+                ctx.beginPath();
+                ctx.arc(px, py, radius, 0, Math.PI * 2);
+                if (influence > 0.14) {
+                  ctx.fillStyle = `rgba(196, 255, 50, ${(0.12 + influence * 0.42).toFixed(3)})`;
+                } else {
+                  ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+                }
+                ctx.fill();
+              }
+            }
+          };
+
+          resizeCanvas();
+          drawMesh();
+
+          window.addEventListener('resize', () => {
+            resizeCanvas();
+            if (prefersReducedMotion) drawMesh();
+          });
+
+          if (!prefersReducedMotion) {
+            if (supportsHoverFine) {
+              canvas.parentElement.addEventListener(
+                'pointermove',
+                (e) => {
+                  const rect = canvas.parentElement.getBoundingClientRect();
+                  targetX = (e.clientX - rect.left) / Math.max(1, rect.width);
+                  targetY = (e.clientY - rect.top) / Math.max(1, rect.height);
+                  const spotlight = document.getElementById('hero-spotlight');
+                  if (spotlight) {
+                    spotlight.style.background = `radial-gradient(560px circle at ${(targetX * 100).toFixed(1)}% ${(targetY * 100).toFixed(1)}%, rgba(196, 255, 50, 0.095), transparent 62%)`;
+                  }
+                },
+                { passive: true }
+              );
+            }
+
+            const tickMesh = () => {
+              t += 0.018;
+              drawMesh();
+              window.requestAnimationFrame(tickMesh);
+            };
+            window.requestAnimationFrame(tickMesh);
+          }
+        }
+
+        // 3. Cycling Focus Subtitle in Hero Badge (non-destructive, preserves H1)
+        const cycleEl = document.getElementById('hero-cycle-role');
+        if (cycleEl && !prefersReducedMotion) {
+          const roles = ['Perimeter Defense', 'Cloud Security', 'Sentinel SIEM'];
+          let idx = 0;
+          window.setInterval(() => {
+            cycleEl.style.opacity = '0';
+            window.setTimeout(() => {
+              idx = (idx + 1) % roles.length;
+              cycleEl.textContent = roles[idx];
+              cycleEl.style.opacity = '1';
+            }, 220);
+          }, 3200);
+        }
+
+        // 4. Sticky Header State + Scroll Progress Bar + Active Nav Indicator
+        const topbar = document.getElementById('home');
+        const progressEl = document.getElementById('scroll-progress');
+        const navLinks = Array.from(document.querySelectorAll('[data-nav-link]'));
+        const sections = ['work', 'experience', 'credentials', 'lab']
+          .map((id) => document.getElementById(id))
+          .filter(Boolean);
+
+        const updateHeaderOnScroll = () => {
+          const y = window.scrollY || window.pageYOffset;
+          if (topbar) {
+            topbar.classList.toggle('is-scrolled', y > 24);
+          }
+          if (progressEl) {
+            const max = document.documentElement.scrollHeight - window.innerHeight;
+            const ratio = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+            progressEl.style.transform = `scaleX(${ratio})`;
+          }
+        };
+
+        updateHeaderOnScroll();
+        window.addEventListener('scroll', updateHeaderOnScroll, { passive: true });
+
+        if ('IntersectionObserver' in window && sections.length && navLinks.length) {
+          const navObserver = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  const id = entry.target.getAttribute('id');
+                  navLinks.forEach((link) => {
+                    link.classList.toggle('is-active', link.getAttribute('href') === `#${id}`);
+                  });
+                }
+              });
+            },
+            { rootMargin: '-35% 0px -55% 0px', threshold: 0 }
+          );
+          sections.forEach((sec) => navObserver.observe(sec));
+        }
+
+        // 5. Lenis Inertial Smooth Scroll + GSAP ScrollTrigger Choreography
+        let lenis = null;
+        if (!prefersReducedMotion && typeof window.Lenis === 'function') {
+          lenis = new window.Lenis({
+            duration: 1.05,
+            easing: (x) => Math.min(1, 1.001 - Math.pow(2, -10 * x)),
+            smoothWheel: true,
+          });
+        }
+
+        // Smooth anchor navigation integrated with Lenis or native fallback
+        document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+          anchor.addEventListener('click', (e) => {
+            const targetId = anchor.getAttribute('href');
+            if (!targetId || targetId === '#') return;
+            const targetEl = document.querySelector(targetId);
+            if (!targetEl) return;
+            e.preventDefault();
+            if (lenis) {
+              lenis.scrollTo(targetEl, { offset: targetId === '#home' ? 0 : -64 });
+            } else {
+              targetEl.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+            }
+          });
+        });
+
+        if (!prefersReducedMotion && window.gsap && window.ScrollTrigger) {
+          const gsap = window.gsap;
+          const ScrollTrigger = window.ScrollTrigger;
+          gsap.registerPlugin(ScrollTrigger);
+
+          if (lenis) {
+            lenis.on('scroll', () => {
+              ScrollTrigger.update();
+              updateHeaderOnScroll();
+            });
+            gsap.ticker.add((time) => {
+              lenis.raf(time * 1000);
+            });
+            gsap.ticker.lagSmoothing(0);
+          }
+
+          // Hero Entrance Choreography
+          gsap.from('[data-hero-stagger]', {
+            y: 26,
+            opacity: 0,
+            duration: 0.72,
+            stagger: 0.08,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+          });
+
+          // Section Header Groups
+          gsap.utils.toArray('[data-reveal-group]').forEach((group) => {
+            gsap.from(group, {
+              y: 28,
+              opacity: 0,
+              duration: 0.65,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity',
+              scrollTrigger: {
+                trigger: group,
+                start: 'top 88%',
+                once: true,
+              },
+            });
+          });
+
+          // Cards & Lab Rows Stagger
+          const cards = gsap.utils.toArray('[data-reveal-card]');
+          if (cards.length) {
+            ScrollTrigger.batch(cards, {
+              start: 'top 90%',
+              once: true,
+              onEnter: (batch) => {
+                gsap.from(batch, {
+                  y: 26,
+                  scale: 0.97,
+                  opacity: 0,
+                  duration: 0.6,
+                  stagger: 0.09,
+                  ease: 'power3.out',
+                  clearProps: 'transform,opacity',
+                });
+              },
+            });
+          }
+
+          // Experience Timeline Stem & Items
+          const stem = document.getElementById('timeline-stem');
+          if (stem) {
+            gsap.from(stem, {
+              scaleY: 0,
+              duration: 0.85,
+              ease: 'power2.out',
+              clearProps: 'transform',
+              scrollTrigger: {
+                trigger: stem,
+                start: 'top 85%',
+                once: true,
+              },
+            });
+          }
+
+          gsap.utils.toArray('[data-timeline-item]').forEach((item, index) => {
+            gsap.from(item, {
+              x: -16,
+              opacity: 0,
+              duration: 0.55,
+              delay: index * 0.1,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity',
+              scrollTrigger: {
+                trigger: item,
+                start: 'top 88%',
+                once: true,
+              },
+            });
+          });
+        } else if (lenis) {
+          const raf = (time) => {
+            lenis.raf(time);
+            updateHeaderOnScroll();
+            window.requestAnimationFrame(raf);
+          };
+          window.requestAnimationFrame(raf);
+        }
+
+        // 6. Pointer Spotlight + 3D Tilt on Cards (Pointer-fine & no reduced motion)
+        if (supportsHoverFine && !prefersReducedMotion) {
+          document.querySelectorAll('.spotlight-card').forEach((card) => {
+            card.addEventListener(
+              'pointermove',
+              (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                card.style.setProperty('--mx', `${x}px`);
+                card.style.setProperty('--my', `${y}px`);
+
+                if (card.hasAttribute('data-tilt')) {
+                  const nx = x / Math.max(1, rect.width) - 0.5;
+                  const ny = y / Math.max(1, rect.height) - 0.5;
+                  const rx = (-ny * 4).toFixed(2);
+                  const ry = (nx * 4).toFixed(2);
+                  card.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-2px)`;
+                }
+              },
+              { passive: true }
+            );
+
+            card.addEventListener('pointerleave', () => {
+              if (card.hasAttribute('data-tilt')) {
+                card.style.transform = '';
+              }
+            });
+          });
+
+          // Magnetic Hover Buttons
+          document.querySelectorAll('[data-magnetic]').forEach((btn) => {
+            btn.addEventListener(
+              'pointermove',
+              (e) => {
+                const rect = btn.getBoundingClientRect();
+                const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.16;
+                const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.18;
+                btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+              },
+              { passive: true }
+            );
+
+            btn.addEventListener('pointerleave', () => {
+              btn.style.transform = '';
+            });
+          });
+        }
+
+        // 7. Copy Email Micro-Interaction
+        const copyBtn = document.getElementById('copy-email-btn');
+        const copyLabel = document.getElementById('copy-email-label');
+        if (copyBtn && copyLabel) {
+          copyBtn.addEventListener('click', async () => {
+            const email = 'shibili227@gmail.com';
+            try {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(email);
+              }
+              copyLabel.textContent = 'Copied: shibili227@gmail.com';
+              window.setTimeout(() => {
+                copyLabel.textContent = email;
+              }, 2000);
+            } catch {
+              window.location.href = `mailto:${email}`;
+            }
+          });
+        }
+      });
+    </script>
+  </body>
+</html>

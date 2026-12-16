@@ -1,46 +1,324 @@
 ---
-import { skills, type SkillGroup } from '../data/portfolio';
-
-const skillGroups: SkillGroup[] = skills;
+import { skills } from '../data/portfolio';
 ---
 
-<section id="skills" aria-labelledby="skills-heading" class="border-t border-slate-200 py-16 sm:py-20 dark:border-cyan-500/20">
-  <div data-reveal class="flex flex-col gap-2">
-    <p class="font-mono text-xs font-medium uppercase tracking-widest text-cyan-700 dark:text-[#00F0FF]">
-      // 06. CAPABILITIES
-    </p>
-    <h2 id="skills-heading" class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-[#E6F1FF]">
-      Skills &amp; Competencies
-    </h2>
-    <p class="text-sm text-slate-600 sm:text-base dark:text-slate-400">
-      Core capabilities across network security, cloud infrastructure, SIEM, identity, automation, and compliance.
-    </p>
-  </div>
+<section
+  id="skills"
+  aria-labelledby="skills-heading"
+  class="border-t border-slate-200/80 py-20 sm:py-28 dark:border-slate-800/80"
+>
+  <div class="wrap">
+    <!-- Section Heading matching reference #services -->
+    <div data-reveal-heading class="relative pt-7 sm:pt-9">
+      <span
+        aria-hidden="true"
+        class="note-script absolute left-0 top-0 text-[2.4rem] text-[#2563EB] sm:text-[3.5rem] dark:text-[#38BDF8]"
+      >
+        What I focus on
+      </span>
+      <h2
+        id="skills-heading"
+        class="relative z-10 font-display text-[clamp(2.5rem,6.2vw,5.4rem)] font-extrabold leading-[1] tracking-[-0.045em] text-[#0F172A] dark:text-[#F8FAFC]"
+      >
+        Capabilities<span class="text-[#2563EB] dark:text-[#38BDF8]">.</span>
+      </h2>
+    </div>
 
-  <div class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-    {
-      skillGroups.map(({ category, items }) => (
-        <div
-          data-reveal
-          class="hud-panel card-glow min-w-0 rounded-xl border border-slate-200 p-6 shadow-xs dark:border-cyan-500/25 dark:shadow-none"
-        >
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-[#00FF9D]">
+    <!-- Asymmetric Row 01: Firewalls & Deep Log Diagnostics (38fr / 57fr desktop; visual-first mobile) -->
+    <div class="mt-10 grid grid-cols-1 items-center gap-8 border-b border-slate-200/80 pb-14 lg:grid-cols-[38fr_57fr] lg:gap-14 lg:pb-20 dark:border-slate-800/80">
+      <div data-reveal class="order-2 min-w-0 lg:order-1">
+        <p class="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#2563EB] dark:text-[#38BDF8]">
+          01 / Network &amp; Log Diagnostics
+        </p>
+        <h3 class="mt-3 text-[clamp(1.9rem,3.6vw,3.3rem)] font-semibold leading-[1.06] tracking-[-0.045em] text-[#0F172A] dark:text-[#F8FAFC]">
+          Firewalls &amp; deep log tracing.
+        </h3>
+        <p class="mt-4 text-sm leading-relaxed text-[#475569] sm:text-base dark:text-[#94A3B8]">
+          Hands-on perimeter administration across <strong class="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">FortiGate 100F</strong> and <strong class="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">Sophos XGS 2100</strong>, paired with packet-level inspection and crash diagnostics in <strong class="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">Linux Syslog, Wireshark, and WinDbg</strong>.
+        </p>
+
+        <div class="mt-6 flex flex-wrap gap-3">
+          <button
+            type="button"
+            data-ping-open
+            data-magnetic
+            class="magnetic-pill inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-[#2563EB] px-6 py-2.5 text-sm font-bold text-white hover:bg-[#1D4ED8] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:bg-[#38BDF8] dark:text-[#090D16] dark:hover:bg-[#7DD3FC] dark:focus-visible:ring-[#38BDF8]"
+          >
+            <span>Ask Ping about diagnostics</span>
+            <span aria-hidden="true">&nearr;</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive Trace Diagnostic Card -->
+      <div
+        data-reveal
+        data-tilt
+        class="spotlight-card order-1 min-w-0 rounded-3xl p-5 shadow-sm sm:p-7 lg:order-2"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-4 dark:border-slate-800">
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-[#2563EB] dark:text-[#38BDF8]">
+            INTERACTIVE TRACE VIEW
+          </span>
+          <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Diagnostic tool view">
+            <button
+              type="button"
+              data-trace-tab="fortigate"
+              aria-selected="true"
+              class="cursor-pointer rounded-full border border-slate-200 bg-[#F1F5F9] px-3 py-1 font-mono text-[11px] font-semibold text-slate-700 transition-colors aria-selected:border-[#2563EB] aria-selected:bg-[#2563EB] aria-selected:text-white dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-300 dark:aria-selected:border-[#38BDF8] dark:aria-selected:bg-[#38BDF8] dark:aria-selected:text-[#090D16]"
+            >
+              FortiGate 100F
+            </button>
+            <button
+              type="button"
+              data-trace-tab="sophos"
+              aria-selected="false"
+              class="cursor-pointer rounded-full border border-slate-200 bg-[#F1F5F9] px-3 py-1 font-mono text-[11px] font-semibold text-slate-700 transition-colors aria-selected:border-[#2563EB] aria-selected:bg-[#2563EB] aria-selected:text-white dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-300 dark:aria-selected:border-[#38BDF8] dark:aria-selected:bg-[#38BDF8] dark:aria-selected:text-[#090D16]"
+            >
+              Sophos XGS 2100
+            </button>
+            <button
+              type="button"
+              data-trace-tab="logs"
+              aria-selected="false"
+              class="cursor-pointer rounded-full border border-slate-200 bg-[#F1F5F9] px-3 py-1 font-mono text-[11px] font-semibold text-slate-700 transition-colors aria-selected:border-[#2563EB] aria-selected:bg-[#2563EB] aria-selected:text-white dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-300 dark:aria-selected:border-[#38BDF8] dark:aria-selected:bg-[#38BDF8] dark:aria-selected:text-[#090D16]"
+            >
+              Wireshark &amp; WinDbg
+            </button>
+          </div>
+        </div>
+
+        <div id="trace-panel" class="mt-5 space-y-3 font-mono text-xs">
+          <div class="rounded-2xl border border-slate-200/80 bg-[#F1F5F9] p-4 dark:border-slate-800 dark:bg-[#0B1220]">
+            <p class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400" data-trace-stage>
+              PERIMETER FIREWALL &middot; HA CLUSTER
+            </p>
+            <p class="mt-1.5 text-sm font-semibold text-[#0F172A] dark:text-[#F8FAFC]" data-trace-title>
+              FortiGate 100F SD-WAN &amp; IPsec/SSL VPN Operations
+            </p>
+            <p class="mt-1 text-slate-600 dark:text-slate-400" data-trace-detail>
+              Active-passive failover governance, VLAN policy audits, and NAT/session state tracing.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 text-center">
+            <div class="rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-3 dark:border-slate-800 dark:bg-[#090D16]">
+              <span class="block text-[10px] text-slate-500 dark:text-slate-400">LAYER</span>
+              <span class="mt-1 block font-semibold text-[#2563EB] dark:text-[#38BDF8]" data-trace-m1>L3–L7</span>
+            </div>
+            <div class="rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-3 dark:border-slate-800 dark:bg-[#090D16]">
+              <span class="block text-[10px] text-slate-500 dark:text-slate-400">TELEMETRY</span>
+              <span class="mt-1 block font-semibold text-[#0F172A] dark:text-[#F8FAFC]" data-trace-m2>Syslog</span>
+            </div>
+            <div class="rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-3 dark:border-slate-800 dark:bg-[#090D16]">
+              <span class="block text-[10px] text-slate-500 dark:text-slate-400">OUTCOME</span>
+              <span class="mt-1 block font-semibold text-[#2563EB] dark:text-[#38BDF8]" data-trace-m3>HA Sync</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Asymmetric Row 02: M365, Power Platform & Excel (57fr / 38fr desktop; reversed) -->
+    <div class="grid grid-cols-1 items-center gap-8 pt-14 lg:grid-cols-[57fr_38fr] lg:gap-14 lg:pt-20">
+      <!-- Interactive M365 & Power Platform Card -->
+      <div
+        data-reveal
+        data-tilt
+        class="spotlight-card min-w-0 rounded-3xl p-5 shadow-sm sm:p-7"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-4 dark:border-slate-800">
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-[#2563EB] dark:text-[#38BDF8]">
+            WORKPLACE &amp; AUTOMATION STACK
+          </span>
+          <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Automation stack view">
+            <button
+              type="button"
+              data-work-tab="m365"
+              aria-selected="true"
+              class="cursor-pointer rounded-full border border-slate-200 bg-[#F1F5F9] px-3 py-1 font-mono text-[11px] font-semibold text-slate-700 transition-colors aria-selected:border-[#2563EB] aria-selected:bg-[#2563EB] aria-selected:text-white dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-300 dark:aria-selected:border-[#38BDF8] dark:aria-selected:bg-[#38BDF8] dark:aria-selected:text-[#090D16]"
+            >
+              M365 Admin
+            </button>
+            <button
+              type="button"
+              data-work-tab="power"
+              aria-selected="false"
+              class="cursor-pointer rounded-full border border-slate-200 bg-[#F1F5F9] px-3 py-1 font-mono text-[11px] font-semibold text-slate-700 transition-colors aria-selected:border-[#2563EB] aria-selected:bg-[#2563EB] aria-selected:text-white dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-300 dark:aria-selected:border-[#38BDF8] dark:aria-selected:bg-[#38BDF8] dark:aria-selected:text-[#090D16]"
+            >
+              Power Platform
+            </button>
+            <button
+              type="button"
+              data-work-tab="excel"
+              aria-selected="false"
+              class="cursor-pointer rounded-full border border-slate-200 bg-[#F1F5F9] px-3 py-1 font-mono text-[11px] font-semibold text-slate-700 transition-colors aria-selected:border-[#2563EB] aria-selected:bg-[#2563EB] aria-selected:text-white dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-300 dark:aria-selected:border-[#38BDF8] dark:aria-selected:bg-[#38BDF8] dark:aria-selected:text-[#090D16]"
+            >
+              Excel Expert
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-5 space-y-3 font-mono text-xs">
+          <div class="rounded-2xl border border-slate-200/80 bg-[#F1F5F9] p-4 dark:border-slate-800 dark:bg-[#0B1220]">
+            <p class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400" data-work-stage>
+              IDENTITY &amp; ENDPOINT GOVERNANCE
+            </p>
+            <p class="mt-1.5 text-sm font-semibold text-[#0F172A] dark:text-[#F8FAFC]" data-work-title>
+              Entra ID, Exchange Online, Intune &amp; Windows 365
+            </p>
+            <p class="mt-1 text-slate-600 dark:text-slate-400" data-work-detail>
+              Conditional Access policies, device compliance baselines, and cloud desktop lifecycle.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 text-center">
+            <div class="rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-3 dark:border-slate-800 dark:bg-[#090D16]">
+              <span class="block text-[10px] text-slate-500 dark:text-slate-400">CORE</span>
+              <span class="mt-1 block font-semibold text-[#2563EB] dark:text-[#38BDF8]" data-work-m1>Entra ID</span>
+            </div>
+            <div class="rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-3 dark:border-slate-800 dark:bg-[#090D16]">
+              <span class="block text-[10px] text-slate-500 dark:text-slate-400">PLATFORM</span>
+              <span class="mt-1 block font-semibold text-[#0F172A] dark:text-[#F8FAFC]" data-work-m2>Intune</span>
+            </div>
+            <div class="rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-3 dark:border-slate-800 dark:bg-[#090D16]">
+              <span class="block text-[10px] text-slate-500 dark:text-slate-400">CLOUD PC</span>
+              <span class="mt-1 block font-semibold text-[#2563EB] dark:text-[#38BDF8]" data-work-m3>Win 365</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div data-reveal class="min-w-0">
+        <p class="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#2563EB] dark:text-[#38BDF8]">
+          02 / M365, Power Platform &amp; Excel
+        </p>
+        <h3 class="mt-3 text-[clamp(1.9rem,3.6vw,3.3rem)] font-semibold leading-[1.06] tracking-[-0.045em] text-[#0F172A] dark:text-[#F8FAFC]">
+          Cloud admin &amp; automation.
+        </h3>
+        <p class="mt-4 text-sm leading-relaxed text-[#475569] sm:text-base dark:text-[#94A3B8]">
+          End-to-end administration across <strong class="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">Entra ID, Exchange, Intune, and Windows 365</strong>, paired with <strong class="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">Power Automate, Power Apps, PowerShell</strong>, and <strong class="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">Excel Power Query</strong> workflows.
+        </p>
+
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a
+            href="#certifications"
+            data-magnetic
+            class="magnetic-pill inline-flex min-h-11 items-center gap-2 rounded-full border border-slate-300 bg-white px-6 py-2.5 text-sm font-bold text-[#0F172A] hover:border-[#2563EB] hover:text-[#2563EB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-slate-700 dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:hover:border-[#38BDF8] dark:hover:text-[#38BDF8] dark:focus-visible:ring-[#38BDF8]"
+          >
+            <span>Verified Credentials</span>
+            <span aria-hidden="true">&darr;</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Concise Scannable Skills Matrix -->
+    <div class="mt-16 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      {
+        skills.map(({ category, items }) => (
+          <div data-reveal data-tilt class="spotlight-card min-w-0 rounded-2xl p-5">
+            <h3 class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#2563EB] dark:text-[#38BDF8]">
               {category}
             </h3>
-            <span class="rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[11px] font-medium text-slate-600 dark:border-cyan-500/30 dark:bg-[#07090E] dark:text-[#00F0FF]">
-              {items.length}
-            </span>
+            <ul role="list" aria-label={`${category} skills`} class="mt-3 flex flex-wrap gap-1.5">
+              {items.map((item) => (
+                <li class="rounded-md border border-slate-200 bg-[#F1F5F9] px-2 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-[#2563EB]/45 hover:text-[#2563EB] dark:border-slate-800 dark:bg-[#0B1220] dark:text-slate-300 dark:hover:border-[#38BDF8]/45 dark:hover:text-[#38BDF8]">
+                  {item}
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul role="list" aria-label={`${category} skills`} class="mt-4 flex flex-wrap gap-2">
-            {items.map((item) => (
-              <li class="rounded-lg border border-slate-200 bg-slate-100 px-3 py-1.5 text-sm font-medium text-slate-800 transition-colors hover:border-cyan-400 hover:text-slate-950 dark:border-cyan-500/20 dark:bg-[#07090E]/90 dark:text-slate-200 dark:hover:border-[#00F0FF]/60 dark:hover:text-[#00F0FF]">
-                {item}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))
-    }
+        ))
+      }
+    </div>
   </div>
 </section>
+
+<script>
+  const tracePresets: Record<string, { stage: string; title: string; detail: string; m1: string; m2: string; m3: string }> = {
+    fortigate: {
+      stage: 'PERIMETER FIREWALL · HA CLUSTER',
+      title: 'FortiGate 100F SD-WAN & IPsec/SSL VPN Operations',
+      detail: 'Active-passive failover governance, VLAN policy audits, and NAT/session state tracing.',
+      m1: 'L3–L7',
+      m2: 'Syslog',
+      m3: 'HA Sync',
+    },
+    sophos: {
+      stage: 'GATEWAY SECURITY · MULTI-SITE VPN',
+      title: 'Sophos XGS 2100 Policy & Tunnel Enforcement',
+      detail: 'Zone segmentation, SSL/IPsec tunnel troubleshooting, and firewall rule hygiene.',
+      m1: 'XGS 2100',
+      m2: 'IPsec',
+      m3: 'Zero-Drop',
+    },
+    logs: {
+      stage: 'DEEP LOG ANALYSIS & CRASH DIAGNOSTICS',
+      title: 'Linux Syslog, Wireshark Packet Capture & WinDbg',
+      detail: 'Inspecting kernel/app memory dumps, TCP retransmissions, and firewall drop traces.',
+      m1: 'PCAP',
+      m2: 'WinDbg',
+      m3: 'Root Cause',
+    },
+  };
+
+  const workPresets: Record<string, { stage: string; title: string; detail: string; m1: string; m2: string; m3: string }> = {
+    m365: {
+      stage: 'IDENTITY & ENDPOINT GOVERNANCE',
+      title: 'Entra ID, Exchange Online, Intune & Windows 365',
+      detail: 'Conditional Access policies, device compliance baselines, and cloud desktop lifecycle.',
+      m1: 'Entra ID',
+      m2: 'Intune',
+      m3: 'Win 365',
+    },
+    power: {
+      stage: 'WORKFLOW AUTOMATION & SCRIPTING',
+      title: 'Power Automate, Power Apps & PowerShell',
+      detail: 'Automated ITSM routing, Teams Adaptive Cards, SharePoint lists, and admin scripts.',
+      m1: 'Flows',
+      m2: 'PowerApps',
+      m3: 'PowerShell',
+    },
+    excel: {
+      stage: 'DATA PIPELINES & ADVANCED REPORTING',
+      title: 'Excel Power Query & Advanced Formulas',
+      detail: 'Automated cross-sheet ETL transformations, IT inventory models, and KPI reporting.',
+      m1: 'PowerQuery',
+      m2: 'Formulas',
+      m3: 'Reporting',
+    },
+  };
+
+  const bindTabs = (
+    attr: string,
+    presets: Record<string, { stage: string; title: string; detail: string; m1: string; m2: string; m3: string }>,
+    prefix: string
+  ) => {
+    const buttons = document.querySelectorAll<HTMLButtonElement>(`[${attr}]`);
+    const stageEl = document.querySelector(`[data-${prefix}-stage]`);
+    const titleEl = document.querySelector(`[data-${prefix}-title]`);
+    const detailEl = document.querySelector(`[data-${prefix}-detail]`);
+    const m1El = document.querySelector(`[data-${prefix}-m1]`);
+    const m2El = document.querySelector(`[data-${prefix}-m2]`);
+    const m3El = document.querySelector(`[data-${prefix}-m3]`);
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute(attr);
+        if (!key || !presets[key]) return;
+        const data = presets[key];
+        buttons.forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+        if (stageEl) stageEl.textContent = data.stage;
+        if (titleEl) titleEl.textContent = data.title;
+        if (detailEl) detailEl.textContent = data.detail;
+        if (m1El) m1El.textContent = data.m1;
+        if (m2El) m2El.textContent = data.m2;
+        if (m3El) m3El.textContent = data.m3;
+      });
+    });
+  };
+
+  bindTabs('data-trace-tab', tracePresets, 'trace');
+  bindTabs('data-work-tab', workPresets, 'work');
+</script>

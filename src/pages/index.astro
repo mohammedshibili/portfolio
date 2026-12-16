@@ -1,11 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
-import SpeedDiagnostic from '../components/SpeedDiagnostic.astro';
-import PacketInspector from '../components/PacketInspector.astro';
-import CliTerminal from '../components/CliTerminal.astro';
 import Projects from '../components/Projects.astro';
 import Skills from '../components/Skills.astro';
+import SpeedTest from '../components/SpeedTest.astro';
+import EthicalRecon from '../components/EthicalRecon.astro';
 import Certifications from '../components/Certifications.astro';
 import Education from '../components/Education.astro';
 import Contact from '../components/Contact.astro';
@@ -13,11 +12,35 @@ import Contact from '../components/Contact.astro';
 
 <BaseLayout>
   <Hero />
-  <SpeedDiagnostic />
-  <PacketInspector />
-  <CliTerminal />
   <Projects />
   <Skills />
+  <section
+    id="diagnostics"
+    aria-labelledby="diagnostics-heading"
+    class="border-t border-slate-200/80 py-20 sm:py-28 dark:border-slate-800/80"
+  >
+    <div class="wrap">
+      <div data-reveal-heading class="relative pt-7 sm:pt-9">
+        <span
+          aria-hidden="true"
+          class="note-script absolute left-0 top-0 text-[2.4rem] text-[#2563EB] sm:text-[3.5rem] dark:text-[#38BDF8]"
+        >
+          Live checks
+        </span>
+        <h2
+          id="diagnostics-heading"
+          class="relative z-10 font-display text-[clamp(2.5rem,6.2vw,5.4rem)] font-extrabold leading-[1] tracking-[-0.045em] text-[#0F172A] dark:text-[#F8FAFC]"
+        >
+          Network Diagnostics<span class="text-[#2563EB] dark:text-[#38BDF8]">.</span>
+        </h2>
+      </div>
+
+      <div class="mt-10 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2">
+        <SpeedTest />
+        <EthicalRecon />
+      </div>
+    </div>
+  </section>
   <Certifications />
   <Education />
   <Contact />

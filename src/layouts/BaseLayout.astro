@@ -3,7 +3,6 @@ import '../styles/global.css';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import PingAgent from '../components/PingAgent.astro';
-import NetworkCanvas from '../components/NetworkCanvas.astro';
 import { profile, socials } from '../data/portfolio';
 
 interface Props {
@@ -16,7 +15,7 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 const {
   title = `${profile.name} — ${profile.title}`,
-  description = profile.bio.split(/(?<=\.)\s/, 1)[0],
+  description = profile.bio,
   image = {
     src: `${basePath}/social-preview.png`,
     alt: `${profile.name} — ${profile.title}`,
@@ -64,7 +63,7 @@ const structuredData = {
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&family=Mrs+Saint+Delafield&family=Poppins:wght@700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
     />
     <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />
     <script is:inline>
@@ -77,211 +76,223 @@ const structuredData = {
         } catch (e) {
           document.documentElement.classList.add('dark');
         }
-        try {
-          if (
-            'IntersectionObserver' in window &&
-            !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-          ) {
-            document.documentElement.classList.add('io-ready');
-          }
-        } catch (e) {
-          // Keep elements visible by default.
-        }
       })();
     </script>
   </head>
-  <body class="flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased transition-colors duration-200 selection:bg-cyan-500/20 selection:text-cyan-950 dark:bg-[#06080D] dark:text-[#E6F1FF] dark:selection:bg-[#00F0FF]/25 dark:selection:text-[#00F0FF]">
-    <NetworkCanvas />
-    <div aria-hidden="true" class="hud-scanlines pointer-events-none fixed inset-0 -z-10"></div>
-
-    <!-- Thin top scroll-progress bar -->
-    <div aria-hidden="true" class="pointer-events-none fixed left-0 right-0 top-0 z-50 h-[2px]">
-      <div
-        id="scroll-progress-bar"
-        class="h-full w-full origin-left scale-x-0 bg-gradient-to-r from-cyan-700 via-emerald-600 to-cyan-600 dark:from-[#00F0FF] dark:via-[#00FF9D] dark:to-[#00F0FF]"
-      ></div>
-    </div>
-
-    <!-- Fixed Top-Right Cyberpunk Equalizer Audio Toggle (z-9999) -->
-    <button
-      id="hud-audio-toggle"
-      type="button"
-      data-audio-on="false"
-      aria-label="Toggle HUD WebAudio effects"
-      aria-pressed="false"
-      title="Toggle Cyberpunk WebAudio SFX"
-      class="hud-chamfer fixed right-3 top-2.5 z-[9999] inline-flex h-11 w-11 cursor-pointer items-center justify-center border border-rose-400/70 bg-white/85 shadow-sm backdrop-blur-md transition-colors hover:border-cyan-500 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-700 data-[audio-on=true]:border-cyan-600 dark:border-[#FF0055]/60 dark:bg-[#06080D]/85 dark:hover:border-[#00F0FF] dark:data-[audio-on=true]:border-[#00F0FF] dark:data-[audio-on=true]:shadow-[0_0_16px_rgba(0,240,255,0.35)] dark:focus-visible:ring-[#00F0FF] sm:right-4 sm:top-2.5"
-    >
-      <span aria-hidden="true" class="relative flex h-5 w-5 items-end justify-center gap-[2.5px]">
-        <span class="eq-bar-1 h-4 w-[2.5px] origin-bottom rounded-xs bg-rose-600 transition-transform data-[audio-on=true]:bg-cyan-700 dark:bg-[#FF0055] dark:in-[[data-audio-on=true]]:bg-[#00F0FF] [transform:scaleY(0.28)]"></span>
-        <span class="eq-bar-2 h-4 w-[2.5px] origin-bottom rounded-xs bg-rose-600 transition-transform dark:bg-[#FF0055] dark:in-[[data-audio-on=true]]:bg-[#00F0FF] [transform:scaleY(0.28)]"></span>
-        <span class="eq-bar-3 h-4 w-[2.5px] origin-bottom rounded-xs bg-rose-600 transition-transform dark:bg-[#FF0055] dark:in-[[data-audio-on=true]]:bg-[#00F0FF] [transform:scaleY(0.28)]"></span>
-        <span class="eq-bar-4 h-4 w-[2.5px] origin-bottom rounded-xs bg-rose-600 transition-transform dark:bg-[#FF0055] dark:in-[[data-audio-on=true]]:bg-[#00F0FF] [transform:scaleY(0.28)]"></span>
-        <svg
-          class="pointer-events-none absolute inset-0 h-5 w-5 text-rose-600 transition-opacity in-[[data-audio-on=true]]:opacity-0 dark:text-[#FF0055]"
-          viewBox="0 0 20 20"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-        >
-          <path stroke-linecap="round" d="M3 17L17 3" />
-        </svg>
-      </span>
-    </button>
-
+  <body class="flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A] antialiased selection:bg-blue-600/15 selection:text-blue-950 dark:bg-[#090D16] dark:text-[#F8FAFC] dark:selection:bg-sky-400/25 dark:selection:text-sky-100">
     <a
       href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-cyan-700 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-600 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50 dark:focus:bg-[#00F0FF] dark:focus:text-[#07090E] dark:focus-visible:ring-[#00F0FF] dark:focus-visible:ring-offset-[#07090E]"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-[#2563EB] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 dark:focus:bg-[#38BDF8] dark:focus:text-[#090D16] dark:focus-visible:ring-[#38BDF8]"
     >
       Skip to content
     </a>
 
-    <header class="sticky top-0 z-40 border-b border-slate-200/85 bg-slate-50/85 backdrop-blur-md dark:border-cyan-500/20 dark:bg-[#06080D]/80">
-      <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        <Navbar />
-      </div>
-    </header>
+    <Navbar />
 
-    <main id="main-content" tabindex="-1" class="mx-auto w-full max-w-5xl flex-1 px-4 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-700 focus-visible:ring-inset sm:px-6 lg:px-8 dark:focus-visible:ring-[#00F0FF]">
+    <main id="main-content" tabindex="-1" class="flex-1 focus-visible:outline-hidden">
       <slot />
     </main>
 
-    <footer class="border-t border-slate-200/85 bg-slate-50/90 backdrop-blur-sm dark:border-cyan-500/20 dark:bg-[#06080D]/90">
-      <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        <Footer />
-      </div>
-    </footer>
-
+    <Footer />
     <PingAgent />
 
     <script>
-      import { isAudioEnabled, playClickLatch, playHoverTick, toggleAudio } from '../scripts/cyberAudio';
+      import Lenis from 'lenis';
+      import gsap from 'gsap';
+      import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+      gsap.registerPlugin(ScrollTrigger);
 
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const supportsHoverFine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-      // 0. Top-right Cyberpunk 4-bar Equalizer Audio Toggle
-      const hudAudioBtn = document.getElementById('hud-audio-toggle');
-      if (hudAudioBtn) {
-        const syncAudioBtn = (enabled: boolean) => {
-          hudAudioBtn.setAttribute('data-audio-on', String(enabled));
-          hudAudioBtn.setAttribute('aria-pressed', String(enabled));
-          hudAudioBtn.querySelectorAll<HTMLElement>('[class*="eq-bar-"]').forEach((bar) => {
-            bar.classList.toggle('bg-cyan-700', enabled);
-            bar.classList.toggle('bg-rose-600', !enabled);
-            bar.classList.toggle('dark:bg-[#00F0FF]', enabled);
-            bar.classList.toggle('dark:bg-[#FF0055]', !enabled);
-          });
-        };
+      const topbar = document.getElementById('site-header');
+      const progressBar = document.getElementById('scroll-progress-bar');
+      const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]'));
+      const sectionIds = ['home', 'projects', 'skills', 'certifications', 'education', 'contact'];
+      const trackedSections = sectionIds
+        .map((id) => document.getElementById(id))
+        .filter((el): el is HTMLElement => Boolean(el));
 
-        syncAudioBtn(isAudioEnabled());
+      const updateScrollChrome = () => {
+        const y = window.scrollY || window.pageYOffset;
+        if (topbar) {
+          topbar.classList.toggle('is-scrolled', y > 24);
+        }
+        if (progressBar) {
+          const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+          const ratio = scrollable > 0 ? Math.min(1, Math.max(0, y / scrollable)) : 0;
+          progressBar.style.transform = `scaleX(${ratio})`;
+        }
+      };
 
-        hudAudioBtn.addEventListener('click', () => {
-          const next = toggleAudio();
-          syncAudioBtn(next);
-        });
+      updateScrollChrome();
+      window.addEventListener('scroll', updateScrollChrome, { passive: true });
+      window.addEventListener('resize', updateScrollChrome, { passive: true });
 
-        window.addEventListener('cyber-audio-change', (event) => {
-          const detail = (event as CustomEvent<{ enabled?: boolean }>).detail;
-          if (typeof detail?.enabled === 'boolean') syncAudioBtn(detail.enabled);
-        });
-      }
-
-      // 1. Staggered 3D card entrances via IntersectionObserver (Hero remains immediately visible)
-      const heroReveals = document.querySelectorAll<HTMLElement>('#hero [data-reveal]');
-      heroReveals.forEach((el) => el.classList.add('is-visible'));
-
-      const sections = document.querySelectorAll<HTMLElement>('main > section:not(#hero)');
-      sections.forEach((section) => {
-        const targets = section.querySelectorAll<HTMLElement>('[data-reveal]');
-        targets.forEach((el, idx) => {
-          el.style.setProperty('--reveal-index', String(idx));
-        });
-      });
-
-      const revealTargets = document.querySelectorAll<HTMLElement>('main > section:not(#hero) [data-reveal]');
-      if (prefersReducedMotion || !('IntersectionObserver' in window)) {
-        document.documentElement.classList.remove('io-ready');
-        revealTargets.forEach((el) => el.classList.add('is-visible'));
-      } else {
-        const observer = new IntersectionObserver(
-          (entries, obs) => {
+      // Active section dot tracking
+      if ('IntersectionObserver' in window && trackedSections.length && navLinks.length) {
+        const navObserver = new IntersectionObserver(
+          (entries) => {
             entries.forEach((entry) => {
               if (entry.isIntersecting) {
-                entry.target.classList.add('is-visible');
-                obs.unobserve(entry.target);
+                const activeId = entry.target.getAttribute('id');
+                navLinks.forEach((link) => {
+                  const isMatch = link.getAttribute('href') === `#${activeId}`;
+                  link.classList.toggle('is-active', isMatch);
+                  if (isMatch) {
+                    link.setAttribute('aria-current', 'location');
+                  } else {
+                    link.removeAttribute('aria-current');
+                  }
+                });
               }
             });
           },
-          { threshold: 0.06, rootMargin: '0px 0px -24px 0px' }
+          { rootMargin: '-34% 0px -54% 0px', threshold: 0 }
         );
 
-        revealTargets.forEach((el) => {
-          const rect = el.getBoundingClientRect();
-          if (rect.top < window.innerHeight * 0.95) {
-            el.classList.add('is-visible');
-          } else {
-            observer.observe(el);
-          }
+        trackedSections.forEach((sec) => navObserver.observe(sec));
+      }
+
+      // Lenis smooth scroll synced with GSAP ScrollTrigger via gsap.ticker
+      let lenis: Lenis | null = null;
+
+      if (!prefersReducedMotion) {
+        lenis = new Lenis({
+          duration: 1.08,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          smoothWheel: true,
+        });
+
+        lenis.on('scroll', () => {
+          ScrollTrigger.update();
+          updateScrollChrome();
+        });
+
+        gsap.ticker.add((time) => {
+          lenis?.raf(time * 1000);
+        });
+        gsap.ticker.lagSmoothing(0);
+
+        // Staggered Hero entrance matching reference pacing
+        const heroStaggers = gsap.utils.toArray<HTMLElement>('[data-hero-stagger]');
+        if (heroStaggers.length) {
+          gsap.from(heroStaggers, {
+            y: 24,
+            opacity: 0,
+            duration: 0.72,
+            stagger: 0.09,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+          });
+        }
+
+        // Heading & copy reveals
+        gsap.utils.toArray<HTMLElement>('[data-reveal-heading]').forEach((el) => {
+          gsap.from(el, {
+            y: 24,
+            opacity: 0,
+            duration: 0.65,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 88%',
+              once: true,
+            },
+          });
+        });
+
+        // Staggered cards & rows
+        const cards = gsap.utils.toArray<HTMLElement>('[data-reveal]');
+        if (cards.length) {
+          ScrollTrigger.batch(cards, {
+            start: 'top 90%',
+            once: true,
+            onEnter: (batch) => {
+              gsap.from(batch, {
+                y: 24,
+                scale: 0.975,
+                opacity: 0,
+                duration: 0.58,
+                stagger: 0.08,
+                ease: 'power3.out',
+                clearProps: 'transform,opacity',
+              });
+            },
+          });
+        }
+
+        // Stacked sheet subtle tuck-under motion matching reference .stack-panel
+        gsap.utils.toArray<HTMLElement>('[data-sheet-tuck]').forEach((panel) => {
+          gsap.to(panel, {
+            scale: 0.975,
+            opacity: 0.88,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: panel,
+              start: 'bottom bottom',
+              end: 'bottom top',
+              scrub: true,
+            },
+          });
         });
       }
 
-      // 2. Thin top scroll-progress bar (transform: scaleX via passive scroll + RAF)
-      const progressBar = document.getElementById('scroll-progress-bar');
-      if (progressBar) {
-        let progressRaf = 0;
-        const updateScrollProgress = () => {
-          progressRaf = 0;
-          const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-          const ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
-          progressBar.style.transform = `scaleX(${ratio})`;
-        };
+      // Smooth anchor links via Lenis (closing mobile drawer if open)
+      document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((anchor) => {
+        anchor.addEventListener('click', (e) => {
+          const href = anchor.getAttribute('href');
+          if (!href || href === '#') return;
+          const target = document.querySelector<HTMLElement>(href);
+          if (!target) return;
 
-        const scheduleProgress = () => {
-          if (!progressRaf) {
-            progressRaf = window.requestAnimationFrame(updateScrollProgress);
+          e.preventDefault();
+          window.dispatchEvent(new CustomEvent('portfolio-close-nav'));
+
+          if (lenis) {
+            lenis.scrollTo(target, { offset: href === '#home' ? 0 : -68 });
+          } else {
+            target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
           }
-        };
+        });
+      });
 
-        updateScrollProgress();
-        window.addEventListener('scroll', scheduleProgress, { passive: true });
-        window.addEventListener('resize', scheduleProgress, { passive: true });
-      }
-
-      // 3. Mouse-tracking radial spotlight borders & smooth 3D perspective tilt on cards
+      // Cursor spotlight, subtle 3D tilt, and magnetic hover physics
       if (supportsHoverFine && !prefersReducedMotion) {
-        let spotlightRaf = 0;
+        let rafId = 0;
         let lastEvent: PointerEvent | null = null;
-        let lastTiltedCard: HTMLElement | null = null;
+        let tiltedCard: HTMLElement | null = null;
 
-        const updateSpotlight = () => {
-          spotlightRaf = 0;
+        const updatePointerEffects = () => {
+          rafId = 0;
           if (!lastEvent) return;
-          const target = (lastEvent.target as HTMLElement | null)?.closest<HTMLElement>('.card-glow');
 
-          if (lastTiltedCard && lastTiltedCard !== target && !lastTiltedCard.hasAttribute('data-vault-card')) {
-            lastTiltedCard.style.transform = '';
+          const card = (lastEvent.target as HTMLElement | null)?.closest<HTMLElement>('.spotlight-card');
+
+          if (tiltedCard && tiltedCard !== card) {
+            tiltedCard.style.transform = '';
           }
 
-          if (!target) {
-            lastTiltedCard = null;
+          if (!card) {
+            tiltedCard = null;
             return;
           }
 
-          const rect = target.getBoundingClientRect();
-          const relX = lastEvent.clientX - rect.left;
-          const relY = lastEvent.clientY - rect.top;
-          target.style.setProperty('--mouse-x', `${relX}px`);
-          target.style.setProperty('--mouse-y', `${relY}px`);
+          const rect = card.getBoundingClientRect();
+          const x = lastEvent.clientX - rect.left;
+          const y = lastEvent.clientY - rect.top;
+          card.style.setProperty('--mx', `${x}px`);
+          card.style.setProperty('--my', `${y}px`);
 
-          // Apply gentle 3D perspective tilt on main UI cards (Vault cards handle deeper tilt themselves)
-          if (!target.hasAttribute('data-vault-card')) {
-            const nx = relX / Math.max(1, rect.width) - 0.5;
-            const ny = relY / Math.max(1, rect.height) - 0.5;
-            const rx = (-ny * 4.5).toFixed(2);
-            const ry = (nx * 4.5).toFixed(2);
-            target.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-2px)`;
-            lastTiltedCard = target;
+          if (card.hasAttribute('data-tilt')) {
+            const nx = x / Math.max(1, rect.width) - 0.5;
+            const ny = y / Math.max(1, rect.height) - 0.5;
+            const rx = (-ny * 3.8).toFixed(2);
+            const ry = (nx * 3.8).toFixed(2);
+            card.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-2px)`;
+            tiltedCard = card;
           }
         };
 
@@ -289,76 +300,31 @@ const structuredData = {
           'pointermove',
           (e) => {
             lastEvent = e;
-            if (!spotlightRaf) {
-              spotlightRaf = window.requestAnimationFrame(updateSpotlight);
-            }
+            if (!rafId) rafId = window.requestAnimationFrame(updatePointerEffects);
           },
           { passive: true }
         );
 
-        document.querySelectorAll<HTMLElement>('.card-glow:not([data-vault-card])').forEach((card) => {
+        document.querySelectorAll<HTMLElement>('.spotlight-card[data-tilt]').forEach((card) => {
           card.addEventListener('pointerleave', () => {
             card.style.transform = '';
           });
         });
 
-        // Subtle WebAudio micro-click & click latch on standard UI controls
-        document.addEventListener(
-          'pointerenter',
-          (e) => {
-            const interactive = (e.target as HTMLElement | null)?.closest('button, a[href]');
-            if (interactive) playHoverTick();
-          },
-          true
-        );
-
-        document.addEventListener('click', (e) => {
-          const target = (e.target as HTMLElement | null)?.closest(
-            'a[href], #theme-toggle, #recon-rescan, #header-ping-btn, #ping-close, [data-ping-chip], [data-vault-card]'
+        document.querySelectorAll<HTMLElement>('[data-magnetic]').forEach((el) => {
+          el.addEventListener(
+            'pointermove',
+            (e) => {
+              const rect = el.getBoundingClientRect();
+              const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.16;
+              const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.18;
+              el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+            },
+            { passive: true }
           );
-          if (target) playClickLatch();
-        });
 
-        // 4. Cipher-scramble hover effect on // 01..05 section tags
-        const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#/_';
-        const sectionTags = Array.from(document.querySelectorAll<HTMLElement>('section p.font-mono.uppercase')).filter(
-          (el) => el.textContent?.trim().startsWith('//')
-        );
-
-        sectionTags.forEach((tag) => {
-          const original = tag.textContent?.trim() ?? '';
-          if (!original) return;
-          let timerId = 0;
-
-          tag.addEventListener('mouseenter', () => {
-            window.clearInterval(timerId);
-            let frame = 0;
-            const totalFrames = 10;
-
-            timerId = window.setInterval(() => {
-              frame += 1;
-              const locked = 3 + Math.floor((frame / totalFrames) * Math.max(0, original.length - 3));
-              let next = '';
-              for (let i = 0; i < original.length; i += 1) {
-                const ch = original[i];
-                if (i < locked || ch === ' ' || ch === '.' || ch === '/') {
-                  next += ch;
-                } else {
-                  next += GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
-                }
-              }
-              tag.textContent = next;
-
-              if (frame >= totalFrames) {
-                window.clearInterval(timerId);
-                tag.textContent = original;
-              }
-            }, 24);
-          });
-
-          tag.addEventListener('mouseleave', () => {
-            window.clearInterval(timerId);
-            tag.textContent = original;
+          el.addEventListener('pointerleave', () => {
+            el.style.transform = '';
           });
         });
       }

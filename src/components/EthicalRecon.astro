@@ -1,0 +1,291 @@
+---
+---
+
+<article
+  id="ethical-recon"
+  aria-labelledby="recon-heading"
+  data-reveal
+  class="spotlight-card flex min-w-0 flex-col justify-between overflow-hidden rounded-3xl shadow-2xs dark:shadow-none"
+>
+  <div>
+    <!-- Terminal Chrome Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 bg-[#F1F5F9]/85 px-5 py-3.5 dark:border-slate-800 dark:bg-[#0B1220]/90">
+      <div class="flex min-w-0 items-center gap-2.5">
+        <span aria-hidden="true" class="flex items-center gap-1.5">
+          <span class="h-2.5 w-2.5 rounded-full bg-slate-300 dark:bg-slate-700"></span>
+          <span class="h-2.5 w-2.5 rounded-full bg-slate-300 dark:bg-slate-700"></span>
+          <span class="h-2.5 w-2.5 rounded-full bg-[#2563EB] dark:bg-[#38BDF8]"></span>
+        </span>
+        <h3 id="recon-heading" class="truncate font-mono text-xs font-bold tracking-wide text-[#0F172A] dark:text-[#F8FAFC]">
+          ethical-recon.sh
+        </h3>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="hidden rounded-full border border-blue-200/80 bg-blue-50/90 px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#1D4ED8] sm:inline-flex dark:border-sky-400/25 dark:bg-sky-400/10 dark:text-[#38BDF8]">
+          Client-side only &middot; Nothing logged
+        </span>
+        <button
+          id="recon-rescan-btn"
+          type="button"
+          class="inline-flex min-h-10 cursor-pointer items-center rounded-full border border-slate-300 bg-white px-3 py-1 font-mono text-[11px] font-semibold text-[#2563EB] transition-colors hover:border-[#2563EB] hover:bg-blue-50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-slate-700 dark:bg-[#090D16] dark:text-[#38BDF8] dark:hover:border-[#38BDF8] dark:hover:bg-sky-400/10 dark:focus-visible:ring-[#38BDF8]"
+        >
+          [ Re-scan ]
+        </button>
+      </div>
+    </div>
+
+    <!-- Command Header & Privacy Badge (mobile visible) -->
+    <div class="px-5 pt-4 sm:px-6">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <p class="font-mono text-xs font-medium text-[#2563EB] dark:text-[#38BDF8]">
+          $ ./ethical-recon.sh --passive --inspect
+        </p>
+        <span class="inline-flex rounded-full border border-blue-200/80 bg-blue-50/90 px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#1D4ED8] sm:hidden dark:border-sky-400/25 dark:bg-sky-400/10 dark:text-[#38BDF8]">
+          Client-side only &middot; Nothing logged
+        </span>
+      </div>
+
+      <!-- Staggered Telemetry Lines -->
+      <dl id="recon-rows" class="mt-4 divide-y divide-slate-200/75 font-mono text-xs dark:divide-slate-800/80">
+        <div data-recon-row class="flex flex-wrap items-baseline justify-between gap-2 py-2.5">
+          <dt class="text-slate-500 dark:text-slate-400">Public IP</dt>
+          <dd id="recon-ip" class="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">Resolving...</dd>
+        </div>
+        <div data-recon-row class="flex flex-wrap items-baseline justify-between gap-2 py-2.5">
+          <dt class="text-slate-500 dark:text-slate-400">ISP / ASN</dt>
+          <dd id="recon-isp" class="text-right font-medium text-[#0F172A] dark:text-[#F8FAFC]">Resolving...</dd>
+        </div>
+        <div data-recon-row class="flex flex-wrap items-baseline justify-between gap-2 py-2.5">
+          <dt class="text-slate-500 dark:text-slate-400">City / Country</dt>
+          <dd id="recon-geo" class="text-right font-medium text-[#0F172A] dark:text-[#F8FAFC]">Resolving...</dd>
+        </div>
+        <div data-recon-row class="flex flex-wrap items-baseline justify-between gap-2 py-2.5">
+          <dt class="text-slate-500 dark:text-slate-400">Browser &amp; Engine</dt>
+          <dd id="recon-browser" class="text-right font-medium text-[#0F172A] dark:text-[#F8FAFC]">Inspecting...</dd>
+        </div>
+        <div data-recon-row class="flex flex-wrap items-baseline justify-between gap-2 py-2.5">
+          <dt class="text-slate-500 dark:text-slate-400">OS / Platform</dt>
+          <dd id="recon-os" class="text-right font-medium text-[#0F172A] dark:text-[#F8FAFC]">Inspecting...</dd>
+        </div>
+        <div data-recon-row class="flex flex-wrap items-baseline justify-between gap-2 py-2.5">
+          <dt class="text-slate-500 dark:text-slate-400">Time Zone &amp; Local Time</dt>
+          <dd id="recon-time" class="text-right font-medium text-[#0F172A] dark:text-[#F8FAFC]">Inspecting...</dd>
+        </div>
+        <div data-recon-row class="flex flex-wrap items-baseline justify-between gap-2 py-2.5">
+          <dt class="text-slate-500 dark:text-slate-400">Screen &amp; Color Depth</dt>
+          <dd id="recon-screen" class="text-right font-medium text-[#0F172A] dark:text-[#F8FAFC]">Inspecting...</dd>
+        </div>
+        <div data-recon-row class="flex flex-wrap items-baseline justify-between gap-2 py-2.5">
+          <dt class="text-slate-500 dark:text-slate-400">WebGL GPU Renderer</dt>
+          <dd id="recon-gpu" class="max-w-[16rem] truncate text-right font-medium text-[#0F172A] sm:max-w-xs dark:text-[#F8FAFC]">
+            Inspecting...
+          </dd>
+        </div>
+        <div data-recon-row class="flex flex-wrap items-baseline justify-between gap-2 py-2.5">
+          <dt class="text-slate-500 dark:text-slate-400">Connection Type</dt>
+          <dd id="recon-conn" class="text-right font-semibold text-[#2563EB] dark:text-[#38BDF8]">Inspecting...</dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+
+  <div class="border-t border-slate-200/80 bg-[#F1F5F9]/60 px-5 py-3 font-mono text-[11px] text-slate-600 sm:px-6 dark:border-slate-800 dark:bg-[#0B1220]/70 dark:text-slate-400">
+    <span id="recon-status" aria-live="polite">&gt; PASSIVE RECON COMPLETE &middot; ZERO SERVER STORAGE</span>
+  </div>
+</article>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const reconIp = document.getElementById('recon-ip');
+  const reconIsp = document.getElementById('recon-isp');
+  const reconGeo = document.getElementById('recon-geo');
+  const reconBrowser = document.getElementById('recon-browser');
+  const reconOs = document.getElementById('recon-os');
+  const reconTime = document.getElementById('recon-time');
+  const reconScreen = document.getElementById('recon-screen');
+  const reconGpu = document.getElementById('recon-gpu');
+  const reconConn = document.getElementById('recon-conn');
+  const reconStatus = document.getElementById('recon-status');
+  const rescanBtn = document.getElementById('recon-rescan-btn');
+  const reconCard = document.getElementById('ethical-recon');
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const detectBrowserEngine = () => {
+    const ua = navigator.userAgent;
+    if (/Edg\/([\d.]+)/.test(ua)) return `Edge ${RegExp.$1.split('.')[0]} (Blink)`;
+    if (/Chrome\/([\d.]+)/.test(ua) && !/Chromium/.test(ua)) return `Chrome ${RegExp.$1.split('.')[0]} (Blink)`;
+    if (/Firefox\/([\d.]+)/.test(ua)) return `Firefox ${RegExp.$1.split('.')[0]} (Gecko)`;
+    if (/Version\/([\d.]+).*Safari/.test(ua)) return `Safari ${RegExp.$1.split('.')[0]} (WebKit)`;
+    return 'Modern Browser';
+  };
+
+  const detectOS = () => {
+    const ua = navigator.userAgent;
+    if (/Windows NT 10\.0/.test(ua)) return 'Windows 10 / 11';
+    if (/Mac OS X ([\d_]+)/.test(ua)) return `macOS ${RegExp.$1.replace(/_/g, '.')}`;
+    if (/Android ([\d.]+)/.test(ua)) return `Android ${RegExp.$1}`;
+    if (/iPhone|iPad/.test(ua)) return 'iOS / iPadOS';
+    if (/Linux/.test(ua)) return 'Linux';
+    return navigator.platform || 'Unknown OS';
+  };
+
+  const detectGPU = () => {
+    try {
+      const c = document.createElement('canvas');
+      const gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+      if (!gl) return 'WebGL Disabled';
+      const wgl = gl as WebGLRenderingContext;
+      const ext = wgl.getExtension('WEBGL_debug_renderer_info');
+      const renderer = ext
+        ? String(wgl.getParameter(ext.UNMASKED_RENDERER_WEBGL))
+        : String(wgl.getParameter(wgl.RENDERER));
+      wgl.getExtension('WEBGL_lose_context')?.loseContext();
+      return renderer || 'Standard GPU';
+    } catch {
+      return 'Protected / Unavailable';
+    }
+  };
+
+  const populateLocalTelemetry = () => {
+    if (reconBrowser) reconBrowser.textContent = detectBrowserEngine();
+    if (reconOs) reconOs.textContent = detectOS();
+
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local';
+      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      if (reconTime) reconTime.textContent = `${tz} · ${now}`;
+    } catch {
+      if (reconTime) reconTime.textContent = new Date().toLocaleTimeString();
+    }
+
+    if (reconScreen) {
+      reconScreen.textContent = `${window.screen.width}×${window.screen.height} · ${window.screen.colorDepth}-bit`;
+    }
+
+    if (reconGpu) {
+      const gpu = detectGPU();
+      reconGpu.textContent = gpu;
+      reconGpu.title = gpu;
+    }
+
+    interface ConnApi {
+      effectiveType?: string;
+      downlink?: number;
+      rtt?: number;
+    }
+    const conn = (navigator as Navigator & { connection?: ConnApi }).connection;
+    if (reconConn) {
+      if (conn && (conn.effectiveType || typeof conn.downlink === 'number')) {
+        const parts = [
+          conn.effectiveType ? conn.effectiveType.toUpperCase() : '',
+          typeof conn.downlink === 'number' ? `${conn.downlink} Mbps` : '',
+          typeof conn.rtt === 'number' ? `${conn.rtt}ms` : '',
+        ].filter(Boolean);
+        reconConn.textContent = parts.join(' · ');
+      } else {
+        reconConn.textContent = navigator.onLine ? 'Online (Standard API)' : 'Offline';
+      }
+    }
+  };
+
+  const fetchIpTelemetry = async () => {
+    if (reconIp) reconIp.textContent = 'Resolving...';
+    if (reconIsp) reconIsp.textContent = 'Resolving...';
+    if (reconGeo) reconGeo.textContent = 'Resolving...';
+
+    const tryEndpoint = async (url: string, timeoutMs: number) => {
+      const ctrl = new AbortController();
+      const timer = window.setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
+        if (!res.ok) throw new Error('HTTP error');
+        return await res.json();
+      } finally {
+        window.clearTimeout(timer);
+      }
+    };
+
+    try {
+      const d = (await tryEndpoint('https://ipwho.is/', 3800)) as {
+        success?: boolean;
+        ip?: string;
+        city?: string;
+        country?: string;
+        connection?: { isp?: string; asn?: number | string };
+      };
+      if (d.success === false || !d.ip) throw new Error('Invalid ipwho payload');
+      if (reconIp) reconIp.textContent = d.ip;
+      const ispParts = [d.connection?.isp, d.connection?.asn ? `AS${d.connection.asn}` : ''].filter(Boolean);
+      if (reconIsp) reconIsp.textContent = ispParts.join(' · ') || 'Unavailable';
+      if (reconGeo) reconGeo.textContent = [d.city, d.country].filter(Boolean).join(', ') || 'Unavailable';
+      if (reconStatus) reconStatus.textContent = '> PASSIVE RECON COMPLETE · ZERO SERVER STORAGE';
+    } catch {
+      try {
+        const d2 = (await tryEndpoint('https://ipapi.co/json/', 3800)) as {
+          ip?: string;
+          org?: string;
+          asn?: string;
+          city?: string;
+          country_name?: string;
+        };
+        if (!d2.ip) throw new Error('Invalid ipapi payload');
+        if (reconIp) reconIp.textContent = d2.ip;
+        if (reconIsp) reconIsp.textContent = [d2.org, d2.asn].filter(Boolean).join(' · ') || 'Unavailable';
+        if (reconGeo) reconGeo.textContent = [d2.city, d2.country_name].filter(Boolean).join(', ') || 'Unavailable';
+        if (reconStatus) reconStatus.textContent = '> PASSIVE RECON COMPLETE · ZERO SERVER STORAGE';
+      } catch {
+        if (reconIp) reconIp.textContent = 'Blocked / Local';
+        if (reconIsp) reconIsp.textContent = 'Privacy / Offline Fallback';
+        if (reconGeo) reconGeo.textContent = 'Client Locale Only';
+        if (reconStatus) reconStatus.textContent = '> FALLBACK MODE · IP LOOKUP BLOCKED BY CLIENT/NETWORK';
+      }
+    }
+  };
+
+  const animateRows = () => {
+    if (prefersReducedMotion) return;
+    const rows = gsap.utils.toArray<HTMLElement>('[data-recon-row]');
+    if (!rows.length) return;
+    gsap.fromTo(
+      rows,
+      { y: 10, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.34,
+        stagger: 0.05,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      }
+    );
+  };
+
+  const runRecon = (withRowAnimation: boolean) => {
+    populateLocalTelemetry();
+    if (withRowAnimation) animateRows();
+    void fetchIpTelemetry();
+  };
+
+  // Run local + public recon gracefully when section enters viewport (or immediately on reduced motion)
+  if (reconCard && !prefersReducedMotion) {
+    ScrollTrigger.create({
+      trigger: reconCard,
+      start: 'top 88%',
+      once: true,
+      onEnter: () => runRecon(true),
+    });
+  } else {
+    runRecon(false);
+  }
+
+  rescanBtn?.addEventListener('click', () => {
+    if (reconStatus) reconStatus.textContent = '> RE-SCANNING CLIENT & NETWORK TELEMETRY...';
+    runRecon(true);
+  });
+</script>

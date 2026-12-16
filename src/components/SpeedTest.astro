@@ -1,0 +1,435 @@
+---
+---
+
+<article
+  id="speed-test"
+  aria-labelledby="speedtest-heading"
+  data-reveal
+  class="spotlight-card flex min-w-0 flex-col justify-between rounded-3xl p-6 shadow-2xs sm:p-7 dark:shadow-none"
+>
+  <div>
+    <!-- Card Header -->
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 pb-4 dark:border-slate-800">
+      <div class="min-w-0">
+        <p class="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#2563EB] dark:text-[#38BDF8]">
+          SPEEDTEST.NET STYLE &middot; CLIENT PROBE
+        </p>
+        <h3
+          id="speedtest-heading"
+          class="mt-1 text-xl font-bold tracking-tight text-[#0F172A] sm:text-2xl dark:text-[#F8FAFC]"
+        >
+          Internet Speed Tester
+        </h3>
+      </div>
+
+      <button
+        id="speedtest-go"
+        type="button"
+        aria-label="Run Speed Test"
+        class="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full bg-[#2563EB] px-5 py-2 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#1D4ED8] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#38BDF8] dark:text-[#090D16] dark:hover:bg-[#7DD3FC] dark:focus-visible:ring-[#38BDF8] dark:focus-visible:ring-offset-[#0F172A]"
+      >
+        <span aria-hidden="true" class="h-2 w-2 rounded-full bg-white dark:bg-[#090D16]"></span>
+        <span id="speedtest-btn-label">Go</span>
+      </button>
+    </div>
+
+    <!-- Radial Speedometer Gauge + Live Readout -->
+    <div class="mt-6 grid grid-cols-1 items-center gap-5 sm:grid-cols-[200px_1fr]">
+      <div class="relative mx-auto flex h-44 w-48 items-center justify-center">
+        <svg viewBox="0 0 200 170" class="h-full w-full" role="img" aria-labelledby="speed-gauge-title">
+          <title id="speed-gauge-title">Radial internet download speed gauge in Mbps</title>
+          <defs>
+            <linearGradient id="speed-arc-grad" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0%" class="[stop-color:#2563EB] dark:[stop-color:#38BDF8]" />
+              <stop offset="100%" class="[stop-color:#60A5FA] dark:[stop-color:#818CF8]" />
+            </linearGradient>
+          </defs>
+
+          <!-- Background 240-deg track (radius 74 -> circumference 464.96; 240deg = 309.97) -->
+          <circle
+            cx="100"
+            cy="96"
+            r="74"
+            fill="none"
+            class="stroke-slate-200 dark:stroke-slate-800"
+            stroke-width="12"
+            stroke-linecap="round"
+            stroke-dasharray="310 465"
+            transform="rotate(150 100 96)"
+          />
+
+          <!-- Animated active throughput arc -->
+          <circle
+            id="speed-arc-fill"
+            cx="100"
+            cy="96"
+            r="74"
+            fill="none"
+            stroke="url(#speed-arc-grad)"
+            stroke-width="12"
+            stroke-linecap="round"
+            stroke-dasharray="0 465"
+            transform="rotate(150 100 96)"
+          />
+
+          <!-- Subtle scale tick marks -->
+          <text x="26" y="148" font-size="9" class="fill-slate-400 font-mono">0</text>
+          <text x="95" y="16" text-anchor="middle" font-size="9" class="fill-slate-400 font-mono">250</text>
+          <text x="174" y="148" text-anchor="end" font-size="9" class="fill-slate-400 font-mono">500+</text>
+        </svg>
+
+        <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center pt-4 text-center">
+          <span
+            id="speed-mbps-value"
+            class="font-display text-3xl font-extrabold tabular-nums tracking-tight text-[#0F172A] dark:text-[#F8FAFC]"
+          >
+            0.0
+          </span>
+          <span class="font-mono text-[11px] font-semibold uppercase tracking-widest text-[#2563EB] dark:text-[#38BDF8]">
+            Mbps
+          </span>
+        </div>
+      </div>
+
+      <!-- Ping, Jitter, Download Metric Tiles -->
+      <div class="grid grid-cols-3 gap-2.5 sm:grid-cols-1">
+        <div class="rounded-2xl border border-slate-200/80 bg-[#F1F5F9] px-3.5 py-2.5 dark:border-slate-800 dark:bg-[#0B1220]">
+          <span class="block font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Ping
+          </span>
+          <span
+            id="speed-ping-value"
+            class="mt-0.5 block font-mono text-base font-bold tabular-nums text-[#0F172A] dark:text-[#F8FAFC]"
+          >
+            -- ms
+          </span>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200/80 bg-[#F1F5F9] px-3.5 py-2.5 dark:border-slate-800 dark:bg-[#0B1220]">
+          <span class="block font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Jitter
+          </span>
+          <span
+            id="speed-jitter-value"
+            class="mt-0.5 block font-mono text-base font-bold tabular-nums text-[#0F172A] dark:text-[#F8FAFC]"
+          >
+            -- ms
+          </span>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200/80 bg-[#F1F5F9] px-3.5 py-2.5 dark:border-slate-800 dark:bg-[#0B1220]">
+          <span class="block font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Download
+          </span>
+          <span
+            id="speed-dl-summary"
+            class="mt-0.5 block font-mono text-base font-bold tabular-nums text-[#2563EB] dark:text-[#38BDF8]"
+          >
+            -- Mbps
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Throughput Waveform Canvas & Progress Bar -->
+    <div class="mt-5 rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-3.5 dark:border-slate-800 dark:bg-[#090D16]">
+      <div class="mb-2 flex items-center justify-between gap-2 font-mono text-[11px]">
+        <span id="speed-status-text" aria-live="polite" class="font-medium text-slate-600 dark:text-slate-300">
+          Ready &middot; Click Go to measure Ping, Jitter &amp; Download
+        </span>
+        <span id="speed-progress-pct" class="tabular-nums text-[#2563EB] dark:text-[#38BDF8]">0%</span>
+      </div>
+
+      <canvas
+        id="speed-waveform"
+        aria-hidden="true"
+        class="h-14 w-full rounded-lg bg-[#F1F5F9]/80 dark:bg-[#0B1220]"
+      ></canvas>
+
+      <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+        <div
+          id="speed-progress-bar"
+          class="h-full w-full origin-left scale-x-0 rounded-full bg-gradient-to-r from-[#2563EB] to-sky-400 transition-transform duration-150 dark:from-[#38BDF8] dark:to-indigo-400"
+        ></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Browser Connection Hint Footer -->
+  <div class="mt-4 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-slate-500 dark:text-slate-400">
+    <span id="speed-conn-hint">Link hint: inspecting navigator.connection...</span>
+    <span>Cloudflare edge / fallback</span>
+  </div>
+</article>
+
+<script>
+  const goBtn = document.getElementById('speedtest-go') as HTMLButtonElement | null;
+  const btnLabel = document.getElementById('speedtest-btn-label');
+  const arcFill = document.getElementById('speed-arc-fill');
+  const mbpsEl = document.getElementById('speed-mbps-value');
+  const pingEl = document.getElementById('speed-ping-value');
+  const jitterEl = document.getElementById('speed-jitter-value');
+  const dlSummaryEl = document.getElementById('speed-dl-summary');
+  const statusEl = document.getElementById('speed-status-text');
+  const pctEl = document.getElementById('speed-progress-pct');
+  const progressBar = document.getElementById('speed-progress-bar');
+  const connHintEl = document.getElementById('speed-conn-hint');
+  const waveCanvas = document.getElementById('speed-waveform') as HTMLCanvasElement | null;
+
+  interface NetInfo {
+    effectiveType?: string;
+    rtt?: number;
+    downlink?: number;
+  }
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const netInfo = (navigator as Navigator & { connection?: NetInfo }).connection;
+
+  if (connHintEl) {
+    if (netInfo && (netInfo.effectiveType || typeof netInfo.rtt === 'number')) {
+      const parts = [
+        netInfo.effectiveType ? netInfo.effectiveType.toUpperCase() : '',
+        typeof netInfo.rtt === 'number' ? `~${netInfo.rtt}ms RTT` : '',
+        typeof netInfo.downlink === 'number' ? `~${netInfo.downlink} Mbps cap` : '',
+      ].filter(Boolean);
+      connHintEl.textContent = `Browser Link: ${parts.join(' · ')}`;
+    } else {
+      connHintEl.textContent = 'Browser Link: Standard client API';
+    }
+  }
+
+  const MAX_ARC = 310;
+  let displayedMbps = 0;
+  let targetMbps = 0;
+  let gaugeRaf = 0;
+  const samples: number[] = [];
+
+  const drawWaveform = () => {
+    if (!waveCanvas) return;
+    const ctx = waveCanvas.getContext('2d');
+    if (!ctx) return;
+    const rect = waveCanvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(200, Math.floor(rect.width));
+    const h = Math.max(48, Math.floor(rect.height));
+    if (waveCanvas.width !== w * dpr || waveCanvas.height !== h * dpr) {
+      waveCanvas.width = w * dpr;
+      waveCanvas.height = h * dpr;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const isDark = document.documentElement.classList.contains('dark');
+    ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(15, 23, 42, 0.08)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, h / 2);
+    ctx.lineTo(w, h / 2);
+    ctx.stroke();
+
+    if (!samples.length) return;
+    const maxVal = Math.max(50, ...samples);
+    const stepX = w / Math.max(1, samples.length - 1);
+
+    ctx.beginPath();
+    samples.forEach((val, idx) => {
+      const x = samples.length === 1 ? w : idx * stepX;
+      const norm = Math.min(1, val / maxVal);
+      const y = h - 6 - norm * (h - 12);
+      if (idx === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = isDark ? '#38BDF8' : '#2563EB';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  };
+
+  const applyGauge = (mbps: number) => {
+    const ratio = Math.min(1, Math.log10(1 + mbps) / Math.log10(501));
+    const arcLen = (ratio * MAX_ARC).toFixed(1);
+    if (arcFill) arcFill.setAttribute('stroke-dasharray', `${arcLen} 465`);
+    if (mbpsEl) mbpsEl.textContent = mbps.toFixed(1);
+  };
+
+  const animateGauge = () => {
+    displayedMbps += (targetMbps - displayedMbps) * 0.22;
+    if (Math.abs(targetMbps - displayedMbps) < 0.08) {
+      displayedMbps = targetMbps;
+      applyGauge(displayedMbps);
+      gaugeRaf = 0;
+      return;
+    }
+    applyGauge(displayedMbps);
+    gaugeRaf = window.requestAnimationFrame(animateGauge);
+  };
+
+  const setSpeedDisplay = (mbps: number) => {
+    targetMbps = Math.max(0, mbps);
+    if (prefersReducedMotion) {
+      displayedMbps = targetMbps;
+      applyGauge(displayedMbps);
+    } else if (!gaugeRaf) {
+      gaugeRaf = window.requestAnimationFrame(animateGauge);
+    }
+  };
+
+  const setProgress = (ratio: number) => {
+    const clamped = Math.max(0, Math.min(1, ratio));
+    if (progressBar) progressBar.style.transform = `scaleX(${clamped})`;
+    if (pctEl) pctEl.textContent = `${Math.round(clamped * 100)}%`;
+  };
+
+  drawWaveform();
+  window.addEventListener('resize', drawWaveform, { passive: true });
+  window.addEventListener('portfolio-theme-change', drawWaveform);
+
+  const probeTiming = async (url: string, timeoutMs: number): Promise<number> => {
+    const ctrl = new AbortController();
+    const timer = window.setTimeout(() => ctrl.abort(), timeoutMs);
+    const t0 = performance.now();
+    try {
+      await fetch(url, { cache: 'no-store', mode: 'cors', signal: ctrl.signal });
+      return performance.now() - t0;
+    } finally {
+      window.clearTimeout(timer);
+    }
+  };
+
+  goBtn?.addEventListener('click', async () => {
+    if (goBtn.disabled) return;
+    goBtn.disabled = true;
+    if (btnLabel) btnLabel.textContent = 'Running';
+    samples.length = 0;
+    drawWaveform();
+    setSpeedDisplay(0);
+    setProgress(0.05);
+
+    let usedFallback = false;
+
+    try {
+      // Stage 1: Ping & Jitter probes
+      if (statusEl) statusEl.textContent = 'Measuring latency & jitter...';
+      const rtts: number[] = [];
+      for (let i = 0; i < 4; i += 1) {
+        try {
+          const url = `https://speed.cloudflare.com/__down?bytes=1024&cb=${Date.now()}-${i}`;
+          const ms = await probeTiming(url, 3200);
+          rtts.push(ms);
+        } catch {
+          usedFallback = true;
+          try {
+            const localMs = await probeTiming(`/favicon.svg?cb=${Date.now()}-${i}`, 2000);
+            rtts.push(localMs);
+          } catch {
+            // Skip failed sample.
+          }
+        }
+        setProgress(0.08 + ((i + 1) / 4) * 0.22);
+      }
+
+      if (rtts.length > 0) {
+        const avgPing = rtts.reduce((a, b) => a + b, 0) / rtts.length;
+        let jitter = 0;
+        if (rtts.length > 1) {
+          let diffs = 0;
+          for (let i = 1; i < rtts.length; i += 1) {
+            diffs += Math.abs(rtts[i] - rtts[i - 1]);
+          }
+          jitter = diffs / (rtts.length - 1);
+        } else if (typeof netInfo?.rtt === 'number') {
+          jitter = Math.max(1, netInfo.rtt * 0.08);
+        }
+        if (pingEl) pingEl.textContent = `${Math.round(avgPing)} ms`;
+        if (jitterEl) jitterEl.textContent = `${jitter.toFixed(1)} ms`;
+      } else if (typeof netInfo?.rtt === 'number') {
+        if (pingEl) pingEl.textContent = `${Math.round(netInfo.rtt)} ms`;
+        if (jitterEl) jitterEl.textContent = `${(netInfo.rtt * 0.1).toFixed(1)} ms`;
+      } else {
+        if (pingEl) pingEl.textContent = 'Blocked';
+        if (jitterEl) jitterEl.textContent = '-- ms';
+      }
+
+      // Stage 2: Uncached 5 MB download throughput probe
+      if (statusEl) statusEl.textContent = 'Streaming download probe (5 MB)...';
+      let finalMbps = 0;
+
+      if (!usedFallback) {
+        const ctrl = new AbortController();
+        const timer = window.setTimeout(() => ctrl.abort(), 12000);
+        try {
+          const dlStart = performance.now();
+          const res = await fetch(`https://speed.cloudflare.com/__down?bytes=5000000&cb=${Date.now()}`, {
+            cache: 'no-store',
+            signal: ctrl.signal,
+          });
+          if (!res.ok) throw new Error('Download probe failed');
+
+          const reader = res.body?.getReader();
+          let loadedBytes = 0;
+          const totalTarget = 5000000;
+
+          if (reader) {
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              if (value) {
+                loadedBytes += value.byteLength;
+                const elapsedSec = Math.max(0.05, (performance.now() - dlStart) / 1000);
+                const mbps = (loadedBytes * 8) / (elapsedSec * 1_000_000);
+                finalMbps = mbps;
+                samples.push(mbps);
+                setSpeedDisplay(mbps);
+                drawWaveform();
+                setProgress(0.3 + Math.min(1, loadedBytes / totalTarget) * 0.7);
+              }
+            }
+          } else {
+            const buf = await res.arrayBuffer();
+            const elapsedSec = Math.max(0.05, (performance.now() - dlStart) / 1000);
+            finalMbps = (buf.byteLength * 8) / (elapsedSec * 1_000_000);
+            samples.push(finalMbps);
+            setSpeedDisplay(finalMbps);
+            drawWaveform();
+            setProgress(1);
+          }
+        } catch {
+          usedFallback = true;
+        } finally {
+          window.clearTimeout(timer);
+        }
+      }
+
+      // Graceful fallback when external endpoint is blocked by CORS, firewall, or ad-blocker
+      if (usedFallback && finalMbps === 0) {
+        const fallbackEstimate = typeof netInfo?.downlink === 'number' && netInfo.downlink > 0 ? netInfo.downlink : 0;
+        if (fallbackEstimate > 0) {
+          finalMbps = fallbackEstimate;
+          samples.push(fallbackEstimate * 0.65, fallbackEstimate * 0.9, fallbackEstimate);
+          setSpeedDisplay(fallbackEstimate);
+          drawWaveform();
+          setProgress(1);
+          if (dlSummaryEl) dlSummaryEl.textContent = `~${fallbackEstimate.toFixed(1)} Mbps`;
+          if (statusEl) {
+            statusEl.textContent = 'External CDN blocked · Estimated via navigator.connection';
+          }
+        } else {
+          setProgress(1);
+          if (dlSummaryEl) dlSummaryEl.textContent = 'Blocked';
+          if (statusEl) {
+            statusEl.textContent = 'Download probe blocked by browser/ad-blocker';
+          }
+        }
+      } else {
+        setProgress(1);
+        setSpeedDisplay(finalMbps);
+        if (dlSummaryEl) dlSummaryEl.textContent = `${finalMbps.toFixed(1)} Mbps`;
+        if (statusEl) {
+          statusEl.textContent = 'Complete · Live edge throughput measured';
+        }
+      }
+    } finally {
+      goBtn.disabled = false;
+      if (btnLabel) btnLabel.textContent = 'Re-test';
+    }
+  });
+</script>

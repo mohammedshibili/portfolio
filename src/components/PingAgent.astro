@@ -19,9 +19,10 @@ const knowledgePayload = JSON.stringify({
 
 const quickChips = [
   'Firewalls & Networking',
-  'Azure & Sentinel',
+  'Log Analysis',
+  'M365 & Power Platform',
+  'Excel & Automation',
   'Certifications',
-  'Automation & Excel',
   'Contact',
 ];
 ---
@@ -30,33 +31,33 @@ const quickChips = [
 <button
   id="ping-trigger"
   type="button"
-  aria-label="Open Ping portfolio diagnostic assistant"
+  aria-label="Open Ping portfolio assistant"
   aria-haspopup="dialog"
   aria-expanded="false"
   aria-controls="ping-drawer"
-  class="fixed bottom-5 right-5 z-40 inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full border border-cyan-500/40 bg-[#0B0F19] px-4 py-2.5 font-mono text-xs font-semibold text-white shadow-lg transition-all hover:border-[#00F0FF] hover:bg-[#111827] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-600 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50 dark:border-[#00F0FF]/50 dark:bg-[#0B0F19] dark:text-[#E6F1FF] dark:hover:border-[#00FF9D] dark:focus-visible:ring-[#00F0FF] dark:focus-visible:ring-offset-[#07090E]"
+  class="fixed bottom-5 right-5 z-50 inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full border border-slate-300/90 bg-white/95 px-4 py-2.5 font-mono text-xs font-semibold text-[#0F172A] shadow-lg backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-[#2563EB] hover:text-[#2563EB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F8FAFC] dark:border-slate-700 dark:bg-[#0F172A]/95 dark:text-[#F8FAFC] dark:hover:border-[#38BDF8] dark:hover:text-[#38BDF8] dark:focus-visible:ring-[#38BDF8] dark:focus-visible:ring-offset-[#090D16]"
 >
   <span class="relative flex h-2.5 w-2.5" aria-hidden="true">
-    <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75 motion-reduce:animate-none"></span>
-    <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
+    <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#2563EB] opacity-65 motion-reduce:animate-none dark:bg-[#38BDF8]"></span>
+    <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#2563EB] dark:bg-[#38BDF8]"></span>
   </span>
   <span>Ping</span>
 </button>
 
-<!-- Grounded diagnostic drawer -->
+<!-- Grounded Blue Glassmorphic Assistant Drawer -->
 <section
   id="ping-drawer"
   role="dialog"
   aria-modal="false"
   aria-labelledby="ping-title"
   hidden
-  class="hud-panel fixed bottom-20 left-4 right-4 z-50 flex max-h-[min(34rem,calc(100vh-7rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 shadow-2xl sm:left-auto sm:right-5 sm:w-96 dark:border-cyan-500/35"
+  class="fixed bottom-20 left-4 right-4 z-50 flex max-h-[min(34rem,calc(100vh-7rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white/95 shadow-2xl backdrop-blur-xl sm:left-auto sm:right-5 sm:w-[24rem] dark:border-slate-700/80 dark:bg-[#0F172A]/95"
 >
-  <header class="flex items-center justify-between border-b border-zinc-200 bg-zinc-100/90 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900/90">
+  <header class="flex items-center justify-between border-b border-slate-200/80 bg-[#F1F5F9]/85 px-4 py-3 dark:border-slate-800 dark:bg-[#0B1220]/90">
     <div class="flex min-w-0 items-center gap-2">
-      <span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-emerald-600 dark:bg-emerald-400"></span>
-      <h2 id="ping-title" class="truncate font-mono text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-        ping 127.0.0.1 :: shibili-netsec
+      <span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-[#2563EB] dark:bg-[#38BDF8]"></span>
+      <h2 id="ping-title" class="truncate font-mono text-xs font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
+        ping :: shibili
       </h2>
     </div>
 
@@ -64,7 +65,7 @@ const quickChips = [
       id="ping-close"
       type="button"
       aria-label="Close Ping drawer"
-      class="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-zinc-600 transition-colors hover:bg-zinc-200 hover:text-zinc-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 dark:focus-visible:ring-emerald-400"
+      class="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-200/80 hover:text-slate-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-[#F8FAFC] dark:focus-visible:ring-[#38BDF8]"
     >
       <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
         <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
@@ -72,29 +73,25 @@ const quickChips = [
     </button>
   </header>
 
-  <div
-    id="ping-log"
-    aria-live="polite"
-    class="flex-1 space-y-3 overflow-y-auto p-4 text-xs leading-relaxed"
-  >
-    <div class="rounded-lg border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-zinc-900/60">
-      <p class="font-mono font-semibold text-teal-700 dark:text-emerald-400">
+  <div id="ping-log" aria-live="polite" class="flex-1 space-y-3 overflow-y-auto p-4 text-xs leading-relaxed">
+    <div class="rounded-xl border border-slate-200 bg-[#F8FAFC] p-3 dark:border-slate-800 dark:bg-[#0B1220]">
+      <p class="font-mono font-semibold text-[#2563EB] dark:text-[#38BDF8]">
         [ECHO_REPLY] {profile.name}
       </p>
-      <p class="mt-1 text-zinc-700 dark:text-zinc-300">
-        {profile.title} &middot; {profile.location}. Select a diagnostic chip or search keywords from my portfolio data.
+      <p class="mt-1 text-[#475569] dark:text-[#94A3B8]">
+        {profile.title} &middot; Select a topic chip or search FortiGate 100F, Sophos XGS 2100, log tracing, M365, Power Platform, or Excel.
       </p>
     </div>
   </div>
 
-  <div class="border-t border-zinc-200 bg-zinc-50/90 p-3 dark:border-zinc-800 dark:bg-zinc-900/70">
-    <div class="flex flex-wrap gap-1.5" aria-label="Quick diagnostic topics">
+  <div class="border-t border-slate-200/80 bg-[#F8FAFC]/90 p-3 dark:border-slate-800 dark:bg-[#0B1220]/90">
+    <div class="flex flex-wrap gap-1.5" aria-label="Quick topics">
       {
         quickChips.map((chip) => (
           <button
             type="button"
             data-ping-chip={chip}
-            class="cursor-pointer rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 font-mono text-[11px] font-medium text-zinc-700 transition-colors hover:border-teal-300 hover:bg-teal-50 hover:text-teal-800 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:border-emerald-500/50 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-300 dark:focus-visible:ring-emerald-400"
+            class="cursor-pointer rounded-md border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-[11px] font-medium text-slate-700 transition-colors hover:border-[#2563EB]/50 hover:bg-blue-50 hover:text-[#2563EB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-slate-800 dark:bg-[#0F172A] dark:text-slate-300 dark:hover:border-[#38BDF8]/50 dark:hover:bg-sky-400/10 dark:hover:text-[#38BDF8] dark:focus-visible:ring-[#38BDF8]"
           >
             {chip}
           </button>
@@ -108,12 +105,12 @@ const quickChips = [
         id="ping-input"
         type="search"
         autocomplete="off"
-        placeholder="Search FortiGate, Sentinel, CCNA, Python..."
-        class="min-h-10 min-w-0 flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 font-mono text-xs text-zinc-900 placeholder:text-zinc-500 focus:border-teal-600 focus:outline-hidden focus:ring-2 focus:ring-teal-600/30 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-400 dark:focus:border-emerald-400 dark:focus:ring-emerald-400/30"
+        placeholder="Search FortiGate, Wireshark, Intune, PowerShell..."
+        class="min-h-10 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs text-[#0F172A] placeholder:text-slate-500 focus:border-[#2563EB] focus:outline-hidden focus:ring-2 focus:ring-[#2563EB]/25 dark:border-slate-700 dark:bg-[#090D16] dark:text-[#F8FAFC] dark:placeholder:text-slate-400 dark:focus:border-[#38BDF8] dark:focus:ring-[#38BDF8]/25"
       />
       <button
         type="submit"
-        class="inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-emerald-700 px-3 py-1.5 font-mono text-xs font-semibold text-white transition-colors hover:bg-emerald-800 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600 dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400 dark:focus-visible:ring-emerald-400"
+        class="inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#2563EB] px-3.5 py-1.5 font-mono text-xs font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:bg-[#38BDF8] dark:text-[#090D16] dark:hover:bg-sky-300 dark:focus-visible:ring-[#38BDF8]"
       >
         Query
       </button>
@@ -124,8 +121,7 @@ const quickChips = [
 <script type="application/json" id="ping-knowledge" set:html={knowledgePayload}></script>
 
 <script>
-  import { animate, stagger } from 'animejs';
-  import { playHoverTick, playClickLatch } from '../scripts/cyberAudio';
+  import gsap from 'gsap';
 
   interface PingKnowledge {
     profile: {
@@ -135,7 +131,7 @@ const quickChips = [
       email: string;
       bio: string;
     };
-    projects: Array<{ title: string; description: string; tags: string[]; githubUrl?: string }>;
+    projects: Array<{ title: string; category: string; description: string; tags: string[] }>;
     skills: Array<{ category: string; items: string[] }>;
     certifications: Array<{
       id: string;
@@ -167,10 +163,7 @@ const quickChips = [
     let isDrawerOpen = false;
 
     const setDrawerOpen = (open: boolean, opener?: HTMLElement) => {
-      if (open && opener) {
-        lastOpener = opener;
-      }
-
+      if (open && opener) lastOpener = opener;
       if (open === isDrawerOpen) return;
       isDrawerOpen = open;
 
@@ -178,19 +171,16 @@ const quickChips = [
       openButtons.forEach((btn) => btn.setAttribute('aria-expanded', String(open)));
 
       if (open) {
-        playClickLatch();
         drawer.hidden = false;
         if (prefersReducedMotion) {
           drawer.style.opacity = '1';
           drawer.style.transform = '';
         } else {
-          animate(drawer, {
-            opacity: [0, 1],
-            translateY: [14, 0],
-            scale: [0.97, 1],
-            duration: 240,
-            ease: 'outExpo',
-          });
+          gsap.fromTo(
+            drawer,
+            { opacity: 0, y: 12, scale: 0.98 },
+            { opacity: 1, y: 0, scale: 1, duration: 0.24, ease: 'power3.out', clearProps: 'transform,opacity' }
+          );
         }
         window.setTimeout(() => input.focus(), 30);
       } else {
@@ -198,12 +188,12 @@ const quickChips = [
           drawer.hidden = true;
           lastOpener.focus({ preventScroll: true });
         } else {
-          animate(drawer, {
-            opacity: [1, 0],
-            translateY: [0, 10],
-            scale: [1, 0.98],
-            duration: 160,
-            ease: 'inCubic',
+          gsap.to(drawer, {
+            opacity: 0,
+            y: 10,
+            scale: 0.98,
+            duration: 0.16,
+            ease: 'power2.in',
             onComplete: () => {
               if (!isDrawerOpen) {
                 drawer.hidden = true;
@@ -219,19 +209,20 @@ const quickChips = [
 
     const appendExchange = (queryLabel: string, heading: string, lines: string[]) => {
       const userBubble = document.createElement('div');
-      userBubble.className = 'rounded-lg border border-teal-200 bg-teal-50/80 px-3 py-2 font-mono text-[11px] font-medium text-teal-900 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300';
+      userBubble.className =
+        'rounded-lg border border-blue-200/80 bg-blue-50/90 px-3 py-2 font-mono text-[11px] font-medium text-[#1E40AF] dark:border-sky-400/25 dark:bg-sky-400/10 dark:text-[#38BDF8]';
       userBubble.textContent = `> ping ${queryLabel}`;
 
       const replyCard = document.createElement('div');
-      replyCard.className = 'rounded-lg border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-zinc-900/70';
+      replyCard.className = 'rounded-xl border border-slate-200 bg-[#F8FAFC] p-3 dark:border-slate-800 dark:bg-[#0B1220]';
 
       const titleEl = document.createElement('p');
-      titleEl.className = 'font-mono font-semibold text-zinc-900 dark:text-zinc-100';
+      titleEl.className = 'font-mono font-semibold text-[#0F172A] dark:text-[#F8FAFC]';
       titleEl.textContent = heading;
       replyCard.appendChild(titleEl);
 
       const listEl = document.createElement('ul');
-      listEl.className = 'mt-1.5 space-y-1.5 text-zinc-700 dark:text-zinc-300';
+      listEl.className = 'mt-1.5 space-y-1.5 text-[#475569] dark:text-[#94A3B8]';
       lines.forEach((line) => {
         const li = document.createElement('li');
         li.textContent = line;
@@ -244,32 +235,45 @@ const quickChips = [
       logEl.scrollTop = logEl.scrollHeight;
 
       if (!prefersReducedMotion) {
-        animate([userBubble, replyCard], {
-          opacity: [0, 1],
-          translateY: [8, 0],
-          duration: 240,
-          delay: stagger(50),
-          ease: 'outCubic',
+        gsap.from([userBubble, replyCard], {
+          opacity: 0,
+          y: 8,
+          duration: 0.22,
+          stagger: 0.05,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
         });
       }
     };
 
     const handleChip = (chip: string) => {
       if (chip === 'Firewalls & Networking') {
-        const netGroup = knowledge.skills.find((s) => s.category.includes('Network Security'));
-        const netProject = knowledge.projects[0];
-        appendExchange(chip, '[NETSEC] Firewalls & Networking', [
-          netProject ? `Deployment: ${netProject.title}` : '',
-          netGroup ? `Stack: ${netGroup.items.slice(0, 8).join(', ')}` : '',
+        const netGroup = knowledge.skills.find((s) => s.category.includes('Network'));
+        const netProject = knowledge.projects.find((p) => p.visualType === 'firewall');
+        appendExchange(chip, '[NETWORK] Firewalls & Connectivity', [
+          netProject ? `${netProject.title}: ${netProject.description}` : '',
+          netGroup ? `Stack: ${netGroup.items.join(', ')}` : '',
         ].filter(Boolean));
-      } else if (chip === 'Azure & Sentinel') {
-        const cloudGroup = knowledge.skills.find((s) => s.category.includes('Cloud'));
-        const siemGroup = knowledge.skills.find((s) => s.category.includes('SIEM'));
-        const sentinelProject = knowledge.projects.find((p) => p.title.includes('Sentinel'));
-        appendExchange(chip, '[CLOUD_SIEM] Azure & Sentinel', [
-          sentinelProject ? `Deployment: ${sentinelProject.title}` : '',
-          cloudGroup ? `Cloud: ${cloudGroup.items.slice(0, 5).join(', ')}` : '',
-          siemGroup ? `SIEM: ${siemGroup.items.slice(0, 5).join(', ')}` : '',
+      } else if (chip === 'Log Analysis') {
+        const logGroup = knowledge.skills.find((s) => s.category.includes('Log'));
+        const logProject = knowledge.projects.find((p) => p.visualType === 'logs');
+        appendExchange(chip, '[DIAGNOSTICS] Deep Log Tracing & Analysis', [
+          logProject ? `${logProject.title}: ${logProject.description}` : '',
+          logGroup ? `Tools: ${logGroup.items.join(', ')}` : '',
+        ].filter(Boolean));
+      } else if (chip === 'M365 & Power Platform') {
+        const m365Group = knowledge.skills.find((s) => s.category.includes('M365'));
+        const powerGroup = knowledge.skills.find((s) => s.category.includes('Power Platform'));
+        appendExchange(chip, '[WORKPLACE] M365 & Power Platform', [
+          m365Group ? `M365 Admin: ${m365Group.items.join(', ')}` : '',
+          powerGroup ? `Power Platform: ${powerGroup.items.join(', ')}` : '',
+        ].filter(Boolean));
+      } else if (chip === 'Excel & Automation') {
+        const excelGroup = knowledge.skills.find((s) => s.category.includes('Excel'));
+        const autoProject = knowledge.projects.find((p) => p.visualType === 'automation');
+        appendExchange(chip, '[AUTOMATION] Excel & Scripting', [
+          autoProject ? `${autoProject.title}: ${autoProject.description}` : '',
+          excelGroup ? `Excel Capabilities: ${excelGroup.items.join(', ')}` : '',
         ].filter(Boolean));
       } else if (chip === 'Certifications') {
         appendExchange(
@@ -279,19 +283,9 @@ const quickChips = [
             (c) => `${c.badge}: ${c.title} (${c.issuer}) — ${c.status}${c.verifyUrl ? ` · ${c.verifyUrl}` : ''}`
           )
         );
-      } else if (chip === 'Automation & Excel') {
-        const autoGroup = knowledge.skills.find((s) => s.category.includes('Automation'));
-        const autoProjects = knowledge.projects
-          .filter((p) => p.title.includes('Automation'))
-          .map((p) => p.title);
-        appendExchange(chip, '[AUTOMATION] PowerShell, Power Platform & Excel', [
-          autoProjects.length ? `Projects: ${autoProjects.join(' · ')}` : '',
-          autoGroup ? `Tools: ${autoGroup.items.slice(0, 8).join(', ')}` : '',
-        ].filter(Boolean));
       } else if (chip === 'Contact') {
-        appendExchange(chip, '[ICMP] Contact Endpoints', [
+        appendExchange(chip, '[CONTACT] Direct Channels', [
           `Email: ${knowledge.profile.email}`,
-          `Location: ${knowledge.profile.location}`,
           ...knowledge.socials.map((s) => `${s.name}: ${s.url}`),
         ]);
       }
@@ -315,15 +309,20 @@ const quickChips = [
         if (score > 0) {
           hits.push({
             score: score + 2,
-            label: `[Cert] ${cert.title} (${cert.issuer} · ${cert.status}) — ${cert.summary}${cert.verifyUrl ? ` (${cert.verifyUrl})` : ''}`,
+            label: `[Cert] ${cert.title} (${cert.issuer} · ${cert.status}) — ${cert.summary}`,
           });
         }
       });
 
       knowledge.projects.forEach((proj) => {
-        const text = `${proj.title} ${proj.description} ${proj.tags.join(' ')}`;
+        const text = `${proj.title} ${proj.category} ${proj.description} ${proj.tags.join(' ')}`;
         const score = scoreText(text);
-        if (score > 0) hits.push({ score: score + 1, label: `[Project] ${proj.title} (${proj.tags.slice(0, 4).join(', ')})` });
+        if (score > 0) {
+          hits.push({
+            score: score + 1,
+            label: `[Project] ${proj.title} (${proj.tags.slice(0, 4).join(', ')})`,
+          });
+        }
       });
 
       knowledge.skills.forEach((group) => {
@@ -338,12 +337,16 @@ const quickChips = [
       knowledge.education.forEach((edu) => {
         const text = `${edu.degree} ${edu.institution} ${edu.duration} ${edu.score}`;
         const score = scoreText(text);
-        if (score > 0) hits.push({ score, label: `[Education] ${edu.degree} — ${edu.institution} (${edu.score})` });
+        if (score > 0) {
+          hits.push({ score, label: `[Education] ${edu.degree} — ${edu.institution} (${edu.score})` });
+        }
       });
 
       knowledge.socials.forEach((social) => {
-        const score = scoreText(`${social.name} ${social.url} ${knowledge.profile.email} ${knowledge.profile.location}`);
-        if (score > 0) hits.push({ score, label: `[Contact · ${social.name}] ${social.url}` });
+        const score = scoreText(`${social.name} ${social.url} ${knowledge.profile.email}`);
+        if (score > 0) {
+          hits.push({ score, label: `[Contact · ${social.name}] ${social.url}` });
+        }
       });
 
       hits.sort((a, b) => b.score - a.score);
@@ -353,26 +356,21 @@ const quickChips = [
         appendExchange(rawQuery, `[MATCHES: ${top.length}] Grounded Results`, top);
       } else {
         appendExchange(rawQuery, '[0 MATCHES] Try another portfolio keyword', [
-          'Try: FortiGate, Sophos, Sentinel, Entra, Intune, CCNA, AZ-104, MD-102, PowerShell, ISO 27001, or Dubai.',
+          'Try: FortiGate 100F, Sophos XGS 2100, Syslog, Wireshark, WinDbg, Entra ID, Intune, Power Automate, Power Query, CCNA, or AZ-104.',
         ]);
       }
     };
 
-    trigger.addEventListener('click', () => {
-      setDrawerOpen(!isDrawerOpen, trigger);
-    });
+    trigger.addEventListener('click', () => setDrawerOpen(!isDrawerOpen, trigger));
 
     openButtons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        setDrawerOpen(true, btn);
-      });
+      btn.addEventListener('click', () => setDrawerOpen(true, btn));
     });
 
     closeBtn.addEventListener('click', () => setDrawerOpen(false));
 
     chips.forEach((chipBtn) => {
       chipBtn.addEventListener('click', () => {
-        playHoverTick(false);
         const chip = chipBtn.dataset.pingChip;
         if (chip) handleChip(chip);
       });
