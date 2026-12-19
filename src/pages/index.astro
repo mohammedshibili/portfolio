@@ -2,6 +2,8 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
 import Projects from '../components/Projects.astro';
+import About from '../components/About.astro';
+import Experience from '../components/Experience.astro';
 import Skills from '../components/Skills.astro';
 import SpeedTest from '../components/SpeedTest.astro';
 import EthicalRecon from '../components/EthicalRecon.astro';
@@ -13,6 +15,8 @@ import Contact from '../components/Contact.astro';
 <BaseLayout>
   <Hero />
   <Projects />
+  <About />
+  <Experience />
   <Skills />
   <section
     id="diagnostics"
@@ -25,7 +29,7 @@ import Contact from '../components/Contact.astro';
           aria-hidden="true"
           class="note-script absolute left-0 top-0 text-[2.4rem] text-[#2563EB] sm:text-[3.5rem] dark:text-[#38BDF8]"
         >
-          Live checks
+          Network Tools
         </span>
         <h2
           id="diagnostics-heading"
@@ -33,6 +37,9 @@ import Contact from '../components/Contact.astro';
         >
           Network Diagnostics<span class="text-[#2563EB] dark:text-[#38BDF8]">.</span>
         </h2>
+        <p class="mt-4 max-w-2xl text-sm leading-relaxed text-[#334155] sm:text-base dark:text-[#CBD5E1]">
+          An on-demand Speed Test (starts only when you select Go) alongside local-only browser and sample network telemetry.
+        </p>
       </div>
 
       <div class="mt-10 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2">

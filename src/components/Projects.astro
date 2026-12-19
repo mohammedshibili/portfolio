@@ -22,10 +22,10 @@ import { projects } from '../data/portfolio';
       </div>
 
       <a
-        href="#skills"
-        class="inline-flex min-h-11 items-center gap-2 self-start font-mono text-xs font-medium uppercase tracking-widest text-slate-600 transition-colors hover:text-[#2563EB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] sm:self-auto dark:text-slate-400 dark:hover:text-[#38BDF8] dark:focus-visible:ring-[#38BDF8]"
+        href="#about"
+        class="inline-flex min-h-11 items-center gap-2 self-start font-mono text-xs font-medium uppercase tracking-widest text-[#334155] transition-colors hover:text-[#2563EB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] sm:self-auto dark:text-slate-300 dark:hover:text-[#38BDF8] dark:focus-visible:ring-[#38BDF8]"
       >
-        <span>Explore capabilities</span>
+        <span>About me</span>
         <span aria-hidden="true">&darr;</span>
       </a>
     </div>
@@ -38,93 +38,93 @@ import { projects } from '../data/portfolio';
         aria-roledescription="carousel"
         aria-label="Selected infrastructure and automation projects"
         tabindex="0"
-        class="relative mx-auto h-[410px] w-full select-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] sm:h-[460px] dark:focus-visible:ring-[#38BDF8]"
+        class="relative mx-auto h-[470px] w-full touch-pan-y select-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] sm:h-[490px] dark:focus-visible:ring-[#38BDF8]"
       >
         {
           projects.map((project, index) => (
             <article
               data-carousel-card
               data-index={index}
-              class="carousel-card group absolute left-1/2 top-0 h-full w-[min(82vw,340px)] cursor-pointer transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:w-[min(46vw,520px)]"
+              data-project-slug={project.slug}
+              class="carousel-card group absolute left-1/2 top-0 h-full w-[min(84vw,344px)] cursor-pointer transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:w-[min(46vw,520px)]"
             >
               <div class="spotlight-card floating-page flex h-full flex-col justify-between overflow-hidden rounded-[22px] p-5 shadow-lg sm:rounded-[28px] sm:p-7">
-                <!-- Card Top Bar & Minimal Vector Preview -->
                 <div>
                   <div class="flex items-center justify-between gap-2">
                     <span class="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#2563EB] dark:text-[#38BDF8]">
                       {String(index + 1).padStart(2, '0')} / {project.category}
                     </span>
-                    <span
-                      aria-hidden="true"
-                      class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-[#2563EB] transition-transform duration-300 group-hover:scale-105 dark:border-slate-700 dark:bg-[#0B1220] dark:text-[#38BDF8]"
+
+                    <button
+                      type="button"
+                      data-copy-project={project.slug}
+                      class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-slate-200 bg-[#F1F5F9] px-3 py-1 font-mono text-[11px] font-semibold text-[#1E40AF] transition-colors hover:border-[#2563EB] hover:bg-blue-50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-slate-700 dark:bg-[#0B1220] dark:text-[#38BDF8] dark:hover:border-[#38BDF8] dark:hover:bg-sky-400/10 dark:focus-visible:ring-[#38BDF8]"
                     >
-                      <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                        <path
-                          fill-rule="evenodd"
-                          d="M5.22 14.78a.75.75 0 0 0 1.06 0l7.22-7.22v5.69a.75.75 0 0 0 1.5 0v-7.5a.75.75 0 0 0-.75-.75h-7.5a.75.75 0 0 0 0 1.5h5.69l-7.22 7.22a.75.75 0 0 0 0 1.06Z"
-                          clip-rule="evenodd"
-                        />
+                      <svg aria-hidden="true" class="h-3.5 w-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M12.232 4.232a2.5 2.5 0 0 1 3.536 3.536l-1.225 1.224a.75.75 0 0 0 1.061 1.06l1.224-1.224a4 4 0 0 0-5.656-5.656l-3 3a4 4 0 0 0 .225 5.865.75.75 0 0 0 .977-1.138 2.5 2.5 0 0 1-.142-3.667l3-3Z" />
+                        <path d="M11.603 7.963a.75.75 0 0 0-.977 1.138 2.5 2.5 0 0 1 .142 3.667l-3 3a2.5 2.5 0 0 1-3.536-3.536l1.225-1.224a.75.75 0 0 0-1.061-1.06l-1.224 1.224a4 4 0 1 0 5.656 5.656l3-3a4 4 0 0 0-.225-5.865Z" />
                       </svg>
-                    </span>
+                      <span data-copy-project-label>Copy project link</span>
+                    </button>
                   </div>
 
                   <!-- Domain Illustration Box -->
                   <div class="mt-4 overflow-hidden rounded-2xl border border-slate-200/80 bg-[#F1F5F9]/85 p-3 dark:border-slate-800 dark:bg-[#0B1220]">
                     <div class="transition-transform duration-500 group-hover:scale-[1.04]">
                       {project.visualType === 'firewall' && (
-                        <svg viewBox="0 0 320 96" class="h-20 w-full" aria-hidden="true">
-                          <rect x="14" y="28" width="76" height="40" rx="8" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.5" />
-                          <text x="52" y="52" text-anchor="middle" font-size="10" class="fill-[#0F172A] font-mono dark:fill-[#F8FAFC]">FORTIGATE</text>
-                          <path d="M90 48h46M184 48h46" class="stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="2" stroke-dasharray="4 4" />
-                          <rect x="136" y="22" width="48" height="52" rx="10" class="fill-blue-50 stroke-[#2563EB] dark:fill-sky-950/60 dark:stroke-[#38BDF8]" stroke-width="1.75" />
-                          <path d="m152 48 6 6 12-13" fill="none" class="stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-                          <rect x="230" y="28" width="76" height="40" rx="8" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.5" />
-                          <text x="268" y="52" text-anchor="middle" font-size="10" class="fill-[#0F172A] font-mono dark:fill-[#F8FAFC]">SOPHOS HA</text>
+                        <svg viewBox="0 0 320 88" class="h-18 w-full" aria-hidden="true">
+                          <rect x="14" y="24" width="76" height="40" rx="8" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.5" />
+                          <text x="52" y="48" text-anchor="middle" font-size="10" class="fill-[#0F172A] font-mono dark:fill-[#F8FAFC]">FORTIGATE</text>
+                          <path d="M90 44h46M184 44h46" class="stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="2" stroke-dasharray="4 4" />
+                          <rect x="136" y="18" width="48" height="52" rx="10" class="fill-blue-50 stroke-[#2563EB] dark:fill-sky-950/60 dark:stroke-[#38BDF8]" stroke-width="1.75" />
+                          <path d="m152 44 6 6 12-13" fill="none" class="stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                          <rect x="230" y="24" width="76" height="40" rx="8" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.5" />
+                          <text x="268" y="48" text-anchor="middle" font-size="10" class="fill-[#0F172A] font-mono dark:fill-[#F8FAFC]">SOPHOS</text>
                         </svg>
                       )}
                       {project.visualType === 'logs' && (
-                        <svg viewBox="0 0 320 96" class="h-20 w-full" aria-hidden="true">
-                          <path d="M16 66 L58 66 L76 28 L98 76 L118 42 L138 58 L190 58 L210 22 L232 70 L254 48 L304 48" fill="none" class="stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-                          <circle cx="76" cy="28" r="4" class="fill-[#2563EB] dark:fill-[#38BDF8]" />
-                          <circle cx="210" cy="22" r="4" class="fill-[#2563EB] dark:fill-[#38BDF8]" />
-                          <text x="18" y="22" font-size="9" class="fill-slate-500 font-mono dark:fill-slate-400">SYSLOG &middot; WIRESHARK &middot; WINDBG</text>
+                        <svg viewBox="0 0 320 88" class="h-18 w-full" aria-hidden="true">
+                          <path d="M16 62 L58 62 L76 26 L98 70 L118 38 L138 54 L190 54 L210 20 L232 66 L254 44 L304 44" fill="none" class="stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                          <circle cx="76" cy="26" r="4" class="fill-[#2563EB] dark:fill-[#38BDF8]" />
+                          <circle cx="210" cy="20" r="4" class="fill-[#2563EB] dark:fill-[#38BDF8]" />
+                          <text x="18" y="20" font-size="9" class="fill-slate-600 font-mono dark:fill-slate-300">SYSLOG &middot; WIRESHARK &middot; WINDBG</text>
                         </svg>
                       )}
                       {project.visualType === 'm365' && (
-                        <svg viewBox="0 0 320 96" class="h-20 w-full" aria-hidden="true">
-                          <rect x="24" y="24" width="84" height="48" rx="8" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.5" />
-                          <text x="66" y="52" text-anchor="middle" font-size="10" class="fill-[#0F172A] font-mono dark:fill-[#F8FAFC]">ENTRA ID</text>
-                          <rect x="118" y="24" width="84" height="48" rx="8" class="fill-blue-50 stroke-[#2563EB] dark:fill-sky-950/60 dark:stroke-[#38BDF8]" stroke-width="1.75" />
-                          <text x="160" y="52" text-anchor="middle" font-size="10" class="fill-[#2563EB] font-mono dark:fill-[#38BDF8]">INTUNE</text>
-                          <rect x="212" y="24" width="84" height="48" rx="8" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.5" />
-                          <text x="254" y="52" text-anchor="middle" font-size="10" class="fill-[#0F172A] font-mono dark:fill-[#F8FAFC]">WIN 365</text>
+                        <svg viewBox="0 0 320 88" class="h-18 w-full" aria-hidden="true">
+                          <rect x="24" y="20" width="84" height="48" rx="8" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.5" />
+                          <text x="66" y="48" text-anchor="middle" font-size="10" class="fill-[#0F172A] font-mono dark:fill-[#F8FAFC]">ENTRA ID</text>
+                          <rect x="118" y="20" width="84" height="48" rx="8" class="fill-blue-50 stroke-[#2563EB] dark:fill-sky-950/60 dark:stroke-[#38BDF8]" stroke-width="1.75" />
+                          <text x="160" y="48" text-anchor="middle" font-size="10" class="fill-[#2563EB] font-mono dark:fill-[#38BDF8]">INTUNE</text>
+                          <rect x="212" y="20" width="84" height="48" rx="8" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.5" />
+                          <text x="254" y="48" text-anchor="middle" font-size="10" class="fill-[#0F172A] font-mono dark:fill-[#F8FAFC]">WIN 365</text>
                         </svg>
                       )}
                       {project.visualType === 'automation' && (
-                        <svg viewBox="0 0 320 96" class="h-20 w-full" aria-hidden="true">
-                          <rect x="18" y="24" width="76" height="48" rx="8" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.5" />
-                          <text x="56" y="52" text-anchor="middle" font-size="9.5" class="fill-[#0F172A] font-mono dark:fill-[#F8FAFC]">POWERSHELL</text>
-                          <path d="M94 48h28M198 48h28" class="stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="2" />
-                          <rect x="122" y="24" width="76" height="48" rx="8" class="fill-blue-50 stroke-[#2563EB] dark:fill-sky-950/60 dark:stroke-[#38BDF8]" stroke-width="1.75" />
-                          <text x="160" y="52" text-anchor="middle" font-size="9.5" class="fill-[#2563EB] font-mono dark:fill-[#38BDF8]">AUTOMATE</text>
-                          <rect x="226" y="24" width="76" height="48" rx="8" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.5" />
-                          <text x="264" y="52" text-anchor="middle" font-size="9.5" class="fill-[#0F172A] font-mono dark:fill-[#F8FAFC]">POWER QUERY</text>
+                        <svg viewBox="0 0 320 88" class="h-18 w-full" aria-hidden="true">
+                          <rect x="18" y="20" width="76" height="48" rx="8" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.5" />
+                          <text x="56" y="48" text-anchor="middle" font-size="9.5" class="fill-[#0F172A] font-mono dark:fill-[#F8FAFC]">POWERSHELL</text>
+                          <path d="M94 44h28M198 44h28" class="stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="2" />
+                          <rect x="122" y="20" width="76" height="48" rx="8" class="fill-blue-50 stroke-[#2563EB] dark:fill-sky-950/60 dark:stroke-[#38BDF8]" stroke-width="1.75" />
+                          <text x="160" y="48" text-anchor="middle" font-size="9.5" class="fill-[#2563EB] font-mono dark:fill-[#38BDF8]">AUTOMATE</text>
+                          <rect x="226" y="20" width="76" height="48" rx="8" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.5" />
+                          <text x="264" y="48" text-anchor="middle" font-size="9.5" class="fill-[#0F172A] font-mono dark:fill-[#F8FAFC]">POWER QUERY</text>
                         </svg>
                       )}
                     </div>
                   </div>
 
-                  <h3 class="mt-5 font-display text-xl font-extrabold leading-tight tracking-[-0.03em] text-[#0F172A] sm:text-2xl dark:text-[#F8FAFC]">
+                  <h3 class="mt-4 font-display text-xl font-extrabold leading-tight tracking-[-0.03em] text-[#0F172A] sm:text-2xl dark:text-[#F8FAFC]">
                     {project.title}
                   </h3>
-                  <p class="mt-2.5 text-sm leading-relaxed text-[#475569] dark:text-[#94A3B8]">
+                  <p class="mt-2 text-sm leading-relaxed text-[#334155] dark:text-[#CBD5E1]">
                     {project.description}
                   </p>
                 </div>
 
-                <ul role="list" aria-label={`${project.title} stack`} class="mt-5 flex flex-wrap gap-1.5">
+                <ul role="list" aria-label={`${project.title} stack`} class="mt-4 flex flex-wrap gap-1.5">
                   {project.tags.map((tag) => (
-                    <li class="rounded-md border border-slate-200 bg-[#F1F5F9] px-2.5 py-1 font-mono text-[11px] font-medium text-slate-700 dark:border-slate-800 dark:bg-[#0B1220] dark:text-slate-300">
+                    <li class="rounded-md border border-slate-200 bg-[#F1F5F9] px-2.5 py-1 font-mono text-[11px] font-medium text-[#0F172A] dark:border-slate-800 dark:bg-[#0B1220] dark:text-slate-200">
                       {tag}
                     </li>
                   ))}
@@ -135,9 +135,22 @@ import { projects } from '../data/portfolio';
         }
       </div>
 
+      <!-- Share Status / Clipboard Unavailable Fallback Bar -->
+      <div class="mt-4 flex min-h-6 flex-col items-center justify-center gap-1 text-center">
+        <p id="project-share-status" role="status" aria-live="polite" class="font-mono text-xs font-medium text-[#2563EB] dark:text-[#38BDF8]"></p>
+        <input
+          id="project-share-fallback"
+          type="text"
+          readonly
+          hidden
+          aria-label="Shareable project URL"
+          class="w-full max-w-md rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono text-[11px] text-[#0F172A] focus:border-[#2563EB] focus:outline-hidden dark:border-slate-700 dark:bg-[#0F172A] dark:text-[#F8FAFC]"
+        />
+      </div>
+
       <!-- 3-Column Bottom Carousel Controls matching reference .carousel-bar -->
-      <div class="mt-9 grid grid-cols-1 items-center gap-4 sm:mt-11 sm:grid-cols-3">
-        <p class="hidden font-mono text-xs text-slate-500 sm:block dark:text-slate-400">
+      <div class="mt-5 grid grid-cols-1 items-center gap-4 pb-10 sm:mt-6 sm:grid-cols-3 sm:pb-0">
+        <p class="hidden font-mono text-xs text-[#475569] sm:block dark:text-slate-400">
           &harr; Drag or click cards to explore
         </p>
 
@@ -166,7 +179,7 @@ import { projects } from '../data/portfolio';
                   data-carousel-dot={idx}
                   aria-label={`Show project ${idx + 1}: ${p.title}`}
                   aria-selected={idx === 0 ? 'true' : 'false'}
-                  class="h-1 w-6 cursor-pointer rounded-full bg-slate-300 transition-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] aria-selected:w-9 aria-selected:bg-[#2563EB] dark:bg-slate-700 dark:aria-selected:bg-[#38BDF8] dark:focus-visible:ring-[#38BDF8]"
+                  class="h-1.5 w-6 cursor-pointer rounded-full bg-slate-300 transition-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] aria-selected:w-9 aria-selected:bg-[#2563EB] dark:bg-slate-700 dark:aria-selected:bg-[#38BDF8] dark:focus-visible:ring-[#38BDF8]"
                 ></button>
               ))
             }
@@ -188,7 +201,7 @@ import { projects } from '../data/portfolio';
           </button>
         </div>
 
-        <p id="carousel-counter" class="text-center font-mono text-xs font-semibold text-slate-600 sm:text-right dark:text-slate-400">
+        <p id="carousel-counter" class="text-center font-mono text-xs font-semibold text-[#334155] sm:text-right dark:text-slate-300">
           01 / {String(projects.length).padStart(2, '0')}
         </p>
       </div>
@@ -203,11 +216,44 @@ import { projects } from '../data/portfolio';
   const nextBtn = document.getElementById('carousel-next');
   const counterEl = document.getElementById('carousel-counter');
   const track = document.getElementById('project-carousel-track');
+  const projectsSection = document.getElementById('projects');
+  const shareStatus = document.getElementById('project-share-status');
+  const shareFallback = document.getElementById('project-share-fallback') as HTMLInputElement | null;
 
   if (cards.length) {
     let active = 0;
     const total = cards.length;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const slugs = cards.map((card) => card.dataset.projectSlug ?? '');
+
+    const buildShareUrl = (slug: string) => {
+      const next = new URL(window.location.href);
+      next.searchParams.set('project', slug);
+      next.hash = 'projects';
+      return next.toString();
+    };
+
+    const syncUrl = (slug: string, mode: 'push' | 'replace' | 'none') => {
+      if (!slug || mode === 'none') return;
+      const targetUrl = buildShareUrl(slug);
+      if (targetUrl === window.location.href) return;
+      if (mode === 'push') {
+        window.history.pushState({ project: slug }, '', targetUrl);
+      } else {
+        window.history.replaceState({ project: slug }, '', targetUrl);
+      }
+    };
+
+    const getSlugFromUrl = (): string | null => {
+      const querySlug = new URLSearchParams(window.location.search).get('project');
+      if (querySlug && slugs.includes(querySlug)) return querySlug;
+      const hash = window.location.hash;
+      if (hash.startsWith('#project=')) {
+        const candidate = decodeURIComponent(hash.slice('#project='.length));
+        if (slugs.includes(candidate)) return candidate;
+      }
+      return null;
+    };
 
     const layoutCards = () => {
       const isCompact = window.innerWidth < 640;
@@ -218,6 +264,7 @@ import { projects } from '../data/portfolio';
         if (offset < -total / 2) offset += total;
 
         const absOffset = Math.abs(offset);
+        const copyBtn = card.querySelector<HTMLButtonElement>('[data-copy-project]');
 
         if (offset === 0) {
           card.style.transform = 'translateX(-50%) perspective(950px) rotateY(0deg) scale(1)';
@@ -225,6 +272,7 @@ import { projects } from '../data/portfolio';
           card.style.zIndex = '20';
           card.style.pointerEvents = 'auto';
           card.setAttribute('aria-hidden', 'false');
+          if (copyBtn) copyBtn.tabIndex = 0;
         } else if (absOffset === 1) {
           const shift = isCompact ? offset * 74 : offset * 84;
           const rot = isCompact ? -offset * 26 : -offset * 38;
@@ -232,7 +280,8 @@ import { projects } from '../data/portfolio';
           card.style.opacity = isCompact ? '0.45' : '0.72';
           card.style.zIndex = '15';
           card.style.pointerEvents = 'auto';
-          card.setAttribute('aria-hidden', 'false');
+          card.setAttribute('aria-hidden', 'true');
+          if (copyBtn) copyBtn.tabIndex = -1;
         } else {
           const farShift = offset * 120;
           card.style.transform = `translateX(calc(-50% + ${farShift}%)) perspective(950px) rotateY(${-offset * 44}deg) scale(0.68)`;
@@ -240,6 +289,7 @@ import { projects } from '../data/portfolio';
           card.style.zIndex = '5';
           card.style.pointerEvents = 'none';
           card.setAttribute('aria-hidden', 'true');
+          if (copyBtn) copyBtn.tabIndex = -1;
         }
 
         if (prefersReducedMotion) {
@@ -256,52 +306,226 @@ import { projects } from '../data/portfolio';
       }
     };
 
-    const goTo = (nextIdx: number) => {
+    const goTo = (nextIdx: number, historyMode: 'push' | 'replace' | 'none' = 'push') => {
       active = ((nextIdx % total) + total) % total;
       layoutCards();
+      const activeSlug = slugs[active];
+      if (activeSlug) syncUrl(activeSlug, historyMode);
     };
 
-    layoutCards();
+    // Fresh load check: if URL carries ?project=<slug> or #project=<slug>, center matching card cleanly
+    const initialSlug = getSlugFromUrl();
+    if (initialSlug) {
+      const idx = slugs.indexOf(initialSlug);
+      if (idx >= 0) {
+        active = idx;
+        layoutCards();
+        syncUrl(initialSlug, 'replace');
+        window.requestAnimationFrame(() => {
+          projectsSection?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+        });
+      }
+    } else {
+      layoutCards();
+    }
+
     window.addEventListener('resize', layoutCards, { passive: true });
 
-    prevBtn?.addEventListener('click', () => goTo(active - 1));
-    nextBtn?.addEventListener('click', () => goTo(active + 1));
+    // Back / forward navigation & hashchange sync
+    const syncFromHistory = () => {
+      const slug = getSlugFromUrl();
+      if (!slug) {
+        active = 0;
+        layoutCards();
+        return;
+      }
+      const idx = slugs.indexOf(slug);
+      if (idx >= 0 && idx !== active) {
+        active = idx;
+        layoutCards();
+      }
+    };
 
-    dots.forEach((dot, idx) => {
-      dot.addEventListener('click', () => goTo(idx));
+    window.addEventListener('popstate', syncFromHistory);
+    window.addEventListener('hashchange', syncFromHistory);
+
+    // Custom event when Ping links to a specific project card
+    window.addEventListener('portfolio-select-project', (e) => {
+      const detail = (e as CustomEvent<{ slug?: string; pushHistory?: boolean }>).detail;
+      const idx = detail?.slug ? slugs.indexOf(detail.slug) : -1;
+      if (idx >= 0) {
+        goTo(idx, detail?.pushHistory === false ? 'none' : 'push');
+      }
     });
 
+    prevBtn?.addEventListener('click', () => goTo(active - 1, 'push'));
+    nextBtn?.addEventListener('click', () => goTo(active + 1, 'push'));
+
+    dots.forEach((dot, idx) => {
+      dot.addEventListener('click', () => goTo(idx, 'push'));
+      dot.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const prev = ((idx - 1) % total + total) % total;
+          goTo(prev, 'push');
+          dots[prev]?.focus();
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          const next = (idx + 1) % total;
+          goTo(next, 'push');
+          dots[next]?.focus();
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          goTo(0, 'push');
+          dots[0]?.focus();
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          goTo(total - 1, 'push');
+          dots[total - 1]?.focus();
+        }
+      });
+    });
+
+    // Swipe / drag handling without double-firing click
+    let startX = 0;
+    let startY = 0;
+    let dragging = false;
+    let suppressCardClick = false;
+    let activePointerId: number | null = null;
+
     cards.forEach((card, idx) => {
-      card.addEventListener('click', () => {
-        if (idx !== active) goTo(idx);
+      card.addEventListener('click', (e) => {
+        if (suppressCardClick) {
+          suppressCardClick = false;
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+        const clickedCopyBtn = (e.target as HTMLElement | null)?.closest('[data-copy-project]');
+        if (clickedCopyBtn) return;
+        if (idx !== active) goTo(idx, 'push');
       });
     });
 
     track?.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowLeft') {
         e.preventDefault();
-        goTo(active - 1);
+        goTo(active - 1, 'push');
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
-        goTo(active + 1);
+        goTo(active + 1, 'push');
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        goTo(0, 'push');
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        goTo(total - 1, 'push');
       }
     });
-
-    let startX = 0;
-    let dragging = false;
 
     track?.addEventListener('pointerdown', (e) => {
+      if ((e.target as HTMLElement | null)?.closest('button, a')) return;
       startX = e.clientX;
+      startY = e.clientY;
       dragging = true;
+      activePointerId = e.pointerId;
+      suppressCardClick = false;
     });
 
-    window.addEventListener('pointerup', (e) => {
+    const endDrag = (clientX: number, clientY: number) => {
       if (!dragging) return;
       dragging = false;
-      const delta = e.clientX - startX;
-      if (Math.abs(delta) > 42) {
-        goTo(delta < 0 ? active + 1 : active - 1);
+      activePointerId = null;
+      const dx = clientX - startX;
+      const dy = clientY - startY;
+      if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
+        suppressCardClick = true;
+        window.setTimeout(() => {
+          suppressCardClick = false;
+        }, 120);
+        goTo(dx < 0 ? active + 1 : active - 1, 'push');
       }
+    };
+
+    window.addEventListener('pointerup', (e) => {
+      if (activePointerId !== null && e.pointerId !== activePointerId) return;
+      endDrag(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('pointercancel', () => {
+      dragging = false;
+      activePointerId = null;
+    });
+
+    // Copy project link (keeps URL shareable in address bar & fallback input even without clipboard)
+    let statusResetTimer: number | undefined;
+
+    document.querySelectorAll<HTMLButtonElement>('[data-copy-project]').forEach((btn) => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const slug = btn.dataset.copyProject ?? '';
+        if (!slug) return;
+
+        const idx = slugs.indexOf(slug);
+        if (idx >= 0 && idx !== active) {
+          goTo(idx, 'push');
+        } else {
+          syncUrl(slug, 'push');
+        }
+
+        const shareUrl = buildShareUrl(slug);
+        const labelEl = btn.querySelector<HTMLElement>('[data-copy-project-label]');
+        let copied = false;
+
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(shareUrl);
+            copied = true;
+          }
+        } catch {
+          copied = false;
+        }
+
+        if (!copied) {
+          const helper = document.createElement('textarea');
+          helper.value = shareUrl;
+          helper.setAttribute('readonly', '');
+          helper.style.position = 'fixed';
+          helper.style.opacity = '0';
+          helper.tabIndex = -1;
+          document.body.appendChild(helper);
+          try {
+            helper.select();
+            copied = document.execCommand('copy');
+          } catch {
+            copied = false;
+          } finally {
+            document.body.removeChild(helper);
+          }
+        }
+
+        if (statusResetTimer) window.clearTimeout(statusResetTimer);
+
+        if (copied) {
+          if (labelEl) labelEl.textContent = 'Link copied!';
+          if (shareFallback) shareFallback.hidden = true;
+          if (shareStatus) shareStatus.textContent = `Shareable project link copied: ${shareUrl}`;
+          statusResetTimer = window.setTimeout(() => {
+            if (labelEl) labelEl.textContent = 'Copy project link';
+            if (shareStatus) shareStatus.textContent = '';
+          }, 2600);
+        } else {
+          if (labelEl) labelEl.textContent = 'Link ready';
+          if (shareFallback) {
+            shareFallback.value = shareUrl;
+            shareFallback.hidden = false;
+            shareFallback.select();
+          }
+          if (shareStatus) {
+            shareStatus.textContent = 'Clipboard unavailable — shareable URL updated in the address bar and shown below:';
+          }
+        }
+      });
     });
   }
 </script>

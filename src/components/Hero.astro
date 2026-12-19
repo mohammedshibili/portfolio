@@ -1,21 +1,70 @@
 ---
+import fs from 'node:fs';
+import path from 'node:path';
 import { profile, socials } from '../data/portfolio';
+
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+const hasCvPdf = fs.existsSync(path.join(process.cwd(), 'public', 'cv.pdf'));
+const cvHref = `${basePath}/cv.pdf`;
+
+const audioCandidates = ['ambient.mp3', 'ambient.ogg', 'ambient.wav', 'ambient.m4a'];
+const foundAudio = audioCandidates.find((file) =>
+  fs.existsSync(path.join(process.cwd(), 'public', 'audio', file))
+);
+const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
+
+const signatureCandidates = [
+  'signature.png',
+  'signature.webp',
+  'signature.jpg',
+  'signature.jpeg',
+  'signature.svg',
+  'images/signature.png',
+  'images/signature.webp',
+  'images/signature.jpg',
+  'images/signature.jpeg',
+  'images/signature.svg',
+];
+const foundSignature = signatureCandidates.find((file) =>
+  fs.existsSync(path.join(process.cwd(), 'public', file))
+);
+const signatureImgSrc = foundSignature ? `${basePath}/${foundSignature}` : '';
 ---
 
 <section
   id="home"
   aria-labelledby="hero-heading"
-  class="hero-surface relative grid min-h-[max(640px,100svh)] place-items-center overflow-hidden pt-20 pb-20 sm:pt-24"
+  class="hero-surface relative grid min-h-[max(680px,100svh)] place-items-center overflow-hidden pt-20 pb-32 min-[1500px]:pb-24 sm:pt-24"
 >
-  <!-- Ambient Wave-Contour Dot Mesh Canvas matching reference Hero -->
+  <!-- Clean Theme Intro Backdrop & Time-of-Day Greeting (hidden unless html.intro-pending) -->
+  <div
+    id="hero-intro-backdrop"
+    aria-hidden="true"
+    class="hero-intro-backdrop fixed inset-0 z-30 bg-[#F8FAFC] dark:bg-[#090D16]"
+  ></div>
+
+  <div
+    id="hero-intro-greeting-wrap"
+    aria-hidden="true"
+    class="hero-intro-greeting fixed inset-x-0 top-[30%] z-40 px-4 text-center sm:top-[32%]"
+  >
+    <p
+      id="hero-intro-greeting"
+      class="translate-y-2 font-display text-[clamp(1.75rem,4.4vw,3.35rem)] font-bold tracking-[-0.03em] text-[#0F172A] opacity-0 transition-all duration-500 dark:text-[#F8FAFC]"
+    >
+      Good afternoon,
+    </p>
+  </div>
+
+  <!-- Ambient Wave-Contour Dot Mesh Canvas -->
   <canvas
     id="hero-mesh"
     aria-hidden="true"
-    class="pointer-events-none absolute inset-0 h-full w-full"
+    class="hero-chrome-fade pointer-events-none absolute inset-0 h-full w-full"
   ></canvas>
 
-  <!-- Subtle Floating Orbital Domain Icons (trimmed cleanly on narrow screens) -->
-  <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
+  <!-- Subtle Floating Orbital Domain Icons -->
+  <div aria-hidden="true" class="hero-chrome-fade pointer-events-none absolute inset-0 overflow-hidden">
     <!-- Top-left: Firewall Shield -->
     <div
       style="--ox: 8px; --oy: -12px; --or: 5deg; --period: 9s; --delay: 0s;"
@@ -37,7 +86,7 @@ import { profile, socials } from '../data/portfolio';
       </svg>
     </div>
 
-    <!-- Mid-left: PowerShell / Terminal (desktop/tablet) -->
+    <!-- Mid-left: PowerShell / Terminal -->
     <div
       style="--ox: 6px; --oy: 11px; --or: -5deg; --period: 11s; --delay: -4s;"
       class="hero-orbiter absolute left-[5%] top-[52%] hidden h-12 w-12 items-center justify-center rounded-2xl border border-slate-200/75 bg-white/65 text-slate-600 blur-[0.3px] backdrop-blur-md md:flex dark:border-slate-700/60 dark:bg-[#0F172A]/65 dark:text-sky-300"
@@ -47,7 +96,7 @@ import { profile, socials } from '../data/portfolio';
       </svg>
     </div>
 
-    <!-- Mid-right: Cloud M365 / Entra Node (desktop/tablet) -->
+    <!-- Mid-right: Cloud M365 / Entra Node -->
     <div
       style="--ox: -7px; --oy: -10px; --or: 4deg; --period: 9.5s; --delay: -1.5s;"
       class="hero-orbiter absolute right-[5%] top-[50%] hidden h-12 w-12 items-center justify-center rounded-2xl border border-blue-200/70 bg-white/70 text-[#2563EB] backdrop-blur-md md:flex dark:border-sky-400/20 dark:bg-[#0F172A]/70 dark:text-[#38BDF8]"
@@ -60,7 +109,7 @@ import { profile, socials } from '../data/portfolio';
     <!-- Bottom-left: Excel Data Table -->
     <div
       style="--ox: 9px; --oy: -8px; --or: 3deg; --period: 12s; --delay: -3s;"
-      class="hero-orbiter absolute bottom-[22%] left-[10%] hidden h-12 w-12 items-center justify-center rounded-2xl border border-slate-200/75 bg-white/70 text-slate-600 backdrop-blur-md sm:flex dark:border-slate-700/70 dark:bg-[#0F172A]/70 dark:text-slate-300"
+      class="hero-orbiter absolute bottom-[24%] left-[10%] hidden h-12 w-12 items-center justify-center rounded-2xl border border-slate-200/75 bg-white/70 text-slate-600 backdrop-blur-md sm:flex dark:border-slate-700/70 dark:bg-[#0F172A]/70 dark:text-slate-300"
     >
       <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
         <rect x="3" y="4" width="18" height="16" rx="2" />
@@ -71,7 +120,7 @@ import { profile, socials } from '../data/portfolio';
     <!-- Bottom-right: Syslog / Flow Node -->
     <div
       style="--ox: -8px; --oy: -9px; --or: -4deg; --period: 10s; --delay: -5s;"
-      class="hero-orbiter absolute bottom-[23%] right-[10%] hidden h-12 w-12 items-center justify-center rounded-2xl border border-blue-200/70 bg-white/70 text-[#2563EB] backdrop-blur-md sm:flex dark:border-sky-400/20 dark:bg-[#0F172A]/70 dark:text-[#38BDF8]"
+      class="hero-orbiter absolute bottom-[25%] right-[10%] hidden h-12 w-12 items-center justify-center rounded-2xl border border-blue-200/70 bg-white/70 text-[#2563EB] backdrop-blur-md sm:flex dark:border-sky-400/20 dark:bg-[#0F172A]/70 dark:text-[#38BDF8]"
     >
       <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
         <circle cx="6" cy="12" r="2.5" />
@@ -82,166 +131,148 @@ import { profile, socials } from '../data/portfolio';
     </div>
   </div>
 
-  <!-- Centered Reference Stage -->
-  <div class="wrap relative z-10 flex flex-col items-center py-8 text-center">
-    <!-- Subtle Time-Zone Random Wish Status Pill (reserved min-height prevents CLS) -->
-    <div
-      data-hero-stagger
-      class="mb-4 inline-flex min-h-[2.75rem] max-w-full flex-wrap items-center justify-center gap-x-2.5 gap-y-1 rounded-2xl border border-slate-200/90 bg-white/80 px-3.5 py-1.5 text-xs shadow-2xs backdrop-blur-md sm:min-h-[2.25rem] sm:rounded-full dark:border-slate-800/90 dark:bg-[#0F172A]/80"
-    >
-      <span aria-hidden="true" class="h-1.5 w-1.5 shrink-0 rounded-full bg-[#2563EB] dark:bg-[#38BDF8]"></span>
-      <span id="hero-tz-clock" class="font-mono text-[11px] font-semibold tabular-nums text-[#2563EB] dark:text-[#38BDF8]">
-        Local &middot; --:--
-      </span>
-      <span aria-hidden="true" class="hidden text-slate-300 sm:inline dark:text-slate-700">&middot;</span>
-      <span
-        id="hero-wish-text"
-        class="text-center text-xs font-medium text-[#475569] transition-opacity duration-200 dark:text-[#94A3B8]"
-      >
-        Systems green and ready for a productive day.
-      </span>
-      <button
-        id="hero-wish-refresh"
-        type="button"
-        title="Pick another wish"
-        aria-label="Pick another time-of-day wish"
-        class="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-200/70 hover:text-[#2563EB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-[#38BDF8] dark:focus-visible:ring-[#38BDF8]"
-      >
-        <svg aria-hidden="true" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
-          <path
-            fill-rule="evenodd"
-            d="M15.312 11.424a5.5 5.5 0 0 1-9.201 2.466l-.312-.311h2.433a.75.75 0 0 0 0-1.5H3.989a.75.75 0 0 0-.75.75v4.242a.75.75 0 0 0 1.5 0v-2.43l.31.31a7 7 0 0 0 11.712-3.138.75.75 0 0 0-1.449-.39Zm1.23-3.723a.75.75 0 0 0 .219-.53V2.929a.75.75 0 0 0-1.5 0V5.36l-.31-.31A7 7 0 0 0 3.239 8.188a.75.75 0 1 0 1.448.389A5.5 5.5 0 0 1 13.89 6.11l.311.31h-2.432a.75.75 0 0 0 0 1.5h4.243a.75.75 0 0 0 .53-.219Z"
-            clip-rule="evenodd"
-          />
-        </svg>
-      </button>
-    </div>
-
-    <!-- Figma-style Dashed Selection Frame matching reference .selection -->
+  <!-- Centered Hero Stage -->
+  <div class="wrap relative z-30 flex flex-col items-center py-6 text-center">
+    <!-- Dashed Selection Frame matching reference proportions cleanly (Zoom grip & hint removed) -->
     <div
       id="hero-selection-box"
-      data-hero-stagger
-      class="relative mx-auto w-full max-w-[980px] border border-dashed border-slate-400/55 px-5 py-8 transition-transform duration-300 sm:px-10 sm:py-12 dark:border-sky-300/35"
+      class="relative mx-auto w-full max-w-[980px] px-5 pt-7 pb-6 sm:px-10 sm:pt-10 sm:pb-12"
     >
-      <!-- 8 Corner & Midpoint Selection Handles -->
-      <span aria-hidden="true" class="absolute -left-1.5 -top-1.5 h-2.5 w-2.5 border border-slate-500 bg-white dark:border-sky-400"></span>
-      <span aria-hidden="true" class="absolute -top-1.5 left-1/2 h-2.5 w-2.5 -translate-x-1/2 border border-slate-500 bg-white dark:border-sky-400"></span>
-      <span aria-hidden="true" class="absolute -right-1.5 -top-1.5 h-2.5 w-2.5 border border-slate-500 bg-white dark:border-sky-400"></span>
-      <span aria-hidden="true" class="absolute -left-1.5 top-1/2 h-2.5 w-2.5 -translate-y-1/2 border border-slate-500 bg-white dark:border-sky-400"></span>
-      <span aria-hidden="true" class="absolute -right-1.5 top-1/2 h-2.5 w-2.5 -translate-y-1/2 border border-slate-500 bg-white dark:border-sky-400"></span>
-      <span aria-hidden="true" class="absolute -bottom-1.5 -left-1.5 h-2.5 w-2.5 border border-slate-500 bg-white dark:border-sky-400"></span>
-      <span aria-hidden="true" class="absolute -bottom-1.5 left-1/2 h-2.5 w-2.5 -translate-x-1/2 border border-slate-500 bg-white dark:border-sky-400"></span>
-      <button
-        id="hero-resize-grip"
-        type="button"
-        aria-label="Toggle frame zoom"
-        class="absolute -bottom-1.5 -right-1.5 h-3.5 w-3.5 cursor-nwse-resize border border-slate-500 bg-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-sky-400 dark:focus-visible:ring-[#38BDF8]"
-      ></button>
-
-      <!-- Floating Cursor Hint Tag matching reference .hint -->
+      <!-- Decorative selection frame & 8 static handles -->
       <div
         aria-hidden="true"
-        class="pointer-events-none absolute -bottom-7 right-2 hidden items-center gap-1 rounded-full bg-[#2563EB] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-white shadow-sm sm:flex dark:bg-[#38BDF8] dark:text-[#090D16]"
+        id="hero-selection-frame"
+        class="hero-chrome-fade pointer-events-none absolute inset-0 border border-dashed border-slate-400/55 dark:border-sky-300/35"
       >
-        <span>Zoom grip</span>
+        <span class="absolute -left-1.5 -top-1.5 h-2.5 w-2.5 border border-slate-500 bg-white dark:border-sky-400"></span>
+        <span class="absolute -top-1.5 left-1/2 h-2.5 w-2.5 -translate-x-1/2 border border-slate-500 bg-white dark:border-sky-400"></span>
+        <span class="absolute -right-1.5 -top-1.5 h-2.5 w-2.5 border border-slate-500 bg-white dark:border-sky-400"></span>
+        <span class="absolute -left-1.5 top-1/2 h-2.5 w-2.5 -translate-y-1/2 border border-slate-500 bg-white dark:border-sky-400"></span>
+        <span class="absolute -right-1.5 top-1/2 h-2.5 w-2.5 -translate-y-1/2 border border-slate-500 bg-white dark:border-sky-400"></span>
+        <span class="absolute -bottom-1.5 -left-1.5 h-2.5 w-2.5 border border-slate-500 bg-white dark:border-sky-400"></span>
+        <span class="absolute -bottom-1.5 left-1/2 h-2.5 w-2.5 -translate-x-1/2 border border-slate-500 bg-white dark:border-sky-400"></span>
+        <span class="absolute -bottom-1.5 -right-1.5 h-2.5 w-2.5 border border-slate-500 bg-white dark:border-sky-400"></span>
       </div>
 
-      <!-- Top Discipline Eyebrow + Cycling Typewriter Role -->
-      <div class="flex flex-col items-center justify-center gap-1 sm:flex-row sm:gap-2.5">
+      <!-- Top Discipline Eyebrow + Static Specialization Line -->
+      <div data-hero-stagger class="hero-chrome-fade flex flex-col items-center justify-center gap-1 sm:flex-row sm:gap-2.5">
         <span class="font-heading text-sm font-semibold tracking-tight text-[#0F172A] sm:text-xl dark:text-[#F8FAFC]">
           {profile.title}
         </span>
-        <span aria-hidden="true" class="hidden font-mono text-[#2563EB] sm:inline dark:text-[#38BDF8]">&amp;</span>
-        <span
-          id="hero-typewriter"
-          class="min-h-[1.5em] font-mono text-xs font-medium text-[#2563EB] sm:text-base dark:text-[#38BDF8]"
-        >
-          FortiGate 100F &amp; Sophos XGS 2100
+        <span aria-hidden="true" class="hidden font-mono text-[#2563EB] sm:inline dark:text-[#38BDF8]">&middot;</span>
+        <span class="font-mono text-xs font-medium text-[#2563EB] sm:text-sm dark:text-[#38BDF8]">
+          {profile.tagline}
         </span>
       </div>
 
-      <!-- Giant Centered Display Wordmark with Interactive Rotating Core Ring -->
-      <div class="relative mt-3">
+      <!-- Display Wordmark: SECOND 'o' = Sculpted Liquid-Chrome 'o', FINAL 'o' = plain typography -->
+      <div data-hero-stagger class="hero-chrome-fade relative mt-3">
         <h1
           id="hero-heading"
           class="select-none font-display text-[clamp(3.3rem,14.2vw,10.2rem)] font-extrabold leading-[0.9] tracking-[-0.045em] text-[#0F172A] dark:text-[#F8FAFC]"
         >
-          <span class="sr-only">{profile.name} — {profile.title} Portfolio</span>
-          <span aria-hidden="true" class="inline-flex flex-wrap items-center justify-center">
+          <span class="sr-only">{profile.name} &mdash; {profile.title} Portfolio</span>
+          <span aria-hidden="true" class="inline-flex items-baseline justify-center whitespace-nowrap">
             <span>Portf</span><span
-              class="relative mx-[0.02em] inline-flex h-[0.68em] w-[0.68em] items-center justify-center align-middle"
+              id="hero-chrome-slot"
+              class="relative mx-[0.02em] inline-flex h-[0.72em] w-[0.72em] shrink-0 items-center justify-center align-[-0.055em]"
             >
-              <svg viewBox="0 0 100 100" class="hero-core-ring h-full w-full">
+              <!-- Static Sculpted Liquid-Chrome SVG Fallback (clear open center, visible if canvas unsupported) -->
+              <svg
+                id="hero-chrome-fallback"
+                viewBox="0 0 100 100"
+                class="h-full w-full"
+                aria-hidden="true"
+              >
                 <defs>
-                  <linearGradient id="core-ring-grad" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" class="[stop-color:#2563EB] dark:[stop-color:#38BDF8]" />
-                    <stop offset="55%" class="[stop-color:#60A5FA] dark:[stop-color:#E0F2FE]" />
-                    <stop offset="100%" class="[stop-color:#1D4ED8] dark:[stop-color:#0284C7]" />
+                  <linearGradient id="chrome-fb-base" x1="12%" y1="8%" x2="88%" y2="92%">
+                    <stop offset="0%" stop-color="#FFFFFF" />
+                    <stop offset="18%" stop-color="#CBD5E1" />
+                    <stop offset="36%" stop-color="#1E293B" />
+                    <stop offset="52%" stop-color="#F8FAFC" />
+                    <stop offset="70%" stop-color="#475569" />
+                    <stop offset="86%" stop-color="#0F172A" />
+                    <stop offset="100%" stop-color="#E2E8F0" />
                   </linearGradient>
+                  <radialGradient id="chrome-fb-sheen" cx="32%" cy="28%" r="65%">
+                    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92" />
+                    <stop offset="45%" stop-color="#E2E8F0" stop-opacity="0.28" />
+                    <stop offset="100%" stop-color="#090D16" stop-opacity="0.4" />
+                  </radialGradient>
                 </defs>
-                <circle
-                  cx="50"
-                  cy="50"
-                  r="38"
-                  fill="none"
-                  stroke="url(#core-ring-grad)"
-                  stroke-width="14"
+                <!-- Irregular sculpted organic ring with wide open center counter -->
+                <path
+                  fill-rule="evenodd"
+                  d="M50 7C66 6 79 12 87 24C94 35 95 53 89 67C83 82 68 93 51 93C33 93 17 85 11 70C5 54 7 35 16 22C24 11 36 8 50 7ZM50 31C41 31 33 38 31 48C30 58 36 68 48 69C60 70 69 62 70 50C70 39 62 31 50 31Z"
+                  fill="url(#chrome-fb-base)"
+                  class="stroke-[#1E293B]/65 dark:stroke-slate-200/55"
+                  stroke-width="1.6"
                 />
-                <circle
-                  cx="50"
-                  cy="50"
-                  r="24"
-                  fill="none"
-                  class="stroke-blue-400/60 dark:stroke-sky-300/60"
-                  stroke-dasharray="8 8"
-                  stroke-width="3"
+                <path
+                  fill-rule="evenodd"
+                  d="M50 7C66 6 79 12 87 24C94 35 95 53 89 67C83 82 68 93 51 93C33 93 17 85 11 70C5 54 7 35 16 22C24 11 36 8 50 7ZM50 31C41 31 33 38 31 48C30 58 36 68 48 69C60 70 69 62 70 50C70 39 62 31 50 31Z"
+                  fill="url(#chrome-fb-sheen)"
                 />
               </svg>
+
+              <!-- Real-time 2D Normal-Mapped Sculpted Liquid Chrome Canvas -->
+              <canvas
+                id="hero-chrome-canvas"
+                class="hidden h-full w-full"
+                aria-hidden="true"
+              ></canvas>
             </span><span>lio</span>
           </span>
         </h1>
+      </div>
 
-        <!-- Handwriting SVG Signature overlapping bottom-right of display wordmark like reference -->
+      <!-- Settled Personal Signature: matches Adham relative placement (lower-right restrained overlap on desktop, centered below wordmark on mobile) -->
+      <div class="mt-3 flex justify-center sm:mt-0 sm:block">
         <button
           id="replay-signature"
           type="button"
-          title="Replay signature"
-          aria-label="Replay signature of Mohammed Shibili"
-          class="ml-auto mt-2 flex cursor-pointer items-center justify-end rounded-md p-1 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] sm:absolute sm:-bottom-4 sm:right-2 sm:mt-0 dark:focus-visible:ring-[#38BDF8]"
+          title="Replay signature reveal"
+          aria-label="Mohammed Shibili Basheer — Activate to replay signature reveal"
+          class="hero-sig-btn group relative z-20 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl px-2.5 py-1 transition-opacity hover:opacity-90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] sm:absolute sm:-bottom-3 sm:right-5 md:right-10 dark:focus-visible:ring-[#38BDF8]"
         >
-          <svg class="h-10 w-36 sm:h-12 sm:w-44" viewBox="0 0 220 60" fill="none" aria-hidden="true">
-            <path
-              id="sig-path"
-              d="M14 45 C 20 14, 28 14, 32 39 C 35 20, 44 18, 49 38 C 56 38, 63 32, 68 35 C 74 26, 86 14, 82 39 C 90 25, 97 26, 98 38 C 104 28, 110 27, 113 38 C 122 25, 134 15, 131 40 C 139 27, 146 28, 147 38 C 155 15, 165 15, 161 40 C 170 28, 180 28, 183 37 C 190 38, 198 36, 206 34"
-              class="sig-stroke stroke-[#2563EB] dark:stroke-[#38BDF8]"
-              stroke-width="2.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
+          <span
+            id="hero-signature-visual"
+            class="sig-reveal-target inline-flex items-center justify-center"
+          >
+            {
+              signatureImgSrc ? (
+                <img
+                  src={signatureImgSrc}
+                  alt="Mohammed Shibili Basheer"
+                  class="h-12 w-auto max-w-[min(76vw,19rem)] object-contain sm:h-16 sm:max-w-[23rem]"
+                  decoding="async"
+                />
+              ) : (
+                <span class="whitespace-nowrap px-1.5 font-heading text-xl font-bold italic tracking-[-0.03em] text-[#2563EB] drop-shadow-[0_1px_4px_rgba(248,250,252,0.85)] sm:text-3xl dark:text-[#38BDF8] dark:drop-shadow-[0_2px_10px_rgba(9,13,22,0.88)]">
+                  Mohammed Shibili Basheer
+                </span>
+              )
+            }
+          </span>
         </button>
       </div>
     </div>
 
-    <!-- Concise 2-line Engineer Summary + Credential Tag Pill -->
-    <p data-hero-stagger class="mt-8 max-w-xl text-sm leading-relaxed text-[#475569] sm:text-base dark:text-[#94A3B8]">
-      <strong class="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">{profile.name}</strong> &mdash; {profile.bio}
-    </p>
-
+    <!-- Credential Pill -->
     <a
       href="#certifications"
       data-hero-stagger
-      class="mt-4 inline-flex min-h-9 items-center rounded-full border border-blue-200/80 bg-blue-50/85 px-3.5 py-1 font-mono text-[11px] font-semibold text-[#1D4ED8] transition-colors hover:border-[#2563EB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-sky-400/25 dark:bg-sky-400/10 dark:text-[#38BDF8] dark:hover:border-[#38BDF8] dark:focus-visible:ring-[#38BDF8]"
+      class="hero-chrome-fade mt-5 inline-flex min-h-9 items-center rounded-full border border-blue-200/80 bg-blue-50/85 px-3.5 py-1 font-mono text-[11px] font-semibold text-[#1D4ED8] transition-colors hover:border-[#2563EB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-sky-400/25 dark:bg-sky-400/10 dark:text-[#38BDF8] dark:hover:border-[#38BDF8] dark:focus-visible:ring-[#38BDF8]"
     >
       CCNA &middot; MD-102 &middot; AZ-104
     </a>
 
-    <!-- Dual Centered Magnetic CTAs matching reference .actions -->
-    <div data-hero-stagger class="mt-7 flex flex-wrap items-center justify-center gap-3.5 sm:gap-4">
+    <!-- Dual Centered Magnetic CTAs + Download CV (rendered only when public/cv.pdf exists) -->
+    <div data-hero-stagger class="hero-chrome-fade mt-6 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
       <a
         href="#projects"
         data-magnetic
-        class="magnetic-pill group inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#2563EB] px-7 py-3 text-sm font-bold text-white shadow-sm hover:bg-[#1D4ED8] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F8FAFC] dark:bg-[#38BDF8] dark:text-[#090D16] dark:hover:bg-[#7DD3FC] dark:focus-visible:ring-[#38BDF8] dark:focus-visible:ring-offset-[#090D16]"
+        class="magnetic-pill group inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#2563EB] px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-[#1D4ED8] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F8FAFC] sm:px-7 dark:bg-[#38BDF8] dark:text-[#090D16] dark:hover:bg-[#7DD3FC] dark:focus-visible:ring-[#38BDF8] dark:focus-visible:ring-offset-[#090D16]"
       >
         <span>View projects</span>
         <svg
@@ -258,10 +289,32 @@ import { profile, socials } from '../data/portfolio';
         </svg>
       </a>
 
+      {
+        hasCvPdf && (
+          <a
+            href={cvHref}
+            download="Mohammed-Shibili-Basheer-CV.pdf"
+            data-magnetic
+            class="magnetic-pill group inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-blue-300 bg-blue-50/90 px-6 py-3 text-sm font-bold text-[#1D4ED8] backdrop-blur-sm hover:border-[#2563EB] hover:bg-blue-100/80 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F8FAFC] dark:border-sky-400/35 dark:bg-sky-400/10 dark:text-[#38BDF8] dark:hover:border-[#38BDF8] dark:hover:bg-sky-400/20 dark:focus-visible:ring-[#38BDF8] dark:focus-visible:ring-offset-[#090D16]"
+          >
+            <span>Download CV</span>
+            <svg
+              aria-hidden="true"
+              class="h-4 w-4 transition-transform duration-200 group-hover:translate-y-0.5"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path d="M10.75 2.75a.75.75 0 0 0-1.5 0v8.614L6.295 8.235a.75.75 0 1 0-1.09 1.03l4.25 4.5a.75.75 0 0 0 1.09 0l4.25-4.5a.75.75 0 0 0-1.09-1.03l-2.955 3.129V2.75Z" />
+              <path d="M3.5 12.75a.75.75 0 0 0-1.5 0v2.5A2.75 2.75 0 0 0 4.75 18h10.5A2.75 2.75 0 0 0 18 15.25v-2.5a.75.75 0 0 0-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5Z" />
+            </svg>
+          </a>
+        )
+      }
+
       <a
         href="#contact"
         data-magnetic
-        class="magnetic-pill group inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-slate-300 bg-white/90 px-7 py-3 text-sm font-bold text-[#0F172A] backdrop-blur-sm hover:border-[#2563EB] hover:text-[#2563EB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F8FAFC] dark:border-slate-700 dark:bg-[#0F172A]/85 dark:text-[#F8FAFC] dark:hover:border-[#38BDF8] dark:hover:text-[#38BDF8] dark:focus-visible:ring-[#38BDF8] dark:focus-visible:ring-offset-[#090D16]"
+        class="magnetic-pill group inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-slate-300 bg-white/90 px-6 py-3 text-sm font-bold text-[#0F172A] backdrop-blur-sm hover:border-[#2563EB] hover:text-[#2563EB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F8FAFC] dark:border-slate-700 dark:bg-[#0F172A]/85 dark:text-[#F8FAFC] dark:hover:border-[#38BDF8] dark:hover:text-[#38BDF8] dark:focus-visible:ring-[#38BDF8] dark:focus-visible:ring-offset-[#090D16]"
       >
         <span>Contact me</span>
         <svg
@@ -280,9 +333,12 @@ import { profile, socials } from '../data/portfolio';
     </div>
   </div>
 
-  <!-- Bottom .hero-foot Bar matching reference -->
-  <div data-hero-stagger class="wrap absolute bottom-6 left-0 right-0 z-10 flex items-center justify-between gap-4">
-    <ul role="list" aria-label="Quick social links" class="flex items-center gap-4">
+  <!-- Bottom .hero-foot Bar (socials left, scroll center desktop, compact sound toggle right Desktop & Mobile) -->
+  <div
+    data-hero-stagger
+    class="hero-chrome-fade wrap hero-foot absolute bottom-20 left-0 right-0 z-20 flex items-center justify-between gap-3 min-[1500px]:bottom-6"
+  >
+    <ul role="list" aria-label="Quick social links" class="flex items-center gap-2 sm:gap-3.5">
       {
         socials.map((social) => {
           const iconKey = (social.icon ?? social.label ?? social.name).toLowerCase();
@@ -329,7 +385,7 @@ import { profile, socials } from '../data/portfolio';
       }
     </ul>
 
-    <!-- Center Scroll Cue matching reference .scroll-link -->
+    <!-- Center Scroll Cue -->
     <a
       href="#projects"
       class="hidden items-center gap-2.5 rounded-full px-3 py-1.5 font-mono text-xs text-slate-600 transition-colors hover:text-[#2563EB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] sm:inline-flex dark:text-slate-400 dark:hover:text-[#38BDF8] dark:focus-visible:ring-[#38BDF8]"
@@ -340,74 +396,419 @@ import { profile, socials } from '../data/portfolio';
       <span>Scroll to explore</span>
     </a>
 
-    <!-- Spacer keeping bottom-right corner clear for floating Ping trigger -->
-    <span aria-hidden="true" class="hidden w-28 sm:block"></span>
+    <!-- Right Compact Ambient Sound Control matching reference placement (Desktop & Mobile) -->
+    <div class="relative flex shrink-0 items-center">
+      <button
+        id="ambient-sound-toggle"
+        type="button"
+        data-audio-src={audioSrc}
+        aria-label="Ambient sound — Sound off"
+        aria-pressed="false"
+        class="hero-sound inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-3 rounded-full border border-slate-300/80 bg-white/85 px-3.5 py-2 text-[13px] font-medium text-[#334155] backdrop-blur-md transition-colors hover:border-[#2563EB]/60 hover:text-[#0F172A] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] aria-pressed:border-[#2563EB]/60 aria-pressed:text-[#0F172A] dark:border-slate-700/80 dark:bg-[#0F172A]/85 dark:text-[#CBD5E1] dark:hover:border-[#38BDF8]/60 dark:hover:text-[#F8FAFC] dark:aria-pressed:border-[#38BDF8]/60 dark:aria-pressed:text-[#F8FAFC] dark:focus-visible:ring-[#38BDF8]"
+      >
+        <span aria-hidden="true" class="flex h-[20px] w-[27px] items-center gap-[3px]">
+          <i style="--bar-delay: 0s;" class="sound-bar block h-[6px] w-[2px] rounded-full bg-[#2563EB] dark:bg-[#38BDF8]"></i>
+          <i style="--bar-delay: -0.31s;" class="sound-bar block h-[14px] w-[2px] rounded-full bg-[#2563EB] dark:bg-[#38BDF8]"></i>
+          <i style="--bar-delay: -0.62s;" class="sound-bar block h-[20px] w-[2px] rounded-full bg-[#2563EB] dark:bg-[#38BDF8]"></i>
+          <i style="--bar-delay: -0.93s;" class="sound-bar block h-[11px] w-[2px] rounded-full bg-[#2563EB] dark:bg-[#38BDF8]"></i>
+          <i style="--bar-delay: -1.24s;" class="sound-bar block h-[16px] w-[2px] rounded-full bg-[#2563EB] dark:bg-[#38BDF8]"></i>
+          <i style="--bar-delay: -1.55s;" class="sound-bar block h-[7px] w-[2px] rounded-full bg-[#2563EB] dark:bg-[#38BDF8]"></i>
+        </span>
+        <span id="sound-state-label" class="whitespace-nowrap">Sound off</span>
+      </button>
+
+      <div
+        id="ambient-sound-note"
+        role="status"
+        aria-live="polite"
+        hidden
+        class="absolute bottom-13 right-0 z-50 w-64 rounded-xl border border-slate-200 bg-white/95 px-3 py-2 font-mono text-[11px] leading-snug text-[#334155] shadow-lg backdrop-blur-md dark:border-slate-700 dark:bg-[#0F172A]/95 dark:text-[#CBD5E1]"
+      ></div>
+    </div>
   </div>
 </section>
-
-<script type="application/json" id="hero-roles-data" set:html={JSON.stringify(profile.roles).replace(/</g, '\\u003c')}></script>
 
 <script>
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const supportsHoverFine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-  // 1. Typewriter / cycling role title matching reference dynamic typography
-  const typewriterEl = document.getElementById('hero-typewriter');
-  const rolesData = document.getElementById('hero-roles-data');
-  if (typewriterEl && rolesData?.textContent && !prefersReducedMotion) {
-    const roles = JSON.parse(rolesData.textContent) as string[];
-    let roleIdx = 0;
-    let charIdx = roles[0]?.length ?? 0;
-    let deleting = false;
+  // 0. ~3s Opening Personal Greeting + Signature Reveal -> Transition to Hero Signature Slot
+  const greetingEl = document.getElementById('hero-intro-greeting');
+  const sigBtn = document.getElementById('replay-signature') as HTMLButtonElement | null;
+  const sigVisual = document.getElementById('hero-signature-visual');
 
-    const tickType = () => {
-      const target = roles[roleIdx] ?? '';
-      if (!deleting) {
-        if (charIdx < target.length) {
-          charIdx += 1;
-          typewriterEl.textContent = target.slice(0, charIdx);
-          window.setTimeout(tickType, 32);
-        } else {
-          deleting = true;
-          window.setTimeout(tickType, 2200);
-        }
-      } else {
-        if (charIdx > 0) {
-          charIdx -= 1;
-          typewriterEl.textContent = target.slice(0, charIdx) || '\u00A0';
-          window.setTimeout(tickType, 18);
-        } else {
-          deleting = false;
-          roleIdx = (roleIdx + 1) % roles.length;
-          window.setTimeout(tickType, 260);
-        }
+  const getLocalGreeting = (hour: number) => {
+    if (hour >= 5 && hour <= 11) return 'Good morning,';
+    if (hour >= 12 && hour <= 16) return 'Good afternoon,';
+    return 'Good evening,';
+  };
+
+  const replaySignatureReveal = () => {
+    if (!sigVisual || prefersReducedMotion) return;
+    sigVisual.classList.remove('is-writing');
+    void sigVisual.getBoundingClientRect();
+    sigVisual.classList.add('is-writing');
+  };
+
+  if (document.documentElement.classList.contains('intro-pending') && !prefersReducedMotion) {
+    if (greetingEl) {
+      greetingEl.textContent = getLocalGreeting(new Date().getHours());
+    }
+
+    if (sigBtn) {
+      const rect = sigBtn.getBoundingClientRect();
+      const dx = window.innerWidth / 2 - (rect.left + rect.width / 2);
+      const dy = window.innerHeight * 0.52 - (rect.top + rect.height / 2);
+      sigBtn.style.position = 'relative';
+      sigBtn.style.zIndex = '45';
+      sigBtn.style.opacity = '0';
+      sigBtn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) rotate(0deg) scale(1.14)`;
+    }
+
+    // t=30ms: Greeting rises cleanly in the active theme backdrop
+    window.requestAnimationFrame(() => {
+      if (greetingEl) {
+        greetingEl.style.opacity = '1';
+        greetingEl.style.transform = 'translateY(0)';
+      }
+    });
+
+    // t=520ms: Soft reveal of signature/name beneath greeting (~1.3s) without waiting on photo loading
+    window.setTimeout(() => {
+      if (sigBtn) {
+        sigBtn.style.transition = 'opacity 0.2s ease';
+        sigBtn.style.opacity = '1';
+      }
+      replaySignatureReveal();
+    }, 520);
+
+    // t=1860ms: Fade out greeting smoothly
+    window.setTimeout(() => {
+      if (greetingEl) {
+        greetingEl.style.opacity = '0';
+        greetingEl.style.transform = 'translateY(-8px)';
+      }
+    }, 1860);
+
+    // t=2140ms: Reveal Hero chrome and smoothly move signature to permanent hero slot (~3.0s total)
+    window.setTimeout(() => {
+      document.documentElement.classList.remove('intro-pending');
+      window.dispatchEvent(new CustomEvent('portfolio-intro-revealed'));
+      if (sigBtn) {
+        const restingRotate = window.innerWidth >= 640 ? 'rotate(-5deg)' : 'rotate(0deg)';
+        sigBtn.style.transition = 'transform 0.84s cubic-bezier(0.22, 1, 0.36, 1)';
+        sigBtn.style.transform = `translate3d(0px, 0px, 0px) ${restingRotate} scale(1)`;
+      }
+    }, 2140);
+
+    // t=3020ms: Hand control cleanly back to CSS responsive classes
+    window.setTimeout(() => {
+      if (sigBtn) {
+        sigBtn.style.position = '';
+        sigBtn.style.zIndex = '';
+        sigBtn.style.opacity = '';
+        sigBtn.style.transition = '';
+        sigBtn.style.transform = '';
+      }
+    }, 3020);
+  } else {
+    document.documentElement.classList.remove('intro-pending');
+  }
+
+  // Replaying on tap / click / Enter / Space in place without reopening intro
+  sigBtn?.addEventListener('click', () => {
+    replaySignatureReveal();
+  });
+
+  // 1. Hero Footer Compact Sound Control (OFF on arrival; plays approved track only on click/tap)
+  const soundBtn = document.getElementById('ambient-sound-toggle');
+  const soundLabel = document.getElementById('sound-state-label');
+  const soundNote = document.getElementById('ambient-sound-note');
+
+  if (soundBtn) {
+    const audioSrc = soundBtn.dataset.audioSrc ?? '';
+    let audioEl: HTMLAudioElement | null = null;
+    let isPlaying = false;
+    let noteTimer: number | undefined;
+
+    const showNote = (message: string) => {
+      if (!soundNote) return;
+      soundNote.textContent = message;
+      soundNote.hidden = false;
+      if (noteTimer) window.clearTimeout(noteTimer);
+      noteTimer = window.setTimeout(() => {
+        soundNote.hidden = true;
+      }, 4200);
+    };
+
+    const syncSoundUi = (playing: boolean) => {
+      isPlaying = playing;
+      soundBtn.setAttribute('aria-pressed', String(playing));
+      soundBtn.setAttribute('aria-label', playing ? 'Ambient sound — Sound on' : 'Ambient sound — Sound off');
+      if (soundLabel) {
+        soundLabel.textContent = playing ? 'Sound on' : 'Sound off';
       }
     };
 
-    window.setTimeout(() => {
-      deleting = true;
-      tickType();
-    }, 2400);
+    soundBtn.addEventListener('click', async () => {
+      if (!audioSrc) {
+        syncSoundUi(false);
+        showNote('Ambient audio track not loaded (expected local public/audio/ambient.mp3).');
+        return;
+      }
+
+      if (!audioEl) {
+        audioEl = new Audio(audioSrc);
+        audioEl.loop = true;
+        audioEl.volume = 0.24;
+        audioEl.addEventListener('error', () => {
+          syncSoundUi(false);
+          showNote('Ambient track failed to load. Sound remains off.');
+        });
+      }
+
+      if (isPlaying) {
+        audioEl.pause();
+        syncSoundUi(false);
+        return;
+      }
+
+      try {
+        await audioEl.play();
+        syncSoundUi(true);
+        if (soundNote) soundNote.hidden = true;
+      } catch {
+        syncSoundUi(false);
+        showNote('Browser blocked ambient playback.');
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && soundNote && !soundNote.hidden) {
+        soundNote.hidden = true;
+      }
+    });
   }
 
-  // 2. Interactive Figma selection box zoom & signature replay
-  const selBox = document.getElementById('hero-selection-box');
-  const gripBtn = document.getElementById('hero-resize-grip');
-  let zoomed = false;
-  gripBtn?.addEventListener('click', () => {
-    if (!selBox) return;
-    zoomed = !zoomed;
-    selBox.style.transform = zoomed ? 'scale(1.04)' : '';
-  });
+  // 2. Sculpted Liquid-Chrome SECOND 'o' (mirror reflections, dark folds, silver highlights, clear center opening, NO spin or bounce)
+  const chromeSlot = document.getElementById('hero-chrome-slot');
+  const chromeFallback = document.getElementById('hero-chrome-fallback');
+  const chromeCanvas = document.getElementById('hero-chrome-canvas') as HTMLCanvasElement | null;
+  const heroHeading = document.getElementById('hero-heading');
 
-  const replayBtn = document.getElementById('replay-signature');
-  const sigPath = document.getElementById('sig-path');
-  replayBtn?.addEventListener('click', () => {
-    if (!sigPath || prefersReducedMotion) return;
-    sigPath.classList.remove('sig-stroke');
-    void sigPath.getBoundingClientRect();
-    sigPath.classList.add('sig-stroke');
-  });
+  if (chromeSlot && chromeCanvas) {
+    const cCtx = chromeCanvas.getContext('2d');
+    if (cCtx) {
+      const BUF = 112; // Fast smooth procedural liquid-metal buffer scaled to DPR
+      const offscreen = document.createElement('canvas');
+      offscreen.width = BUF;
+      offscreen.height = BUF;
+      const oCtx = offscreen.getContext('2d');
+
+      if (oCtx) {
+        const imgData = oCtx.createImageData(BUF, BUF);
+        const data = imgData.data;
+
+        let pxSize = 64;
+        let phase = 0.65;
+        let ptrX = 0;
+        let ptrY = 0;
+        let targetPtrX = 0;
+        let targetPtrY = 0;
+        let chromeRaf = 0;
+        let lastTime = 0;
+
+        const resizeChrome = () => {
+          const rect = chromeSlot.getBoundingClientRect();
+          pxSize = Math.max(28, Math.round(rect.width || 64));
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          chromeCanvas.width = Math.round(pxSize * dpr);
+          chromeCanvas.height = Math.round(pxSize * dpr);
+          cCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          cCtx.imageSmoothingEnabled = true;
+          cCtx.imageSmoothingQuality = 'high';
+        };
+
+        const smoothstep = (e0: number, e1: number, x: number) => {
+          const v = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+          return v * v * (3 - 2 * v);
+        };
+
+        const drawLiquidChrome = () => {
+          const isDark = document.documentElement.classList.contains('dark');
+          const idleX = Math.sin(phase * 0.7) * 0.14;
+          const idleY = Math.cos(phase * 0.55) * 0.11;
+          const shiftX = idleX + ptrX * 0.52;
+          const shiftY = idleY + ptrY * 0.42;
+
+          for (let py = 0; py < BUF; py += 1) {
+            const ny = (py / (BUF - 1)) * 2.18 - 1.09;
+            for (let px = 0; px < BUF; px += 1) {
+              const nx = (px / (BUF - 1)) * 2.18 - 1.09;
+              const r = Math.hypot(nx, ny);
+              const idx = (py * BUF + px) * 4;
+
+              if (r > 1.03 || r < 0.24) {
+                data[idx + 3] = 0;
+                continue;
+              }
+
+              const theta = Math.atan2(ny, nx);
+
+              // Irregular sculpted organic chrome contours keeping center clearly open
+              const rOuter =
+                0.89 +
+                0.052 * Math.sin(2 * theta + 0.5 + phase * 0.28) +
+                0.036 * Math.cos(3 * theta - 0.85 - phase * 0.18) +
+                0.02 * Math.sin(5 * theta + 1.1);
+              const rInner =
+                0.355 +
+                0.026 * Math.cos(2 * theta - 0.45 + phase * 0.22) +
+                0.018 * Math.sin(3 * theta + 1.0);
+
+              const span = rOuter - rInner;
+              const t = (r - rInner) / span;
+
+              if (t <= -0.04 || t >= 1.04) {
+                data[idx + 3] = 0;
+                continue;
+              }
+
+              // Soft anti-aliased edge coverage
+              const alphaEdge =
+                smoothstep(-0.035, 0.03, t) * (1 - smoothstep(0.965, 1.035, t));
+              if (alphaEdge <= 0.01) {
+                data[idx + 3] = 0;
+                continue;
+              }
+
+              const tClamped = Math.max(0.001, Math.min(0.999, t));
+              const cosTh = Math.cos(theta);
+              const sinTh = Math.sin(theta);
+
+              // Torus cross-section + sculpted liquid-metal surface folds
+              const tubeAngle = (tClamped - 0.5) * Math.PI;
+              const foldAng =
+                0.32 * Math.sin(3 * theta - 2.6 * tClamped + phase * 0.85) +
+                0.2 * Math.cos(5 * theta + 3.1 * tClamped - phase * 0.65);
+
+              const radScale = Math.sin(tubeAngle + foldAng * 0.35);
+              const tangBias = foldAng * 0.48;
+              let normalX = cosTh * radScale - sinTh * tangBias;
+              let normalY = sinTh * radScale + cosTh * tangBias;
+              let normalZ = Math.max(0.06, Math.cos(tubeAngle));
+              const nLen = Math.hypot(normalX, normalY, normalZ) || 1;
+              normalX /= nLen;
+              normalY /= nLen;
+              normalZ /= nLen;
+
+              // Environment reflection lookup R + pointer/idle studio light shift
+              const rx = Math.max(-1, Math.min(1, 2 * normalX * normalZ + shiftX));
+              const ry = Math.max(-1, Math.min(1, 2 * normalY * normalZ + shiftY));
+              const rz = 2 * normalZ * normalZ - 1;
+
+              // Liquid mirror bands: dark valley folds + high-contrast silver studio highlights
+              const horizonWave = Math.sin(ry * 4.2 + rx * 2.4 + phase * 0.45);
+              const secondaryFold = Math.cos(rx * 5.1 - ry * 3.2 - phase * 0.3);
+              const mixBand = horizonWave * 0.65 + secondaryFold * 0.35;
+
+              let lum = 0.52 + 0.46 * Math.tanh(mixBand * 2.1);
+
+              // Sharp dark creases near sculpted valleys
+              const darkFoldMask = smoothstep(-0.15, -0.78, mixBand);
+              lum *= 1 - darkFoldMask * (isDark ? 0.86 : 0.9);
+
+              // Soft overhead silver highlights + subtle Fresnel grazing rim
+              const topHighlight = Math.pow(Math.max(0, 0.55 * rz - 0.62 * ry + 0.25 * rx), 2.8);
+              lum = Math.min(1, lum + topHighlight * (isDark ? 0.72 : 0.55));
+
+              const rim = Math.pow(1 - normalZ, 2.6);
+              if (isDark) {
+                lum = Math.min(1, lum + rim * 0.42);
+              } else {
+                // Darken outer sculpted edge in Light mode so silver chrome contrasts crisply against #F8FAFC
+                lum = lum * (1 - rim * 0.62);
+              }
+
+              // Subtle cool-silver chrome tint (cool blue-grey studio reflection)
+              const shade = Math.max(8, Math.min(255, lum * 255));
+              const rCol = Math.max(6, Math.min(255, shade * 0.95));
+              const gCol = Math.max(10, Math.min(255, shade * 0.985));
+              const bCol = Math.max(18, Math.min(255, shade * 1.045));
+
+              data[idx] = Math.round(rCol);
+              data[idx + 1] = Math.round(gCol);
+              data[idx + 2] = Math.round(bCol);
+              data[idx + 3] = Math.round(alphaEdge * 255);
+            }
+          }
+
+          oCtx.putImageData(imgData, 0, 0);
+          cCtx.clearRect(0, 0, pxSize, pxSize);
+          cCtx.drawImage(offscreen, 0, 0, pxSize, pxSize);
+        };
+
+        resizeChrome();
+        drawLiquidChrome();
+        chromeFallback?.classList.add('hidden');
+        chromeCanvas.classList.remove('hidden');
+
+        window.addEventListener('resize', () => {
+          resizeChrome();
+          drawLiquidChrome();
+        });
+
+        window.addEventListener('portfolio-theme-change', () => {
+          if (prefersReducedMotion) drawLiquidChrome();
+        });
+
+        if (!prefersReducedMotion) {
+          if (supportsHoverFine && heroHeading) {
+            heroHeading.addEventListener(
+              'pointermove',
+              (e) => {
+                const rect = chromeSlot.getBoundingClientRect();
+                const cx = rect.left + rect.width / 2;
+                const cy = rect.top + rect.height / 2;
+                targetPtrX = Math.max(-1, Math.min(1, (e.clientX - cx) / 240));
+                targetPtrY = Math.max(-1, Math.min(1, (e.clientY - cy) / 180));
+              },
+              { passive: true }
+            );
+
+            heroHeading.addEventListener('pointerleave', () => {
+              targetPtrX = 0;
+              targetPtrY = 0;
+            });
+          }
+
+          const tickChrome = (now: number) => {
+            if (!lastTime) lastTime = now;
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            phase += dt * 0.55;
+            ptrX += (targetPtrX - ptrX) * 0.08;
+            ptrY += (targetPtrY - ptrY) * 0.08;
+            drawLiquidChrome();
+            chromeRaf = window.requestAnimationFrame(tickChrome);
+          };
+
+          chromeRaf = window.requestAnimationFrame(tickChrome);
+
+          document.addEventListener('visibilitychange', () => {
+            if (document.hidden && chromeRaf) {
+              window.cancelAnimationFrame(chromeRaf);
+              chromeRaf = 0;
+              lastTime = 0;
+            } else if (!document.hidden && !chromeRaf) {
+              chromeRaf = window.requestAnimationFrame(tickChrome);
+            }
+          });
+        }
+      }
+    }
+  }
 
   // 3. Wave-Contour Dot Canvas
   const canvas = document.getElementById('hero-mesh') as HTMLCanvasElement | null;
@@ -511,93 +912,5 @@ import { profile, socials } from '../data/portfolio';
         });
       }
     }
-  }
-
-  // 4. Time-zone-based random wish & live local clock
-  const tzClockEl = document.getElementById('hero-tz-clock');
-  const wishTextEl = document.getElementById('hero-wish-text');
-  const wishRefreshBtn = document.getElementById('hero-wish-refresh');
-
-  if (tzClockEl && wishTextEl) {
-    const wishPools = {
-      morning: [
-        'Good morning! Hope your coffee is strong and your packets are clean.',
-        'Rise and shine—wishing you a zero-downtime day ahead.',
-        'Morning! Systems green and ready for a productive day.',
-      ],
-      afternoon: [
-        'Good afternoon! Smooth sailing through the rest of your workday.',
-        'Afternoon! Hope your afternoon builds are fast and your logs are quiet.',
-        'Halfway through the day—keep the momentum going!',
-      ],
-      evening: [
-        'Good evening! Time to wind down after a solid day.',
-        'Evening! Hope your evening is as calm as an idle firewall.',
-        'Wishing you a relaxing evening ahead.',
-      ],
-      night: [
-        "Burning the midnight oil? Don't forget to rest!",
-        'Good night! Quiet hours on the wire—hope you get some sleep soon.',
-        'Late-night session? Wishing you clear focus and zero alerts.',
-      ],
-    };
-
-    const getBucket = (hour: number) => {
-      if (hour >= 5 && hour <= 11) return wishPools.morning;
-      if (hour >= 12 && hour <= 16) return wishPools.afternoon;
-      if (hour >= 17 && hour <= 20) return wishPools.evening;
-      return wishPools.night;
-    };
-
-    let detectedTz = 'Local';
-    try {
-      detectedTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local';
-    } catch {
-      detectedTz = 'Local';
-    }
-
-    const updateClock = () => {
-      const now = new Date();
-      let timeStr = '';
-      try {
-        timeStr = new Intl.DateTimeFormat(undefined, {
-          hour: '2-digit',
-          minute: '2-digit',
-          hour12: false,
-          timeZone: detectedTz !== 'Local' ? detectedTz : undefined,
-        }).format(now);
-      } catch {
-        timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      }
-      tzClockEl.textContent = `${detectedTz} · ${timeStr}`;
-    };
-
-    let currentWish = '';
-    const pickWish = (animateFade: boolean) => {
-      const hour = new Date().getHours();
-      const pool = getBucket(hour);
-      const candidates = pool.filter((w) => w !== currentWish);
-      const nextWish = candidates[Math.floor(Math.random() * candidates.length)] ?? pool[0] ?? '';
-      currentWish = nextWish;
-
-      if (!animateFade || prefersReducedMotion) {
-        wishTextEl.textContent = nextWish;
-        return;
-      }
-
-      wishTextEl.style.opacity = '0';
-      window.setTimeout(() => {
-        wishTextEl.textContent = nextWish;
-        wishTextEl.style.opacity = '1';
-      }, 150);
-    };
-
-    updateClock();
-    pickWish(false);
-    window.setInterval(updateClock, 30000);
-    wishRefreshBtn?.addEventListener('click', () => {
-      updateClock();
-      pickWish(true);
-    });
   }
 </script>

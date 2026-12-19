@@ -4,19 +4,21 @@ import { profile } from '../data/portfolio';
 const navLinks = [
   { href: '#home', label: 'Home' },
   { href: '#projects', label: 'Projects' },
-  { href: '#skills', label: 'Capabilities' },
-  { href: '#certifications', label: 'Certifications' },
-  { href: '#education', label: 'Education' },
+  { href: '#about', label: 'About' },
+  { href: '#experience', label: 'Experience' },
+  { href: '#skills', label: 'Skills' },
+  { href: '#diagnostics', label: 'Diagnostics' },
+  { href: '#certifications', label: 'Certs' },
 ];
 ---
 
 <header id="site-header" class="topbar">
-  <div class="wrap relative flex h-full items-center justify-between gap-3">
+  <div class="wrap relative flex h-full items-center justify-between gap-3 min-[1024px]:grid min-[1024px]:grid-cols-[auto_1fr_auto] min-[1024px]:gap-4">
     <!-- Left Geometric Monogram Mark -->
     <a
       href="#home"
       aria-label={`${profile.name} — Back to top`}
-      class="group inline-flex min-h-11 items-center gap-2.5 rounded-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:focus-visible:ring-[#38BDF8]"
+      class="group inline-flex min-h-11 shrink-0 items-center gap-2.5 rounded-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:focus-visible:ring-[#38BDF8]"
     >
       <span
         aria-hidden="true"
@@ -24,7 +26,7 @@ const navLinks = [
       >
         MS<span class="text-[#2563EB] dark:text-[#38BDF8]">.</span>
       </span>
-      <span class="hidden leading-tight xl:block">
+      <span class="hidden leading-tight min-[1340px]:block">
         <span class="block font-mono text-[11px] font-semibold tracking-[0.08em] text-[#0F172A] dark:text-[#F8FAFC]">
           MOHAMMED
         </span>
@@ -34,10 +36,10 @@ const navLinks = [
       </span>
     </a>
 
-    <!-- Center Desktop Nav Links (flex-centered 900px–1219px, exact absolute center >= 1220px to prevent any overlap) -->
+    <!-- Center Desktop Nav Links -->
     <nav
       aria-label="Primary navigation"
-      class="hidden min-[900px]:flex min-[900px]:items-center min-[900px]:gap-5 min-[1220px]:absolute min-[1220px]:left-1/2 min-[1220px]:-translate-x-1/2 min-[1220px]:gap-[clamp(24px,2.4vw,42px)]"
+      class="hidden min-[1024px]:flex min-[1024px]:items-center min-[1024px]:justify-center min-[1024px]:gap-4 xl:gap-6"
     >
       {
         navLinks.map((link, idx) => (
@@ -45,7 +47,7 @@ const navLinks = [
             href={link.href}
             data-nav-link
             class:list={[
-              'ref-nav-link inline-flex min-h-11 items-center text-[14px] font-semibold text-[#475569] hover:text-[#0F172A] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC] dark:focus-visible:ring-[#38BDF8]',
+              'ref-nav-link inline-flex min-h-11 shrink-0 items-center whitespace-nowrap text-[14px] font-semibold text-[#475569] hover:text-[#0F172A] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC] dark:focus-visible:ring-[#38BDF8]',
               idx === 0 && 'is-active text-[#0F172A] dark:text-[#F8FAFC]',
             ]}
           >
@@ -56,7 +58,7 @@ const navLinks = [
     </nav>
 
     <!-- Right Controls: Theme Toggle, Ping Me, Contact Pill, Mobile Hamburger -->
-    <div class="flex shrink-0 items-center gap-2">
+    <div class="relative flex shrink-0 items-center gap-2">
       <button
         id="theme-toggle"
         type="button"
@@ -92,7 +94,7 @@ const navLinks = [
       <a
         href="#contact"
         data-magnetic
-        class="magnetic-pill group hidden min-h-11 items-center gap-2 rounded-full border border-slate-300/90 bg-white/90 px-5 py-2 text-[14px] font-semibold text-[#0F172A] hover:border-[#2563EB] hover:text-[#2563EB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] sm:inline-flex dark:border-slate-700/80 dark:bg-[#0F172A]/85 dark:text-[#F8FAFC] dark:hover:border-[#38BDF8] dark:hover:text-[#38BDF8] dark:focus-visible:ring-[#38BDF8]"
+        class="magnetic-pill group hidden min-h-11 items-center gap-2 whitespace-nowrap rounded-full border border-slate-300/90 bg-white/90 px-4 py-2 text-[14px] font-semibold text-[#0F172A] hover:border-[#2563EB] hover:text-[#2563EB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] sm:inline-flex xl:px-5 dark:border-slate-700/80 dark:bg-[#0F172A]/85 dark:text-[#F8FAFC] dark:hover:border-[#38BDF8] dark:hover:text-[#38BDF8] dark:focus-visible:ring-[#38BDF8]"
       >
         <span>Let&rsquo;s talk</span>
         <svg
@@ -115,7 +117,7 @@ const navLinks = [
         aria-label="Open navigation menu"
         aria-expanded="false"
         aria-controls="mobile-nav-drawer"
-        class="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-slate-300/80 bg-white/90 text-[#0F172A] transition-colors hover:border-[#2563EB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] min-[900px]:hidden dark:border-slate-700/80 dark:bg-[#0F172A]/90 dark:text-[#F8FAFC] dark:hover:border-[#38BDF8] dark:focus-visible:ring-[#38BDF8]"
+        class="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-slate-300/80 bg-white/90 text-[#0F172A] transition-colors hover:border-[#2563EB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] min-[1024px]:hidden dark:border-slate-700/80 dark:bg-[#0F172A]/90 dark:text-[#F8FAFC] dark:hover:border-[#38BDF8] dark:focus-visible:ring-[#38BDF8]"
       >
         <svg id="menu-icon-open" aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
@@ -135,12 +137,12 @@ const navLinks = [
     ></div>
   </div>
 
-  <!-- Mobile Dropdown Navigation Drawer matching reference nav.opened -->
+  <!-- Mobile Dropdown Navigation Drawer -->
   <nav
     id="mobile-nav-drawer"
     aria-label="Mobile navigation"
     hidden
-    class="border-b border-slate-200 bg-[#F8FAFC]/98 px-5 pb-6 pt-3 backdrop-blur-xl min-[900px]:hidden dark:border-slate-800 dark:bg-[#090D16]/98"
+    class="border-b border-slate-200 bg-[#F8FAFC]/98 px-5 pb-6 pt-3 backdrop-blur-xl min-[1024px]:hidden dark:border-slate-800 dark:bg-[#090D16]/98"
   >
     <ul role="list" class="divide-y divide-slate-200/80 dark:divide-slate-800/80">
       {

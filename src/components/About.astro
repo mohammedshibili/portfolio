@@ -1,0 +1,100 @@
+---
+const focusAreas = [
+  {
+    index: '01',
+    title: 'Firewalls & VPNs',
+    summary: 'Administering FortiGate and Sophos perimeters, HA failover, SD-WAN routing, VLANs, and SSL/IPsec VPN connectivity.',
+  },
+  {
+    index: '02',
+    title: 'Network & Endpoint Troubleshooting',
+    summary: 'Deep log tracing via Linux Syslog, packet capture inspection in Wireshark, and OS crash diagnostics with WinDbg.',
+  },
+  {
+    index: '03',
+    title: 'Microsoft 365 & Cloud Ops',
+    summary: 'Operating Microsoft Entra ID, Exchange Online, Intune device compliance, Conditional Access, and Windows 365.',
+  },
+  {
+    index: '04',
+    title: 'IT Workflow Automation',
+    summary: 'Eliminating repetitive operational tasks with Power Automate, Power Apps, PowerShell scripts, and Excel Power Query.',
+  },
+];
+---
+
+<section
+  id="about"
+  aria-labelledby="about-heading"
+  class="border-t border-slate-200/80 py-20 sm:py-28 dark:border-slate-800/80"
+>
+  <div class="wrap grid grid-cols-1 items-start gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
+    <!-- Left Column: Display Heading + First-Person Introduction -->
+    <div data-reveal-heading class="min-w-0">
+      <div class="relative pt-7 sm:pt-9">
+        <span
+          aria-hidden="true"
+          class="note-script absolute left-0 top-0 text-[2.4rem] text-[#2563EB] sm:text-[3.5rem] dark:text-[#38BDF8]"
+        >
+          Profile
+        </span>
+        <h2
+          id="about-heading"
+          class="relative z-10 font-display text-[clamp(2.5rem,6.2vw,5.4rem)] font-extrabold leading-[1] tracking-[-0.045em] text-[#0F172A] dark:text-[#F8FAFC]"
+        >
+          About Me<span class="text-[#2563EB] dark:text-[#38BDF8]">.</span>
+        </h2>
+      </div>
+
+      <p class="mt-7 font-heading text-lg font-medium leading-relaxed tracking-[-0.015em] text-[#0F172A] sm:text-xl dark:text-[#F8FAFC]">
+        I&rsquo;m a network engineer focused on network security and cloud infrastructure. My work spans enterprise firewalls and VPNs, network and endpoint troubleshooting, and Microsoft 365 administration. I also build automations that simplify recurring IT work.
+      </p>
+
+      <div class="mt-7 flex flex-wrap items-center gap-4">
+        <a
+          href="#experience"
+          class="inline-flex min-h-11 items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-[#2563EB] transition-colors hover:text-[#1D4ED8] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:text-[#38BDF8] dark:hover:text-[#7DD3FC] dark:focus-visible:ring-[#38BDF8]"
+        >
+          <span>Experience timeline</span>
+          <span aria-hidden="true">&darr;</span>
+        </a>
+
+        <button
+          type="button"
+          data-ping-open
+          class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2 font-mono text-xs font-semibold text-[#0F172A] transition-colors hover:border-[#2563EB] hover:text-[#2563EB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-slate-700 dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:hover:border-[#38BDF8] dark:hover:text-[#38BDF8] dark:focus-visible:ring-[#38BDF8]"
+        >
+          <span>Ask Ping</span>
+          <span aria-hidden="true">&nearr;</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Right Column: Scannable Focus Areas -->
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
+      {
+        focusAreas.map((area) => (
+          <article
+            data-reveal
+            data-tilt
+            class="spotlight-card rounded-2xl p-5 shadow-2xs sm:p-6 dark:shadow-none"
+          >
+            <div class="flex items-start gap-4">
+              <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-blue-200/80 bg-blue-50/90 font-mono text-xs font-bold text-[#2563EB] dark:border-sky-400/25 dark:bg-sky-400/10 dark:text-[#38BDF8]">
+                {area.index}
+              </span>
+              <div class="min-w-0">
+                <h3 class="text-base font-bold tracking-tight text-[#0F172A] sm:text-lg dark:text-[#F8FAFC]">
+                  {area.title}
+                </h3>
+                <p class="mt-1 text-sm leading-relaxed text-[#475569] dark:text-[#CBD5E1]">
+                  {area.summary}
+                </p>
+              </div>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

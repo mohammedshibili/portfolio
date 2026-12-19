@@ -76,6 +76,21 @@ const structuredData = {
         } catch (e) {
           document.documentElement.classList.add('dark');
         }
+
+        try {
+          var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          var hash = window.location.hash;
+          var hasProjectQuery = new URLSearchParams(window.location.search).has('project');
+          var isDirectTarget = Boolean((hash && hash !== '#home') || hasProjectQuery);
+          if (!reduced && !isDirectTarget) {
+            document.documentElement.classList.add('intro-pending');
+            window.setTimeout(function () {
+              document.documentElement.classList.remove('intro-pending');
+            }, 3800);
+          }
+        } catch (e) {
+          document.documentElement.classList.remove('intro-pending');
+        }
       })();
     </script>
   </head>
@@ -109,7 +124,7 @@ const structuredData = {
       const topbar = document.getElementById('site-header');
       const progressBar = document.getElementById('scroll-progress-bar');
       const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]'));
-      const sectionIds = ['home', 'projects', 'skills', 'certifications', 'education', 'contact'];
+      const sectionIds = ['home', 'projects', 'about', 'experience', 'skills', 'diagnostics', 'certifications', 'education', 'contact'];
       const trackedSections = sectionIds
         .map((id) => document.getElementById(id))
         .filter((el): el is HTMLElement => Boolean(el));
@@ -175,17 +190,25 @@ const structuredData = {
         });
         gsap.ticker.lagSmoothing(0);
 
-        // Staggered Hero entrance matching reference pacing
-        const heroStaggers = gsap.utils.toArray<HTMLElement>('[data-hero-stagger]');
-        if (heroStaggers.length) {
-          gsap.from(heroStaggers, {
-            y: 24,
-            opacity: 0,
-            duration: 0.72,
-            stagger: 0.09,
-            ease: 'power3.out',
-            clearProps: 'transform,opacity',
-          });
+        // Staggered Hero entrance matching reference pacing (syncs after initial intro reveal if pending)
+        const runHeroStaggers = () => {
+          const heroStaggers = gsap.utils.toArray<HTMLElement>('[data-hero-stagger]');
+          if (heroStaggers.length) {
+            gsap.from(heroStaggers, {
+              y: 20,
+              opacity: 0,
+              duration: 0.65,
+              stagger: 0.08,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity',
+            });
+          }
+        };
+
+        if (document.documentElement.classList.contains('intro-pending')) {
+          window.addEventListener('portfolio-intro-revealed', runHeroStaggers, { once: true });
+        } else {
+          runHeroStaggers();
         }
 
         // Heading & copy reveals
@@ -240,23 +263,44 @@ const structuredData = {
         });
       }
 
-      // Smooth anchor links via Lenis (closing mobile drawer if open)
-      document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((anchor) => {
-        anchor.addEventListener('click', (e) => {
-          const href = anchor.getAttribute('href');
-          if (!href || href === '#') return;
-          const target = document.querySelector<HTMLElement>(href);
-          if (!target) return;
+      // Smooth anchor & project-link navigation via Lenis (without hijacking non-section hashes like #project=...)
+      document.addEventListener('click', (e) => {
+        const anchor = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>('a');
+        if (!anchor) return;
 
+        const projectSlug = anchor.dataset.projectLink;
+        const href = anchor.getAttribute('href') ?? '';
+
+        if (projectSlug) {
           e.preventDefault();
           window.dispatchEvent(new CustomEvent('portfolio-close-nav'));
-
-          if (lenis) {
-            lenis.scrollTo(target, { offset: href === '#home' ? 0 : -68 });
-          } else {
-            target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+          window.dispatchEvent(
+            new CustomEvent('portfolio-select-project', {
+              detail: { slug: projectSlug, pushHistory: true, scrollIntoView: true },
+            })
+          );
+          const projectsEl = document.getElementById('projects');
+          if (projectsEl) {
+            if (lenis) lenis.scrollTo(projectsEl, { offset: -68 });
+            else projectsEl.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
           }
-        });
+          return;
+        }
+
+        if (!href.startsWith('#') || href === '#') return;
+        if (!/^#[A-Za-z0-9_-]+$/.test(href)) return;
+
+        const target = document.getElementById(href.slice(1));
+        if (!target) return;
+
+        e.preventDefault();
+        window.dispatchEvent(new CustomEvent('portfolio-close-nav'));
+
+        if (lenis) {
+          lenis.scrollTo(target, { offset: href === '#home' ? 0 : -68 });
+        } else {
+          target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+        }
       });
 
       // Cursor spotlight, subtle 3D tilt, and magnetic hover physics

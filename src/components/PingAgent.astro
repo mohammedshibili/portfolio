@@ -2,6 +2,7 @@
 import {
   profile,
   projects,
+  experience,
   skills,
   certifications,
   education,
@@ -11,6 +12,7 @@ import {
 const knowledgePayload = JSON.stringify({
   profile,
   projects,
+  experience,
   skills,
   certifications,
   education,
@@ -65,7 +67,7 @@ const quickChips = [
       id="ping-close"
       type="button"
       aria-label="Close Ping drawer"
-      class="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-200/80 hover:text-slate-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-[#F8FAFC] dark:focus-visible:ring-[#38BDF8]"
+      class="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-200/80 hover:text-slate-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-[#F8FAFC] dark:focus-visible:ring-[#38BDF8]"
     >
       <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
         <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
@@ -78,8 +80,8 @@ const quickChips = [
       <p class="font-mono font-semibold text-[#2563EB] dark:text-[#38BDF8]">
         [ECHO_REPLY] {profile.name}
       </p>
-      <p class="mt-1 text-[#475569] dark:text-[#94A3B8]">
-        {profile.title} &middot; Select a topic chip or search FortiGate 100F, Sophos XGS 2100, log tracing, M365, Power Platform, or Excel.
+      <p class="mt-1 text-[#334155] dark:text-[#CBD5E1]">
+        {profile.title} &middot; Select a topic chip or search FortiGate, Sophos, Syslog, Wireshark, WinDbg, Intune, Power Platform, or Excel.
       </p>
     </div>
   </div>
@@ -105,7 +107,7 @@ const quickChips = [
         id="ping-input"
         type="search"
         autocomplete="off"
-        placeholder="Search FortiGate, Wireshark, Intune, PowerShell..."
+        placeholder="Search FortiGate, WinDbg, Intune, Excel..."
         class="min-h-10 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs text-[#0F172A] placeholder:text-slate-500 focus:border-[#2563EB] focus:outline-hidden focus:ring-2 focus:ring-[#2563EB]/25 dark:border-slate-700 dark:bg-[#090D16] dark:text-[#F8FAFC] dark:placeholder:text-slate-400 dark:focus:border-[#38BDF8] dark:focus:ring-[#38BDF8]/25"
       />
       <button
@@ -123,6 +125,16 @@ const quickChips = [
 <script>
   import gsap from 'gsap';
 
+  interface PingProject {
+    slug: string;
+    title: string;
+    category: string;
+    visualType: string;
+    description: string;
+    tags: string[];
+    aliases: string[];
+  }
+
   interface PingKnowledge {
     profile: {
       name: string;
@@ -131,7 +143,8 @@ const quickChips = [
       email: string;
       bio: string;
     };
-    projects: Array<{ title: string; category: string; description: string; tags: string[] }>;
+    projects: PingProject[];
+    experience: Array<{ period: string; role: string; organization: string; summary: string }>;
     skills: Array<{ category: string; items: string[] }>;
     certifications: Array<{
       id: string;
@@ -145,6 +158,42 @@ const quickChips = [
     education: Array<{ degree: string; institution: string; duration: string; score: string }>;
     socials: Array<{ name: string; url: string; label: string }>;
   }
+
+  const STOP_WORDS = new Set([
+    'a',
+    'an',
+    'and',
+    'are',
+    'about',
+    'any',
+    'can',
+    'do',
+    'does',
+    'experience',
+    'for',
+    'have',
+    'how',
+    'in',
+    'is',
+    'know',
+    'me',
+    'my',
+    'of',
+    'on',
+    'or',
+    'show',
+    'tell',
+    'the',
+    'to',
+    'use',
+    'used',
+    'what',
+    'with',
+    'work',
+    'worked',
+    'you',
+    'your',
+  ]);
 
   const drawer = document.getElementById('ping-drawer');
   const trigger = document.getElementById('ping-trigger');
@@ -207,7 +256,13 @@ const quickChips = [
       }
     };
 
-    const appendExchange = (queryLabel: string, heading: string, lines: string[]) => {
+    interface ReplyItem {
+      text: string;
+      projectSlug?: string;
+      projectLabel?: string;
+    }
+
+    const appendExchange = (queryLabel: string, heading: string, items: ReplyItem[]) => {
       const userBubble = document.createElement('div');
       userBubble.className =
         'rounded-lg border border-blue-200/80 bg-blue-50/90 px-3 py-2 font-mono text-[11px] font-medium text-[#1E40AF] dark:border-sky-400/25 dark:bg-sky-400/10 dark:text-[#38BDF8]';
@@ -222,10 +277,25 @@ const quickChips = [
       replyCard.appendChild(titleEl);
 
       const listEl = document.createElement('ul');
-      listEl.className = 'mt-1.5 space-y-1.5 text-[#475569] dark:text-[#94A3B8]';
-      lines.forEach((line) => {
+      listEl.className = 'mt-1.5 space-y-2 text-[#334155] dark:text-[#CBD5E1]';
+      items.forEach((item) => {
         const li = document.createElement('li');
-        li.textContent = line;
+        li.className = 'space-y-1';
+        const span = document.createElement('span');
+        span.className = 'block';
+        span.textContent = item.text;
+        li.appendChild(span);
+
+        if (item.projectSlug) {
+          const link = document.createElement('a');
+          link.href = `?project=${encodeURIComponent(item.projectSlug)}#projects`;
+          link.dataset.projectLink = item.projectSlug;
+          link.className =
+            'inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#2563EB] underline-offset-2 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:text-[#38BDF8] dark:focus-visible:ring-[#38BDF8]';
+          link.textContent = item.projectLabel ?? `Open project card ->`;
+          li.appendChild(link);
+        }
+
         listEl.appendChild(li);
       });
       replyCard.appendChild(listEl);
@@ -249,114 +319,213 @@ const quickChips = [
     const handleChip = (chip: string) => {
       if (chip === 'Firewalls & Networking') {
         const netGroup = knowledge.skills.find((s) => s.category.includes('Network'));
-        const netProject = knowledge.projects.find((p) => p.visualType === 'firewall');
+        const netProject = knowledge.projects.find((p) => p.slug === 'firewalls-vpn');
         appendExchange(chip, '[NETWORK] Firewalls & Connectivity', [
-          netProject ? `${netProject.title}: ${netProject.description}` : '',
-          netGroup ? `Stack: ${netGroup.items.join(', ')}` : '',
-        ].filter(Boolean));
+          ...(netProject
+            ? [
+                {
+                  text: `${netProject.title}: ${netProject.description}`,
+                  projectSlug: netProject.slug,
+                  projectLabel: `Jump to ${netProject.title} card ->`,
+                },
+              ]
+            : []),
+          ...(netGroup ? [{ text: `Stack: ${netGroup.items.join(', ')}` }] : []),
+        ]);
       } else if (chip === 'Log Analysis') {
         const logGroup = knowledge.skills.find((s) => s.category.includes('Log'));
-        const logProject = knowledge.projects.find((p) => p.visualType === 'logs');
+        const logProject = knowledge.projects.find((p) => p.slug === 'log-diagnostics');
         appendExchange(chip, '[DIAGNOSTICS] Deep Log Tracing & Analysis', [
-          logProject ? `${logProject.title}: ${logProject.description}` : '',
-          logGroup ? `Tools: ${logGroup.items.join(', ')}` : '',
-        ].filter(Boolean));
+          ...(logProject
+            ? [
+                {
+                  text: `${logProject.title}: ${logProject.description}`,
+                  projectSlug: logProject.slug,
+                  projectLabel: `Jump to ${logProject.title} card ->`,
+                },
+              ]
+            : []),
+          ...(logGroup ? [{ text: `Tools: ${logGroup.items.join(', ')}` }] : []),
+        ]);
       } else if (chip === 'M365 & Power Platform') {
         const m365Group = knowledge.skills.find((s) => s.category.includes('M365'));
+        const m365Proj = knowledge.projects.find((p) => p.slug === 'm365-endpoint-admin');
         const powerGroup = knowledge.skills.find((s) => s.category.includes('Power Platform'));
         appendExchange(chip, '[WORKPLACE] M365 & Power Platform', [
-          m365Group ? `M365 Admin: ${m365Group.items.join(', ')}` : '',
-          powerGroup ? `Power Platform: ${powerGroup.items.join(', ')}` : '',
-        ].filter(Boolean));
+          ...(m365Proj
+            ? [
+                {
+                  text: `${m365Proj.title}: ${m365Proj.description}`,
+                  projectSlug: m365Proj.slug,
+                  projectLabel: `Jump to ${m365Proj.title} card ->`,
+                },
+              ]
+            : []),
+          ...(m365Group ? [{ text: `M365 Admin: ${m365Group.items.join(', ')}` }] : []),
+          ...(powerGroup ? [{ text: `Power Platform: ${powerGroup.items.join(', ')}` }] : []),
+        ]);
       } else if (chip === 'Excel & Automation') {
         const excelGroup = knowledge.skills.find((s) => s.category.includes('Excel'));
-        const autoProject = knowledge.projects.find((p) => p.visualType === 'automation');
+        const autoProject = knowledge.projects.find((p) => p.slug === 'power-platform-excel-automation');
         appendExchange(chip, '[AUTOMATION] Excel & Scripting', [
-          autoProject ? `${autoProject.title}: ${autoProject.description}` : '',
-          excelGroup ? `Excel Capabilities: ${excelGroup.items.join(', ')}` : '',
-        ].filter(Boolean));
+          ...(autoProject
+            ? [
+                {
+                  text: `${autoProject.title}: ${autoProject.description}`,
+                  projectSlug: autoProject.slug,
+                  projectLabel: `Jump to ${autoProject.title} card ->`,
+                },
+              ]
+            : []),
+          ...(excelGroup ? [{ text: `Excel Capabilities: ${excelGroup.items.join(', ')}` }] : []),
+        ]);
       } else if (chip === 'Certifications') {
         appendExchange(
           chip,
           '[CREDENTIALS] Earned Certifications',
-          knowledge.certifications.map(
-            (c) => `${c.badge}: ${c.title} (${c.issuer}) — ${c.status}${c.verifyUrl ? ` · ${c.verifyUrl}` : ''}`
-          )
+          knowledge.certifications.map((c) => ({
+            text: `${c.badge}: ${c.title} (${c.issuer}) — ${c.status}`,
+          }))
         );
       } else if (chip === 'Contact') {
         appendExchange(chip, '[CONTACT] Direct Channels', [
-          `Email: ${knowledge.profile.email}`,
-          ...knowledge.socials.map((s) => `${s.name}: ${s.url}`),
+          { text: `Email: ${knowledge.profile.email}` },
+          ...knowledge.socials.map((s) => ({ text: `${s.name}: ${s.url}` })),
         ]);
       }
     };
 
     const handleSearch = (rawQuery: string) => {
-      const q = rawQuery.trim().toLowerCase();
-      if (!q) return;
+      const normalized = rawQuery.trim().toLowerCase();
+      if (!normalized) return;
 
-      const terms = q.split(/\s+/).filter(Boolean);
-      const hits: Array<{ score: number; label: string }> = [];
+      const rawTerms = normalized
+        .replace(/[^a-z0-9.\-/+\s]/g, ' ')
+        .split(/\s+/)
+        .filter(Boolean);
+      const terms = rawTerms.filter((t) => !STOP_WORDS.has(t));
 
-      const scoreText = (text: string) => {
-        const lower = text.toLowerCase();
-        return terms.reduce((acc, t) => (lower.includes(t) ? acc + 1 : acc), 0);
+      if (!terms.length) {
+        appendExchange(rawQuery, '[NO_PUBLISHED_EVIDENCE] No specific topic detected', [
+          {
+            text: 'No published portfolio evidence matches that phrasing. Try FortiGate, Sophos, Syslog, Wireshark, WinDbg, Entra ID, Intune, Power Automate, Excel Power Query, CCNA, MD-102, or AZ-104.',
+          },
+        ]);
+        return;
+      }
+
+      const hits: Array<{ score: number; item: ReplyItem }> = [];
+
+      const countPhraseOrTokenHits = (haystack: string) => {
+        const lower = haystack.toLowerCase();
+        let count = lower.includes(normalized) ? 2 : 0;
+        for (const t of terms) {
+          if (t.length < 2) continue;
+          if (lower.includes(t)) count += 1;
+        }
+        return count;
       };
 
-      knowledge.certifications.forEach((cert) => {
-        const text = `${cert.title} ${cert.issuer} ${cert.badge} ${cert.status} ${cert.summary}`;
-        const score = scoreText(text);
-        if (score > 0) {
-          hits.push({
-            score: score + 2,
-            label: `[Cert] ${cert.title} (${cert.issuer} · ${cert.status}) — ${cert.summary}`,
-          });
-        }
-      });
-
+      // 1. Rank Projects by Title, Tags, and Explicit Aliases ahead of incidental prose
       knowledge.projects.forEach((proj) => {
-        const text = `${proj.title} ${proj.category} ${proj.description} ${proj.tags.join(' ')}`;
-        const score = scoreText(text);
-        if (score > 0) {
+        const titleHits = countPhraseOrTokenHits(proj.title);
+        const tagHits = proj.tags.reduce((acc, tag) => acc + (countPhraseOrTokenHits(tag) > 0 ? 1 : 0), 0);
+        const aliasHits = proj.aliases.reduce((acc, alias) => {
+          const a = alias.toLowerCase();
+          if (normalized.includes(a) || terms.some((t) => a === t || (t.length >= 3 && a.includes(t)))) {
+            return acc + 1;
+          }
+          return acc;
+        }, 0);
+        const descHits = countPhraseOrTokenHits(proj.description);
+
+        const totalScore = titleHits * 25 + tagHits * 22 + aliasHits * 18 + (titleHits + tagHits + aliasHits > 0 ? descHits * 2 : 0);
+
+        if (totalScore >= 18) {
           hits.push({
-            score: score + 1,
-            label: `[Project] ${proj.title} (${proj.tags.slice(0, 4).join(', ')})`,
+            score: totalScore,
+            item: {
+              text: `[Project] ${proj.title} — ${proj.description}`,
+              projectSlug: proj.slug,
+              projectLabel: `Open "${proj.title}" card ->`,
+            },
           });
         }
       });
 
+      // 2. Rank Certifications
+      knowledge.certifications.forEach((cert) => {
+        const badgeHit = countPhraseOrTokenHits(`${cert.badge} ${cert.id} ${cert.issuer}`);
+        const titleHit = countPhraseOrTokenHits(cert.title);
+        const score = badgeHit * 20 + titleHit * 14;
+        if (score >= 14) {
+          hits.push({
+            score,
+            item: {
+              text: `[Cert] ${cert.title} (${cert.issuer} · ${cert.status}) — ${cert.summary}`,
+            },
+          });
+        }
+      });
+
+      // 3. Rank Explicit Skill Items & Categories
       knowledge.skills.forEach((group) => {
-        const matchedItems = group.items.filter((item) => terms.some((t) => item.toLowerCase().includes(t)));
-        const catScore = scoreText(group.category);
-        if (matchedItems.length > 0 || catScore > 0) {
+        const matchedItems = group.items.filter((item) => {
+          const lowerItem = item.toLowerCase();
+          return terms.some((t) => t.length >= 3 && lowerItem.includes(t));
+        });
+        const catHit = countPhraseOrTokenHits(group.category);
+        const score = matchedItems.length * 12 + catHit * 10;
+        if (score >= 10) {
           const preview = (matchedItems.length > 0 ? matchedItems : group.items.slice(0, 5)).join(', ');
-          hits.push({ score: matchedItems.length + catScore, label: `[Skills · ${group.category}] ${preview}` });
+          hits.push({
+            score,
+            item: { text: `[Skills · ${group.category}] ${preview}` },
+          });
+        }
+      });
+
+      // 4. Rank Approved Experience & Education (strong entity hits only)
+      knowledge.experience.forEach((exp) => {
+        const titleHit = countPhraseOrTokenHits(`${exp.role} ${exp.organization} ${exp.period}`);
+        if (titleHit > 0) {
+          hits.push({
+            score: titleHit * 10,
+            item: { text: `[Experience · ${exp.period}] ${exp.role} at ${exp.organization} — ${exp.summary}` },
+          });
         }
       });
 
       knowledge.education.forEach((edu) => {
-        const text = `${edu.degree} ${edu.institution} ${edu.duration} ${edu.score}`;
-        const score = scoreText(text);
-        if (score > 0) {
-          hits.push({ score, label: `[Education] ${edu.degree} — ${edu.institution} (${edu.score})` });
+        const eduHit = countPhraseOrTokenHits(`${edu.degree} ${edu.institution}`);
+        if (eduHit > 0) {
+          hits.push({
+            score: eduHit * 9,
+            item: { text: `[Education] ${edu.degree} — ${edu.institution} (${edu.duration} · ${edu.score})` },
+          });
         }
       });
 
       knowledge.socials.forEach((social) => {
-        const score = scoreText(`${social.name} ${social.url} ${knowledge.profile.email}`);
-        if (score > 0) {
-          hits.push({ score, label: `[Contact · ${social.name}] ${social.url}` });
+        const contactHit = countPhraseOrTokenHits(`${social.name} ${social.label} contact email cv`);
+        if (contactHit > 0) {
+          hits.push({
+            score: contactHit * 8,
+            item: { text: `[Contact · ${social.name}] ${social.url}` },
+          });
         }
       });
 
       hits.sort((a, b) => b.score - a.score);
-      const top = hits.slice(0, 4).map((h) => h.label);
+      const top = hits.slice(0, 4).map((h) => h.item);
 
       if (top.length > 0) {
-        appendExchange(rawQuery, `[MATCHES: ${top.length}] Grounded Results`, top);
+        appendExchange(rawQuery, `[MATCHES: ${top.length}] Published Portfolio Results`, top);
       } else {
-        appendExchange(rawQuery, '[0 MATCHES] Try another portfolio keyword', [
-          'Try: FortiGate 100F, Sophos XGS 2100, Syslog, Wireshark, WinDbg, Entra ID, Intune, Power Automate, Power Query, CCNA, or AZ-104.',
+        appendExchange(rawQuery, '[NO_PUBLISHED_EVIDENCE] Not documented in portfolio', [
+          {
+            text: `No published portfolio evidence was found for "${rawQuery}". This site covers FortiGate & Sophos firewalls, Linux Syslog/Wireshark/WinDbg log analysis, Microsoft 365 administration, Power Platform/PowerShell, Excel Power Query, and CCNA/MD-102/AZ-104 credentials.`,
+          },
         ]);
       }
     };

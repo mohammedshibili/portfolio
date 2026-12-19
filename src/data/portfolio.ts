@@ -8,7 +8,7 @@ export interface Profile {
   name: string;
   shortName: string;
   title: string;
-  roles: string[];
+  tagline: string;
   location: string;
   email: string;
   bio: string;
@@ -16,13 +16,22 @@ export interface Profile {
 }
 
 export interface Project {
+  slug: string;
   title: string;
   category: string;
   visualType: 'firewall' | 'logs' | 'm365' | 'automation';
   description: string;
   tags: string[];
+  aliases: string[];
   githubUrl?: string;
   liveUrl?: string;
+}
+
+export interface ExperienceItem {
+  period: string;
+  role: string;
+  organization: string;
+  summary: string;
 }
 
 export interface SkillGroup {
@@ -60,12 +69,7 @@ export const profile: Profile = {
   name: 'Mohammed Shibili Basheer',
   shortName: 'M. Shibili',
   title: 'Network Security Engineer',
-  roles: [
-    'FortiGate 100F & Sophos XGS 2100',
-    'Log Analyzer · Syslog · Wireshark · WinDbg',
-    'M365 Admin · Entra ID · Exchange · Intune',
-    'Power Platform · PowerShell · Excel Expert',
-  ],
+  tagline: 'FortiGate & Sophos · Log Diagnostics · M365 · Automation',
   location: 'Dubai, UAE',
   email: 'shibili227@gmail.com',
   bio: 'I harden enterprise firewalls, trace deep network and endpoint logs, administer Microsoft 365 environments, and build Power Platform and Excel automation workflows.',
@@ -78,36 +82,61 @@ export const profile: Profile = {
 
 export const projects: Project[] = [
   {
-    title: 'FortiGate 100F & Sophos XGS 2100',
+    slug: 'firewalls-vpn',
+    title: 'FortiGate & Sophos',
     category: 'Network Defense',
     visualType: 'firewall',
     description:
-      'Administered enterprise perimeter firewalls with HA failover, SD-WAN routing, VLAN segmentation, and SSL/IPsec VPN tunnels.',
-    tags: ['FortiGate 100F', 'Sophos XGS 2100', 'SD-WAN', 'HA', 'SSL / IPsec VPN'],
+      'Administered enterprise FortiGate and Sophos firewalls with HA failover, SD-WAN routing, VLAN segmentation, and SSL/IPsec VPN tunnels.',
+    tags: ['FortiGate', 'Sophos', 'SD-WAN', 'High Availability', 'SSL / IPsec VPN'],
+    aliases: ['fortigate', 'sophos', 'firewall', 'firewalls', 'vpn', 'ssl vpn', 'ipsec', 'sd-wan', 'ha', 'vlan', 'perimeter'],
   },
   {
+    slug: 'log-diagnostics',
     title: 'Deep Log Tracing & Diagnostics',
     category: 'Log Analyzer',
     visualType: 'logs',
     description:
       'Centralized Linux Syslog streams and investigated packet drops and OS crashes with Wireshark and WinDbg.',
-    tags: ['Deep Log Tracing', 'Linux Syslog', 'Wireshark', 'WinDbg', 'RCA'],
+    tags: ['Deep Log Tracing', 'Linux Syslog', 'Wireshark', 'WinDbg', 'Diagnostics'],
+    aliases: ['log', 'logs', 'log tracing', 'log analysis', 'syslog', 'linux syslog', 'wireshark', 'windbg', 'pcap', 'crash dump'],
   },
   {
+    slug: 'm365-endpoint-admin',
     title: 'Microsoft 365 & Endpoint Admin',
     category: 'M365 Admin',
     visualType: 'm365',
     description:
       'Managed Entra ID identity, Exchange Online, Microsoft Intune compliance policies, Conditional Access, and Windows 365.',
     tags: ['Entra ID', 'Exchange Online', 'Intune', 'Windows 365', 'Conditional Access'],
+    aliases: ['m365', 'microsoft 365', 'entra', 'entra id', 'exchange', 'exchange online', 'intune', 'windows 365', 'conditional access', 'endpoint', 'iam'],
   },
   {
+    slug: 'power-platform-excel-automation',
     title: 'Power Platform & Excel Automation',
     category: 'Automation & Excel',
     visualType: 'automation',
     description:
       'Built automated ITSM flows, PowerShell utilities, and Excel Power Query pipelines with advanced operational formulas.',
     tags: ['Power Automate', 'Power Apps', 'PowerShell', 'Excel Power Query', 'Formulas'],
+    aliases: ['power platform', 'power automate', 'power apps', 'powershell', 'excel', 'power query', 'formulas', 'automation', 'sharepoint', 'itsm'],
+  },
+];
+
+export const experience: ExperienceItem[] = [
+  {
+    period: 'SEP 2024 – NOV 2026',
+    role: 'Network Engineer',
+    organization: 'Red Road Health Solutions',
+    summary:
+      'Managed network security and supported cloud infrastructure, operational monitoring, and endpoint administration.',
+  },
+  {
+    period: 'JUL – NOV 2023',
+    role: 'Network Engineer Trainee',
+    organization: 'Emigo Network Experts',
+    summary:
+      'Worked with Cisco routing and switching, firewalls, and Microsoft cloud administration.',
   },
 ];
 
@@ -115,8 +144,7 @@ export const skills: SkillGroup[] = [
   {
     category: 'Network & Firewalls',
     items: [
-      'FortiGate 100F',
-      'Sophos XGS 2100',
+      'FortiGate & Sophos',
       'SD-WAN & HA Failover',
       'SSL / IPsec VPN',
       'VLAN Segmentation',

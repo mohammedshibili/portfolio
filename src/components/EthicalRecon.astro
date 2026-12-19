@@ -1,4 +1,15 @@
 ---
+const initialRows = [
+  { id: 'ip', label: 'Public IP (Sample)', value: '203.0.113.42 (Sample)', bold: true, accent: false },
+  { id: 'isp', label: 'ISP / ASN (Sample)', value: 'Example Transit · AS64512 (Sample)', bold: false, accent: false },
+  { id: 'geo', label: 'City / Country (Sample)', value: 'Sample City, Demo Region', bold: false, accent: false },
+  { id: 'browser', label: 'Browser & Engine (Local)', value: 'Detecting local browser...', bold: false, accent: false },
+  { id: 'os', label: 'OS / Platform (Local)', value: 'Detecting local platform...', bold: false, accent: false },
+  { id: 'time', label: 'Time Zone & Clock (Local)', value: 'Detecting local clock...', bold: false, accent: false },
+  { id: 'screen', label: 'Screen & Color Depth (Local)', value: 'Detecting display...', bold: false, accent: false },
+  { id: 'gpu', label: 'WebGL GPU (Local)', value: 'Detecting renderer...', bold: false, accent: false, truncate: true },
+  { id: 'conn', label: 'Connection Hint (Local)', value: 'Detecting hint...', bold: true, accent: true },
+];
 ---
 
 <article
@@ -17,13 +28,13 @@
           <span class="h-2.5 w-2.5 rounded-full bg-[#2563EB] dark:bg-[#38BDF8]"></span>
         </span>
         <h3 id="recon-heading" class="truncate font-mono text-xs font-bold tracking-wide text-[#0F172A] dark:text-[#F8FAFC]">
-          ethical-recon.sh
+          ethical-recon.sh <span class="font-normal text-[#475569] dark:text-slate-400">(Sample + Local)</span>
         </h3>
       </div>
 
       <div class="flex items-center gap-2">
         <span class="hidden rounded-full border border-blue-200/80 bg-blue-50/90 px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#1D4ED8] sm:inline-flex dark:border-sky-400/25 dark:bg-sky-400/10 dark:text-[#38BDF8]">
-          Client-side only &middot; Nothing logged
+          Sample IP &middot; Local browser details
         </span>
         <button
           id="recon-rescan-btn"
@@ -35,63 +46,46 @@
       </div>
     </div>
 
-    <!-- Command Header & Privacy Badge (mobile visible) -->
+    <!-- Command Header & Sample Notice -->
     <div class="px-5 pt-4 sm:px-6">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <p class="font-mono text-xs font-medium text-[#2563EB] dark:text-[#38BDF8]">
-          $ ./ethical-recon.sh --passive --inspect
+          $ ./ethical-recon.sh --local-only
         </p>
         <span class="inline-flex rounded-full border border-blue-200/80 bg-blue-50/90 px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#1D4ED8] sm:hidden dark:border-sky-400/25 dark:bg-sky-400/10 dark:text-[#38BDF8]">
-          Client-side only &middot; Nothing logged
+          Sample IP &middot; Local browser details
         </span>
       </div>
 
-      <!-- Staggered Telemetry Lines -->
+      <!-- Stable <dt> labels; screen readers read ONLY static .sr-only final value while visual span cycles terminal glyphs -->
       <dl id="recon-rows" class="mt-4 divide-y divide-slate-200/75 font-mono text-xs dark:divide-slate-800/80">
-        <div data-recon-row class="flex flex-wrap items-baseline justify-between gap-2 py-2.5">
-          <dt class="text-slate-500 dark:text-slate-400">Public IP</dt>
-          <dd id="recon-ip" class="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">Resolving...</dd>
-        </div>
-        <div data-recon-row class="flex flex-wrap items-baseline justify-between gap-2 py-2.5">
-          <dt class="text-slate-500 dark:text-slate-400">ISP / ASN</dt>
-          <dd id="recon-isp" class="text-right font-medium text-[#0F172A] dark:text-[#F8FAFC]">Resolving...</dd>
-        </div>
-        <div data-recon-row class="flex flex-wrap items-baseline justify-between gap-2 py-2.5">
-          <dt class="text-slate-500 dark:text-slate-400">City / Country</dt>
-          <dd id="recon-geo" class="text-right font-medium text-[#0F172A] dark:text-[#F8FAFC]">Resolving...</dd>
-        </div>
-        <div data-recon-row class="flex flex-wrap items-baseline justify-between gap-2 py-2.5">
-          <dt class="text-slate-500 dark:text-slate-400">Browser &amp; Engine</dt>
-          <dd id="recon-browser" class="text-right font-medium text-[#0F172A] dark:text-[#F8FAFC]">Inspecting...</dd>
-        </div>
-        <div data-recon-row class="flex flex-wrap items-baseline justify-between gap-2 py-2.5">
-          <dt class="text-slate-500 dark:text-slate-400">OS / Platform</dt>
-          <dd id="recon-os" class="text-right font-medium text-[#0F172A] dark:text-[#F8FAFC]">Inspecting...</dd>
-        </div>
-        <div data-recon-row class="flex flex-wrap items-baseline justify-between gap-2 py-2.5">
-          <dt class="text-slate-500 dark:text-slate-400">Time Zone &amp; Local Time</dt>
-          <dd id="recon-time" class="text-right font-medium text-[#0F172A] dark:text-[#F8FAFC]">Inspecting...</dd>
-        </div>
-        <div data-recon-row class="flex flex-wrap items-baseline justify-between gap-2 py-2.5">
-          <dt class="text-slate-500 dark:text-slate-400">Screen &amp; Color Depth</dt>
-          <dd id="recon-screen" class="text-right font-medium text-[#0F172A] dark:text-[#F8FAFC]">Inspecting...</dd>
-        </div>
-        <div data-recon-row class="flex flex-wrap items-baseline justify-between gap-2 py-2.5">
-          <dt class="text-slate-500 dark:text-slate-400">WebGL GPU Renderer</dt>
-          <dd id="recon-gpu" class="max-w-[16rem] truncate text-right font-medium text-[#0F172A] sm:max-w-xs dark:text-[#F8FAFC]">
-            Inspecting...
-          </dd>
-        </div>
-        <div data-recon-row class="flex flex-wrap items-baseline justify-between gap-2 py-2.5">
-          <dt class="text-slate-500 dark:text-slate-400">Connection Type</dt>
-          <dd id="recon-conn" class="text-right font-semibold text-[#2563EB] dark:text-[#38BDF8]">Inspecting...</dd>
-        </div>
+        {
+          initialRows.map((row) => (
+            <div data-recon-row class="flex flex-wrap items-baseline justify-between gap-2 py-2.5">
+              <dt class="text-[#475569] dark:text-slate-400">{row.label}</dt>
+              <dd
+                id={`recon-${row.id}`}
+                class:list={[
+                  'text-right',
+                  row.bold ? 'font-semibold' : 'font-medium',
+                  row.accent ? 'text-[#2563EB] dark:text-[#38BDF8]' : 'text-[#0F172A] dark:text-[#F8FAFC]',
+                  row.truncate && 'max-w-[16rem] truncate sm:max-w-xs',
+                ]}
+              >
+                <span class="sr-only" data-recon-sr>{row.value}</span>
+                <span aria-hidden="true" data-recon-visual>{row.value}</span>
+              </dd>
+            </div>
+          ))
+        }
       </dl>
     </div>
   </div>
 
-  <div class="border-t border-slate-200/80 bg-[#F1F5F9]/60 px-5 py-3 font-mono text-[11px] text-slate-600 sm:px-6 dark:border-slate-800 dark:bg-[#0B1220]/70 dark:text-slate-400">
-    <span id="recon-status" aria-live="polite">&gt; PASSIVE RECON COMPLETE &middot; ZERO SERVER STORAGE</span>
+  <div class="border-t border-slate-200/80 bg-[#F1F5F9]/60 px-5 py-3 font-mono text-[11px] text-[#475569] sm:px-6 dark:border-slate-800 dark:bg-[#0B1220]/70 dark:text-slate-400">
+    <span id="recon-status" aria-live="polite">
+      &gt; ZERO EXTERNAL IP LOOKUPS &middot; NETWORK ROWS ARE SAMPLE DATA
+    </span>
   </div>
 </article>
 
@@ -101,20 +95,20 @@
 
   gsap.registerPlugin(ScrollTrigger);
 
-  const reconIp = document.getElementById('recon-ip');
-  const reconIsp = document.getElementById('recon-isp');
-  const reconGeo = document.getElementById('recon-geo');
-  const reconBrowser = document.getElementById('recon-browser');
-  const reconOs = document.getElementById('recon-os');
-  const reconTime = document.getElementById('recon-time');
-  const reconScreen = document.getElementById('recon-screen');
-  const reconGpu = document.getElementById('recon-gpu');
-  const reconConn = document.getElementById('recon-conn');
+  const reconCard = document.getElementById('ethical-recon');
   const reconStatus = document.getElementById('recon-status');
   const rescanBtn = document.getElementById('recon-rescan-btn');
-  const reconCard = document.getElementById('ethical-recon');
-
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const GLYPHS = '0123456789ABCDEF#%&*+-/:=_<>@';
+  const activeTimers: number[] = [];
+
+  const clearScrambleTimers = () => {
+    while (activeTimers.length) {
+      const t = activeTimers.pop();
+      if (t !== undefined) window.clearTimeout(t);
+    }
+  };
 
   const detectBrowserEngine = () => {
     const ua = navigator.userAgent;
@@ -152,26 +146,14 @@
     }
   };
 
-  const populateLocalTelemetry = () => {
-    if (reconBrowser) reconBrowser.textContent = detectBrowserEngine();
-    if (reconOs) reconOs.textContent = detectOS();
-
+  const getRowValues = (): Array<[string, string]> => {
+    let timeStr = '';
     try {
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local';
       const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      if (reconTime) reconTime.textContent = `${tz} · ${now}`;
+      timeStr = `${tz} · ${now}`;
     } catch {
-      if (reconTime) reconTime.textContent = new Date().toLocaleTimeString();
-    }
-
-    if (reconScreen) {
-      reconScreen.textContent = `${window.screen.width}×${window.screen.height} · ${window.screen.colorDepth}-bit`;
-    }
-
-    if (reconGpu) {
-      const gpu = detectGPU();
-      reconGpu.textContent = gpu;
-      reconGpu.title = gpu;
+      timeStr = new Date().toLocaleTimeString();
     }
 
     interface ConnApi {
@@ -180,112 +162,104 @@
       rtt?: number;
     }
     const conn = (navigator as Navigator & { connection?: ConnApi }).connection;
-    if (reconConn) {
-      if (conn && (conn.effectiveType || typeof conn.downlink === 'number')) {
-        const parts = [
-          conn.effectiveType ? conn.effectiveType.toUpperCase() : '',
-          typeof conn.downlink === 'number' ? `${conn.downlink} Mbps` : '',
-          typeof conn.rtt === 'number' ? `${conn.rtt}ms` : '',
-        ].filter(Boolean);
-        reconConn.textContent = parts.join(' · ');
-      } else {
-        reconConn.textContent = navigator.onLine ? 'Online (Standard API)' : 'Offline';
-      }
+    let connStr = navigator.onLine ? 'Online (Standard API)' : 'Offline';
+    if (conn && (conn.effectiveType || typeof conn.downlink === 'number')) {
+      const parts = [
+        conn.effectiveType ? conn.effectiveType.toUpperCase() : '',
+        typeof conn.downlink === 'number' ? `${conn.downlink} Mbps` : '',
+        typeof conn.rtt === 'number' ? `${conn.rtt}ms` : '',
+      ].filter(Boolean);
+      if (parts.length) connStr = parts.join(' · ');
     }
+
+    return [
+      ['recon-ip', '203.0.113.42 (Sample)'],
+      ['recon-isp', 'Example Transit · AS64512 (Sample)'],
+      ['recon-geo', 'Sample City, Demo Region'],
+      ['recon-browser', detectBrowserEngine()],
+      ['recon-os', detectOS()],
+      ['recon-time', timeStr],
+      ['recon-screen', `${window.screen.width}×${window.screen.height} · ${window.screen.colorDepth}-bit`],
+      ['recon-gpu', detectGPU()],
+      ['recon-conn', connStr],
+    ];
   };
 
-  const fetchIpTelemetry = async () => {
-    if (reconIp) reconIp.textContent = 'Resolving...';
-    if (reconIsp) reconIsp.textContent = 'Resolving...';
-    if (reconGeo) reconGeo.textContent = 'Resolving...';
+  const scrambleVisualText = (el: HTMLElement, targetText: string, delayMs: number) => {
+    const len = targetText.length;
+    const totalFrames = 10;
+    const frameIntervalMs = 26;
 
-    const tryEndpoint = async (url: string, timeoutMs: number) => {
-      const ctrl = new AbortController();
-      const timer = window.setTimeout(() => ctrl.abort(), timeoutMs);
-      try {
-        const res = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
-        if (!res.ok) throw new Error('HTTP error');
-        return await res.json();
-      } finally {
-        window.clearTimeout(timer);
-      }
-    };
+    const startTimer = window.setTimeout(() => {
+      let frame = 0;
+      const tick = () => {
+        frame += 1;
+        const resolvedCount = Math.floor((frame / totalFrames) * len);
+        let out = '';
+        for (let i = 0; i < len; i += 1) {
+          const ch = targetText[i];
+          if (i < resolvedCount || ch === ' ') {
+            out += ch;
+          } else {
+            out += GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+          }
+        }
+        el.textContent = out;
 
-    try {
-      const d = (await tryEndpoint('https://ipwho.is/', 3800)) as {
-        success?: boolean;
-        ip?: string;
-        city?: string;
-        country?: string;
-        connection?: { isp?: string; asn?: number | string };
+        if (frame < totalFrames) {
+          const nextTimer = window.setTimeout(tick, frameIntervalMs);
+          activeTimers.push(nextTimer);
+        } else {
+          el.textContent = targetText;
+        }
       };
-      if (d.success === false || !d.ip) throw new Error('Invalid ipwho payload');
-      if (reconIp) reconIp.textContent = d.ip;
-      const ispParts = [d.connection?.isp, d.connection?.asn ? `AS${d.connection.asn}` : ''].filter(Boolean);
-      if (reconIsp) reconIsp.textContent = ispParts.join(' · ') || 'Unavailable';
-      if (reconGeo) reconGeo.textContent = [d.city, d.country].filter(Boolean).join(', ') || 'Unavailable';
-      if (reconStatus) reconStatus.textContent = '> PASSIVE RECON COMPLETE · ZERO SERVER STORAGE';
-    } catch {
-      try {
-        const d2 = (await tryEndpoint('https://ipapi.co/json/', 3800)) as {
-          ip?: string;
-          org?: string;
-          asn?: string;
-          city?: string;
-          country_name?: string;
-        };
-        if (!d2.ip) throw new Error('Invalid ipapi payload');
-        if (reconIp) reconIp.textContent = d2.ip;
-        if (reconIsp) reconIsp.textContent = [d2.org, d2.asn].filter(Boolean).join(' · ') || 'Unavailable';
-        if (reconGeo) reconGeo.textContent = [d2.city, d2.country_name].filter(Boolean).join(', ') || 'Unavailable';
-        if (reconStatus) reconStatus.textContent = '> PASSIVE RECON COMPLETE · ZERO SERVER STORAGE';
-      } catch {
-        if (reconIp) reconIp.textContent = 'Blocked / Local';
-        if (reconIsp) reconIsp.textContent = 'Privacy / Offline Fallback';
-        if (reconGeo) reconGeo.textContent = 'Client Locale Only';
-        if (reconStatus) reconStatus.textContent = '> FALLBACK MODE · IP LOOKUP BLOCKED BY CLIENT/NETWORK';
+      tick();
+    }, delayMs);
+
+    activeTimers.push(startTimer);
+  };
+
+  // Purely visual + local inspection — zero outbound lookups or network scans
+  const runRecon = (animateScramble: boolean) => {
+    clearScrambleTimers();
+    const pairs = getRowValues();
+
+    pairs.forEach(([rowId, finalText], idx) => {
+      const dd = document.getElementById(rowId);
+      if (!dd) return;
+      const srEl = dd.querySelector<HTMLElement>('[data-recon-sr]');
+      const visEl = dd.querySelector<HTMLElement>('[data-recon-visual]');
+
+      // Screen readers only ever hold the static final text (no intermediate glyph updates)
+      if (srEl) srEl.textContent = finalText;
+      if (rowId === 'recon-gpu') dd.title = finalText;
+
+      if (visEl) {
+        if (animateScramble && !prefersReducedMotion) {
+          scrambleVisualText(visEl, finalText, idx * 75);
+        } else {
+          visEl.textContent = finalText;
+        }
       }
-    }
+    });
   };
 
-  const animateRows = () => {
-    if (prefersReducedMotion) return;
-    const rows = gsap.utils.toArray<HTMLElement>('[data-recon-row]');
-    if (!rows.length) return;
-    gsap.fromTo(
-      rows,
-      { y: 10, opacity: 0 },
-      {
-        y: 0,
-        opacity: 1,
-        duration: 0.34,
-        stagger: 0.05,
-        ease: 'power2.out',
-        clearProps: 'transform,opacity',
-      }
-    );
-  };
+  // Populate final readable local values immediately in the DOM for AT & before scroll trigger
+  runRecon(false);
 
-  const runRecon = (withRowAnimation: boolean) => {
-    populateLocalTelemetry();
-    if (withRowAnimation) animateRows();
-    void fetchIpTelemetry();
-  };
-
-  // Run local + public recon gracefully when section enters viewport (or immediately on reduced motion)
   if (reconCard && !prefersReducedMotion) {
     ScrollTrigger.create({
       trigger: reconCard,
-      start: 'top 88%',
+      start: 'top 86%',
       once: true,
       onEnter: () => runRecon(true),
     });
-  } else {
-    runRecon(false);
   }
 
   rescanBtn?.addEventListener('click', () => {
-    if (reconStatus) reconStatus.textContent = '> RE-SCANNING CLIENT & NETWORK TELEMETRY...';
+    if (reconStatus) {
+      reconStatus.textContent = '> LOCAL TELEMETRY REPLAYED · NO EXTERNAL REQUESTS SENT';
+    }
     runRecon(true);
   });
 </script>

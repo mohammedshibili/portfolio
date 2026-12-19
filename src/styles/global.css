@@ -15,7 +15,7 @@
   --surface: #ffffff;
   --surface-elevated: #f1f5f9;
   --fg: #0f172a;
-  --muted: #475569;
+  --muted: #334155;
   --accent: #2563eb;
   --accent-hover: #1d4ed8;
   --accent-glow: rgba(37, 99, 235, 0.35);
@@ -29,7 +29,7 @@
   --surface: #0f172a;
   --surface-elevated: #0b1220;
   --fg: #f8fafc;
-  --muted: #94a3b8;
+  --muted: #cbd5e1;
   --accent: #38bdf8;
   --accent-hover: #7dd3fc;
   --accent-glow: rgba(56, 189, 248, 0.5);
@@ -122,7 +122,7 @@
 }
 
 .topbar.is-scrolled {
-  background-color: rgba(248, 250, 252, 0.86);
+  background-color: rgba(248, 250, 252, 0.88);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-bottom-color: rgba(15, 23, 42, 0.08);
@@ -130,7 +130,7 @@
 }
 
 .dark .topbar.is-scrolled {
-  background-color: rgba(9, 13, 22, 0.86);
+  background-color: rgba(9, 13, 22, 0.88);
   border-bottom-color: rgba(148, 163, 184, 0.14);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04);
 }
@@ -184,6 +184,103 @@
   );
 }
 
+/* 3-second initial Home intro choreography (skips cleanly for reduced motion / hash links / no-JS) */
+.hero-intro-backdrop,
+.hero-intro-greeting {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.55s;
+}
+
+.hero-chrome-fade {
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.intro-pending .hero-intro-backdrop {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
+}
+
+html.intro-pending .hero-intro-greeting {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
+}
+
+html.intro-pending #site-header,
+html.intro-pending .hero-chrome-fade {
+  opacity: 0;
+  pointer-events: none;
+}
+
+html.intro-pending .topbar {
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Soft left-to-right ink reveal for supplied signature photo or temporary readable text fallback */
+@keyframes sig-soft-wipe {
+  0% {
+    opacity: 0.15;
+    -webkit-mask-position: 100% 0%;
+    mask-position: 100% 0%;
+  }
+  100% {
+    opacity: 1;
+    -webkit-mask-position: 0% 0%;
+    mask-position: 0% 0%;
+  }
+}
+
+.sig-reveal-target {
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 44%, rgba(0, 0, 0, 0) 56%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 44%, rgba(0, 0, 0, 0) 56%);
+  -webkit-mask-size: 240% 100%;
+  mask-size: 240% 100%;
+  -webkit-mask-position: 0% 0%;
+  mask-position: 0% 0%;
+}
+
+.sig-reveal-target.is-writing {
+  animation: sig-soft-wipe 1.3s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.hero-sig-btn {
+  transform: rotate(0deg);
+}
+
+@media (min-width: 640px) {
+  .hero-sig-btn {
+    transform: rotate(-5deg);
+  }
+}
+
+/* Reference-inspired 6-bar equalizer in hero footer */
+@keyframes sound-beat {
+  0% {
+    transform: scaleY(0.4);
+  }
+  100% {
+    transform: scaleY(1.45);
+  }
+}
+
+.hero-sound .sound-bar {
+  transform-origin: center center;
+  transition: background-color 0.2s ease;
+}
+
+.hero-sound[aria-pressed='true'] .sound-bar {
+  animation: sound-beat 0.8s ease-in-out var(--bar-delay, 0s) infinite alternate;
+}
+
 /* Floating orbital icons around Hero stage */
 @keyframes hero-orbit {
   0%,
@@ -231,17 +328,6 @@
   stroke-dasharray: 260;
   stroke-dashoffset: 260;
   animation: write-stroke 1.8s cubic-bezier(0.22, 1, 0.36, 1) 0.55s forwards;
-}
-
-/* Interactive 3D perspective ring spin inside wordmark */
-@keyframes core-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.hero-core-ring {
-  animation: core-spin 14s linear infinite;
 }
 
 /* Idle float for 3D carousel cards */
@@ -386,9 +472,23 @@
   .hero-orbiter,
   .scroll-wheel-dot,
   .sig-stroke,
-  .hero-core-ring,
-  .floating-page {
+  .floating-page,
+  .sig-reveal-target.is-writing,
+  .hero-sound[aria-pressed='true'] .sound-bar {
     animation: none !important;
+  }
+  html.intro-pending #site-header,
+  html.intro-pending .hero-chrome-fade {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+  html.intro-pending .hero-intro-backdrop,
+  html.intro-pending .hero-intro-greeting {
+    display: none !important;
+  }
+  .sig-reveal-target {
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
   }
   .sig-stroke {
     stroke-dashoffset: 0;

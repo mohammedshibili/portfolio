@@ -34,7 +34,7 @@ import { skills } from '../data/portfolio';
           Firewalls &amp; deep log tracing.
         </h3>
         <p class="mt-4 text-sm leading-relaxed text-[#475569] sm:text-base dark:text-[#94A3B8]">
-          Hands-on perimeter administration across <strong class="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">FortiGate 100F</strong> and <strong class="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">Sophos XGS 2100</strong>, paired with packet-level inspection and crash diagnostics in <strong class="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">Linux Syslog, Wireshark, and WinDbg</strong>.
+          Hands-on perimeter administration across <strong class="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">FortiGate &amp; Sophos</strong> firewalls, paired with packet-level inspection and crash diagnostics in <strong class="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">Linux Syslog, Wireshark, and WinDbg</strong>.
         </p>
 
         <div class="mt-6 flex flex-wrap gap-3">
@@ -67,7 +67,7 @@ import { skills } from '../data/portfolio';
               aria-selected="true"
               class="cursor-pointer rounded-full border border-slate-200 bg-[#F1F5F9] px-3 py-1 font-mono text-[11px] font-semibold text-slate-700 transition-colors aria-selected:border-[#2563EB] aria-selected:bg-[#2563EB] aria-selected:text-white dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-300 dark:aria-selected:border-[#38BDF8] dark:aria-selected:bg-[#38BDF8] dark:aria-selected:text-[#090D16]"
             >
-              FortiGate 100F
+              FortiGate
             </button>
             <button
               type="button"
@@ -75,7 +75,7 @@ import { skills } from '../data/portfolio';
               aria-selected="false"
               class="cursor-pointer rounded-full border border-slate-200 bg-[#F1F5F9] px-3 py-1 font-mono text-[11px] font-semibold text-slate-700 transition-colors aria-selected:border-[#2563EB] aria-selected:bg-[#2563EB] aria-selected:text-white dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-300 dark:aria-selected:border-[#38BDF8] dark:aria-selected:bg-[#38BDF8] dark:aria-selected:text-[#090D16]"
             >
-              Sophos XGS 2100
+              Sophos
             </button>
             <button
               type="button"
@@ -94,7 +94,7 @@ import { skills } from '../data/portfolio';
               PERIMETER FIREWALL &middot; HA CLUSTER
             </p>
             <p class="mt-1.5 text-sm font-semibold text-[#0F172A] dark:text-[#F8FAFC]" data-trace-title>
-              FortiGate 100F SD-WAN &amp; IPsec/SSL VPN Operations
+              FortiGate SD-WAN &amp; IPsec/SSL VPN Operations
             </p>
             <p class="mt-1 text-slate-600 dark:text-slate-400" data-trace-detail>
               Active-passive failover governance, VLAN policy audits, and NAT/session state tracing.
@@ -239,7 +239,7 @@ import { skills } from '../data/portfolio';
   const tracePresets: Record<string, { stage: string; title: string; detail: string; m1: string; m2: string; m3: string }> = {
     fortigate: {
       stage: 'PERIMETER FIREWALL · HA CLUSTER',
-      title: 'FortiGate 100F SD-WAN & IPsec/SSL VPN Operations',
+      title: 'FortiGate SD-WAN & IPsec/SSL VPN Operations',
       detail: 'Active-passive failover governance, VLAN policy audits, and NAT/session state tracing.',
       m1: 'L3–L7',
       m2: 'Syslog',
@@ -247,9 +247,9 @@ import { skills } from '../data/portfolio';
     },
     sophos: {
       stage: 'GATEWAY SECURITY · MULTI-SITE VPN',
-      title: 'Sophos XGS 2100 Policy & Tunnel Enforcement',
+      title: 'Sophos Policy & Tunnel Enforcement',
       detail: 'Zone segmentation, SSL/IPsec tunnel troubleshooting, and firewall rule hygiene.',
-      m1: 'XGS 2100',
+      m1: 'Sophos',
       m2: 'IPsec',
       m3: 'Zero-Drop',
     },

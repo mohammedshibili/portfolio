@@ -9,10 +9,10 @@
 >
   <div>
     <!-- Card Header -->
-    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 pb-4 dark:border-slate-800">
+    <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200/80 pb-4 dark:border-slate-800">
       <div class="min-w-0">
         <p class="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#2563EB] dark:text-[#38BDF8]">
-          SPEEDTEST.NET STYLE &middot; CLIENT PROBE
+          ON-DEMAND SPEED TEST &middot; STARTS ONLY ON GO
         </p>
         <h3
           id="speedtest-heading"
@@ -20,17 +20,32 @@
         >
           Internet Speed Tester
         </h3>
+        <p class="mt-1 font-mono text-[11px] text-slate-500 dark:text-slate-400">
+          Consumes live data (&ge;10s sustained download, 500 MB data cap, 22s timeout).
+        </p>
       </div>
 
-      <button
-        id="speedtest-go"
-        type="button"
-        aria-label="Run Speed Test"
-        class="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full bg-[#2563EB] px-5 py-2 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#1D4ED8] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#38BDF8] dark:text-[#090D16] dark:hover:bg-[#7DD3FC] dark:focus-visible:ring-[#38BDF8] dark:focus-visible:ring-offset-[#0F172A]"
-      >
-        <span aria-hidden="true" class="h-2 w-2 rounded-full bg-white dark:bg-[#090D16]"></span>
-        <span id="speedtest-btn-label">Go</span>
-      </button>
+      <div class="flex shrink-0 items-center gap-2">
+        <button
+          id="speedtest-cancel"
+          type="button"
+          hidden
+          aria-label="Cancel Speed Test"
+          class="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-rose-300 bg-rose-50 px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-rose-700 transition-colors hover:bg-rose-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-rose-500 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20"
+        >
+          Cancel
+        </button>
+
+        <button
+          id="speedtest-go"
+          type="button"
+          aria-label="Run Speed Test"
+          class="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full bg-[#2563EB] px-5 py-2 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#1D4ED8] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#38BDF8] dark:text-[#090D16] dark:hover:bg-[#7DD3FC] dark:focus-visible:ring-[#38BDF8] dark:focus-visible:ring-offset-[#0F172A]"
+        >
+          <span aria-hidden="true" class="h-2 w-2 rounded-full bg-white dark:bg-[#090D16]"></span>
+          <span id="speedtest-btn-label">Go</span>
+        </button>
+      </div>
     </div>
 
     <!-- Radial Speedometer Gauge + Live Readout -->
@@ -45,7 +60,6 @@
             </linearGradient>
           </defs>
 
-          <!-- Background 240-deg track (radius 74 -> circumference 464.96; 240deg = 309.97) -->
           <circle
             cx="100"
             cy="96"
@@ -58,7 +72,6 @@
             transform="rotate(150 100 96)"
           />
 
-          <!-- Animated active throughput arc -->
           <circle
             id="speed-arc-fill"
             cx="100"
@@ -72,7 +85,6 @@
             transform="rotate(150 100 96)"
           />
 
-          <!-- Subtle scale tick marks -->
           <text x="26" y="148" font-size="9" class="fill-slate-400 font-mono">0</text>
           <text x="95" y="16" text-anchor="middle" font-size="9" class="fill-slate-400 font-mono">250</text>
           <text x="174" y="148" text-anchor="end" font-size="9" class="fill-slate-400 font-mono">500+</text>
@@ -127,6 +139,12 @@
           >
             -- Mbps
           </span>
+          <span
+            id="speed-result-state"
+            class="mt-0.5 block font-mono text-[10px] font-medium text-slate-500 dark:text-slate-400"
+          >
+            Not yet measured
+          </span>
         </div>
       </div>
     </div>
@@ -135,9 +153,9 @@
     <div class="mt-5 rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-3.5 dark:border-slate-800 dark:bg-[#090D16]">
       <div class="mb-2 flex items-center justify-between gap-2 font-mono text-[11px]">
         <span id="speed-status-text" aria-live="polite" class="font-medium text-slate-600 dark:text-slate-300">
-          Ready &middot; Click Go to measure Ping, Jitter &amp; Download
+          Ready &middot; Select Go to run latency probes &amp; &ge;10s download test
         </span>
-        <span id="speed-progress-pct" class="tabular-nums text-[#2563EB] dark:text-[#38BDF8]">0%</span>
+        <span id="speed-progress-pct" class="shrink-0 tabular-nums text-[#2563EB] dark:text-[#38BDF8]">0%</span>
       </div>
 
       <canvas
@@ -157,19 +175,21 @@
 
   <!-- Browser Connection Hint Footer -->
   <div class="mt-4 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-slate-500 dark:text-slate-400">
-    <span id="speed-conn-hint">Link hint: inspecting navigator.connection...</span>
-    <span>Cloudflare edge / fallback</span>
+    <span id="speed-conn-hint">Browser link hint (unmeasured): Standard client API</span>
+    <span>Cloudflare edge (__down)</span>
   </div>
 </article>
 
 <script>
   const goBtn = document.getElementById('speedtest-go') as HTMLButtonElement | null;
+  const cancelBtn = document.getElementById('speedtest-cancel') as HTMLButtonElement | null;
   const btnLabel = document.getElementById('speedtest-btn-label');
   const arcFill = document.getElementById('speed-arc-fill');
   const mbpsEl = document.getElementById('speed-mbps-value');
   const pingEl = document.getElementById('speed-ping-value');
   const jitterEl = document.getElementById('speed-jitter-value');
   const dlSummaryEl = document.getElementById('speed-dl-summary');
+  const resultStateEl = document.getElementById('speed-result-state');
   const statusEl = document.getElementById('speed-status-text');
   const pctEl = document.getElementById('speed-progress-pct');
   const progressBar = document.getElementById('speed-progress-bar');
@@ -192,11 +212,17 @@
         typeof netInfo.rtt === 'number' ? `~${netInfo.rtt}ms RTT` : '',
         typeof netInfo.downlink === 'number' ? `~${netInfo.downlink} Mbps cap` : '',
       ].filter(Boolean);
-      connHintEl.textContent = `Browser Link: ${parts.join(' · ')}`;
+      connHintEl.textContent = `Browser link hint (unmeasured): ${parts.join(' · ')}`;
     } else {
-      connHintEl.textContent = 'Browser Link: Standard client API';
+      connHintEl.textContent = 'Browser link hint (unmeasured): Standard client API';
     }
   }
+
+  const MIN_SAMPLE_MS = 10_000;
+  const TARGET_SAMPLE_MS = 10_400;
+  const DATA_CAP_BYTES = 500_000_000; // 500 MB cap
+  const HARD_TIMEOUT_MS = 22_000; // 22s hard abort timeout for download stage
+  const CHUNK_BYTES = 10_000_000; // 10 MB per Cloudflare chunk (within Cloudflare limits)
 
   const MAX_ARC = 310;
   let displayedMbps = 0;
@@ -283,48 +309,70 @@
   window.addEventListener('resize', drawWaveform, { passive: true });
   window.addEventListener('portfolio-theme-change', drawWaveform);
 
-  const probeTiming = async (url: string, timeoutMs: number): Promise<number> => {
+  let activeAbort: AbortController | null = null;
+  let userCancelled = false;
+
+  cancelBtn?.addEventListener('click', () => {
+    if (!activeAbort) return;
+    userCancelled = true;
+    activeAbort.abort();
+  });
+
+  const linkAbort = (parent: AbortSignal, timeoutMs: number) => {
     const ctrl = new AbortController();
+    const onParentAbort = () => ctrl.abort();
+    parent.addEventListener('abort', onParentAbort, { once: true });
     const timer = window.setTimeout(() => ctrl.abort(), timeoutMs);
-    const t0 = performance.now();
-    try {
-      await fetch(url, { cache: 'no-store', mode: 'cors', signal: ctrl.signal });
-      return performance.now() - t0;
-    } finally {
-      window.clearTimeout(timer);
-    }
+    return {
+      signal: ctrl.signal,
+      ctrl,
+      cleanup: () => {
+        window.clearTimeout(timer);
+        parent.removeEventListener('abort', onParentAbort);
+      },
+    };
   };
 
   goBtn?.addEventListener('click', async () => {
     if (goBtn.disabled) return;
     goBtn.disabled = true;
+    userCancelled = false;
+    activeAbort = new AbortController();
+    if (cancelBtn) cancelBtn.hidden = false;
     if (btnLabel) btnLabel.textContent = 'Running';
+
     samples.length = 0;
     drawWaveform();
     setSpeedDisplay(0);
-    setProgress(0.05);
-
-    let usedFallback = false;
+    setProgress(0.02);
+    if (dlSummaryEl) dlSummaryEl.textContent = '-- Mbps';
+    if (resultStateEl) resultStateEl.textContent = 'Sampling...';
 
     try {
-      // Stage 1: Ping & Jitter probes
-      if (statusEl) statusEl.textContent = 'Measuring latency & jitter...';
+      // Stage 1: Ping & Jitter measured separately (excluded from 10s download clock)
+      if (statusEl) statusEl.textContent = 'Stage 1/3 · Measuring Ping & Jitter...';
       const rtts: number[] = [];
+      let pingFailed = false;
+
       for (let i = 0; i < 4; i += 1) {
+        if (userCancelled) break;
+        const { signal, cleanup } = linkAbort(activeAbort.signal, 3500);
         try {
-          const url = `https://speed.cloudflare.com/__down?bytes=1024&cb=${Date.now()}-${i}`;
-          const ms = await probeTiming(url, 3200);
-          rtts.push(ms);
+          const t0 = performance.now();
+          const res = await fetch(`https://speed.cloudflare.com/__down?bytes=1024&cb=${Date.now()}-${i}`, {
+            cache: 'no-store',
+            mode: 'cors',
+            signal,
+          });
+          if (!res.ok) throw new Error('Ping failed');
+          await res.arrayBuffer();
+          rtts.push(performance.now() - t0);
         } catch {
-          usedFallback = true;
-          try {
-            const localMs = await probeTiming(`/favicon.svg?cb=${Date.now()}-${i}`, 2000);
-            rtts.push(localMs);
-          } catch {
-            // Skip failed sample.
-          }
+          if (!userCancelled) pingFailed = true;
+        } finally {
+          cleanup();
         }
-        setProgress(0.08 + ((i + 1) / 4) * 0.22);
+        setProgress(0.03 + ((i + 1) / 4) * 0.12);
       }
 
       if (rtts.length > 0) {
@@ -336,98 +384,243 @@
             diffs += Math.abs(rtts[i] - rtts[i - 1]);
           }
           jitter = diffs / (rtts.length - 1);
-        } else if (typeof netInfo?.rtt === 'number') {
-          jitter = Math.max(1, netInfo.rtt * 0.08);
         }
         if (pingEl) pingEl.textContent = `${Math.round(avgPing)} ms`;
         if (jitterEl) jitterEl.textContent = `${jitter.toFixed(1)} ms`;
-      } else if (typeof netInfo?.rtt === 'number') {
-        if (pingEl) pingEl.textContent = `${Math.round(netInfo.rtt)} ms`;
-        if (jitterEl) jitterEl.textContent = `${(netInfo.rtt * 0.1).toFixed(1)} ms`;
       } else {
-        if (pingEl) pingEl.textContent = 'Blocked';
+        if (pingEl) pingEl.textContent = 'Unavailable';
         if (jitterEl) jitterEl.textContent = '-- ms';
       }
 
-      // Stage 2: Uncached 5 MB download throughput probe
-      if (statusEl) statusEl.textContent = 'Streaming download probe (5 MB)...';
-      let finalMbps = 0;
+      if (userCancelled) {
+        if (dlSummaryEl) dlSummaryEl.textContent = 'Test incomplete';
+        if (resultStateEl) resultStateEl.textContent = 'Cancelled';
+        if (statusEl) statusEl.textContent = 'Test incomplete · Cancelled before download stage';
+        setSpeedDisplay(0);
+        return;
+      }
 
-      if (!usedFallback) {
-        const ctrl = new AbortController();
-        const timer = window.setTimeout(() => ctrl.abort(), 12000);
+      if (pingFailed && rtts.length === 0) {
+        if (dlSummaryEl) dlSummaryEl.textContent = 'Test incomplete';
+        if (resultStateEl) resultStateEl.textContent = 'Probe unavailable';
+        if (statusEl) statusEl.textContent = 'Test incomplete · Probe blocked or failed';
+        setSpeedDisplay(0);
+        setProgress(1);
+        return;
+      }
+
+      // Stage 2: Short warm-up (bytes & time excluded from sustained 10s sample)
+      if (statusEl) statusEl.textContent = 'Stage 2/3 · Warming TCP connection...';
+      {
+        const { signal, cleanup } = linkAbort(activeAbort.signal, 4000);
         try {
-          const dlStart = performance.now();
-          const res = await fetch(`https://speed.cloudflare.com/__down?bytes=5000000&cb=${Date.now()}`, {
+          const warmRes = await fetch(`https://speed.cloudflare.com/__down?bytes=500000&cb=warm-${Date.now()}`, {
             cache: 'no-store',
-            signal: ctrl.signal,
+            mode: 'cors',
+            signal,
           });
-          if (!res.ok) throw new Error('Download probe failed');
-
-          const reader = res.body?.getReader();
-          let loadedBytes = 0;
-          const totalTarget = 5000000;
-
-          if (reader) {
-            while (true) {
-              const { done, value } = await reader.read();
-              if (done) break;
-              if (value) {
-                loadedBytes += value.byteLength;
-                const elapsedSec = Math.max(0.05, (performance.now() - dlStart) / 1000);
-                const mbps = (loadedBytes * 8) / (elapsedSec * 1_000_000);
-                finalMbps = mbps;
-                samples.push(mbps);
-                setSpeedDisplay(mbps);
-                drawWaveform();
-                setProgress(0.3 + Math.min(1, loadedBytes / totalTarget) * 0.7);
-              }
-            }
-          } else {
-            const buf = await res.arrayBuffer();
-            const elapsedSec = Math.max(0.05, (performance.now() - dlStart) / 1000);
-            finalMbps = (buf.byteLength * 8) / (elapsedSec * 1_000_000);
-            samples.push(finalMbps);
-            setSpeedDisplay(finalMbps);
-            drawWaveform();
-            setProgress(1);
-          }
+          if (!warmRes.ok) throw new Error('Warmup failed');
+          await warmRes.arrayBuffer();
         } catch {
-          usedFallback = true;
+          if (!userCancelled) {
+            if (dlSummaryEl) dlSummaryEl.textContent = 'Test incomplete';
+            if (resultStateEl) resultStateEl.textContent = 'Warm-up failed';
+            if (statusEl) statusEl.textContent = 'Test incomplete · Network error during warm-up';
+            setSpeedDisplay(0);
+            setProgress(1);
+            return;
+          }
         } finally {
-          window.clearTimeout(timer);
+          cleanup();
         }
       }
 
-      // Graceful fallback when external endpoint is blocked by CORS, firewall, or ad-blocker
-      if (usedFallback && finalMbps === 0) {
-        const fallbackEstimate = typeof netInfo?.downlink === 'number' && netInfo.downlink > 0 ? netInfo.downlink : 0;
-        if (fallbackEstimate > 0) {
-          finalMbps = fallbackEstimate;
-          samples.push(fallbackEstimate * 0.65, fallbackEstimate * 0.9, fallbackEstimate);
-          setSpeedDisplay(fallbackEstimate);
-          drawWaveform();
-          setProgress(1);
-          if (dlSummaryEl) dlSummaryEl.textContent = `~${fallbackEstimate.toFixed(1)} Mbps`;
-          if (statusEl) {
-            statusEl.textContent = 'External CDN blocked · Estimated via navigator.connection';
+      if (userCancelled) {
+        if (dlSummaryEl) dlSummaryEl.textContent = 'Test incomplete';
+        if (resultStateEl) resultStateEl.textContent = 'Cancelled';
+        if (statusEl) statusEl.textContent = 'Test incomplete · Cancelled by user';
+        setSpeedDisplay(0);
+        return;
+      }
+
+      // Stage 3: Sustained active download >= 10 seconds (only counting active bytes & elapsed time)
+      let measuredBytes = 0;
+      let activeElapsedMs = 0;
+      let capReached = false;
+      let timedOut = false;
+      let networkError = false;
+      let chunkIndex = 0;
+
+      const hardTimer = window.setTimeout(() => {
+        timedOut = true;
+        activeAbort?.abort();
+      }, HARD_TIMEOUT_MS);
+
+      const activeStart = performance.now();
+      let winStart = activeStart;
+      let winBytes = 0;
+
+      try {
+        while (!userCancelled && !timedOut && !networkError) {
+          activeElapsedMs = performance.now() - activeStart;
+          if (activeElapsedMs >= TARGET_SAMPLE_MS) break;
+          const remainingCap = DATA_CAP_BYTES - measuredBytes;
+          if (remainingCap <= 0) {
+            capReached = true;
+            break;
           }
-        } else {
-          setProgress(1);
-          if (dlSummaryEl) dlSummaryEl.textContent = 'Blocked';
-          if (statusEl) {
-            statusEl.textContent = 'Download probe blocked by browser/ad-blocker';
+
+          const requestBytes = Math.min(CHUNK_BYTES, remainingCap);
+          chunkIndex += 1;
+          const chunkCtrl = new AbortController();
+          const onOuterAbort = () => chunkCtrl.abort();
+          activeAbort.signal.addEventListener('abort', onOuterAbort, { once: true });
+
+          try {
+            const res = await fetch(
+              `https://speed.cloudflare.com/__down?bytes=${requestBytes}&cb=${Date.now()}-${chunkIndex}`,
+              {
+                cache: 'no-store',
+                mode: 'cors',
+                signal: chunkCtrl.signal,
+              }
+            );
+            if (!res.ok) {
+              networkError = true;
+              break;
+            }
+
+            const reader = res.body?.getReader();
+            if (reader) {
+              while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                if (value && value.byteLength > 0) {
+                  measuredBytes += value.byteLength;
+                  winBytes += value.byteLength;
+                  const now = performance.now();
+                  activeElapsedMs = now - activeStart;
+
+                  const winMs = now - winStart;
+                  if (winMs >= 220) {
+                    const instantMbps = (winBytes * 8) / (winMs * 1000);
+                    samples.push(instantMbps);
+                    if (samples.length > 48) samples.shift();
+                    drawWaveform();
+                    winStart = now;
+                    winBytes = 0;
+                  }
+
+                  const avgMbps =
+                    activeElapsedMs > 100 ? (measuredBytes * 8) / (activeElapsedMs * 1000) : 0;
+                  if (avgMbps > 0) setSpeedDisplay(avgMbps);
+
+                  const sec = activeElapsedMs / 1000;
+                  const mb = measuredBytes / 1_000_000;
+                  setProgress(0.15 + Math.min(1, activeElapsedMs / MIN_SAMPLE_MS) * 0.85);
+                  if (statusEl) {
+                    statusEl.textContent = `Stage 3/3 · Measuring download (${sec.toFixed(1)}s / 10.0s · ${mb.toFixed(1)} MB)`;
+                  }
+
+                  if (measuredBytes >= DATA_CAP_BYTES) {
+                    capReached = true;
+                    chunkCtrl.abort();
+                    break;
+                  }
+                  if (activeElapsedMs >= TARGET_SAMPLE_MS) {
+                    chunkCtrl.abort();
+                    break;
+                  }
+                }
+              }
+            } else {
+              const buf = await res.arrayBuffer();
+              measuredBytes += buf.byteLength;
+              activeElapsedMs = performance.now() - activeStart;
+              const avgMbps =
+                activeElapsedMs > 100 ? (measuredBytes * 8) / (activeElapsedMs * 1000) : 0;
+              if (avgMbps > 0) {
+                samples.push(avgMbps);
+                setSpeedDisplay(avgMbps);
+                drawWaveform();
+              }
+              if (measuredBytes >= DATA_CAP_BYTES) capReached = true;
+            }
+          } catch {
+            // Ignore intentional abort once TARGET_SAMPLE_MS or DATA_CAP_BYTES was hit
+            activeElapsedMs = performance.now() - activeStart;
+            if (!userCancelled && !timedOut && !capReached && activeElapsedMs < TARGET_SAMPLE_MS) {
+              networkError = true;
+            }
+          } finally {
+            activeAbort.signal.removeEventListener('abort', onOuterAbort);
           }
+
+          activeElapsedMs = performance.now() - activeStart;
+          if (capReached || activeElapsedMs >= TARGET_SAMPLE_MS) break;
+        }
+      } finally {
+        window.clearTimeout(hardTimer);
+      }
+
+      const elapsedSec = activeElapsedMs / 1000;
+      const receivedMb = measuredBytes / 1_000_000;
+      const calculatedMbps = elapsedSec > 0.1 && measuredBytes > 0 ? (measuredBytes * 8) / (elapsedSec * 1_000_000) : 0;
+
+      const isComplete =
+        !userCancelled &&
+        !networkError &&
+        !timedOut &&
+        !capReached &&
+        activeElapsedMs >= MIN_SAMPLE_MS &&
+        measuredBytes > 0;
+
+      if (isComplete) {
+        setProgress(1);
+        setSpeedDisplay(calculatedMbps);
+        if (dlSummaryEl) dlSummaryEl.textContent = `${calculatedMbps.toFixed(1)} Mbps`;
+        if (resultStateEl) resultStateEl.textContent = `Completed · ${elapsedSec.toFixed(1)}s sustained`;
+        if (statusEl) {
+          statusEl.textContent = `Complete · ${calculatedMbps.toFixed(1)} Mbps over ${elapsedSec.toFixed(1)}s (${receivedMb.toFixed(1)} MB)`;
+        }
+      } else if (userCancelled) {
+        setSpeedDisplay(0);
+        if (dlSummaryEl) dlSummaryEl.textContent = 'Test incomplete';
+        if (resultStateEl) resultStateEl.textContent = `Cancelled (${elapsedSec.toFixed(1)}s)`;
+        if (statusEl) {
+          statusEl.textContent = `Test incomplete · Cancelled at ${elapsedSec.toFixed(1)}s (${receivedMb.toFixed(1)} MB)`;
+        }
+      } else if (capReached && activeElapsedMs < MIN_SAMPLE_MS) {
+        setProgress(1);
+        setSpeedDisplay(calculatedMbps);
+        if (dlSummaryEl) dlSummaryEl.textContent = 'Short sample';
+        if (resultStateEl) {
+          resultStateEl.textContent =
+            calculatedMbps > 0 ? `Short sample (~${calculatedMbps.toFixed(1)} Mbps)` : 'Short sample';
+        }
+        if (statusEl) {
+          statusEl.textContent = `Short sample · 500 MB data cap reached at ${elapsedSec.toFixed(1)}s (<10s required)`;
+        }
+      } else if (timedOut) {
+        setProgress(1);
+        setSpeedDisplay(measuredBytes > 0 ? calculatedMbps : 0);
+        if (dlSummaryEl) dlSummaryEl.textContent = measuredBytes > 0 ? 'Short sample' : 'Test incomplete';
+        if (resultStateEl) resultStateEl.textContent = 'Timed out (<10s)';
+        if (statusEl) {
+          statusEl.textContent = `Test incomplete · Timed out after ${elapsedSec.toFixed(1)}s (${receivedMb.toFixed(1)} MB)`;
         }
       } else {
         setProgress(1);
-        setSpeedDisplay(finalMbps);
-        if (dlSummaryEl) dlSummaryEl.textContent = `${finalMbps.toFixed(1)} Mbps`;
+        setSpeedDisplay(0);
+        if (dlSummaryEl) dlSummaryEl.textContent = 'Test incomplete';
+        if (resultStateEl) resultStateEl.textContent = 'Network error';
         if (statusEl) {
-          statusEl.textContent = 'Complete · Live edge throughput measured';
+          statusEl.textContent = 'Test incomplete · Network error prevented full 10s sample';
         }
       }
     } finally {
+      activeAbort = null;
+      if (cancelBtn) cancelBtn.hidden = true;
       goBtn.disabled = false;
       if (btnLabel) btnLabel.textContent = 'Re-test';
     }

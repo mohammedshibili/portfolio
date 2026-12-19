@@ -1,0 +1,59 @@
+---
+import { experience } from '../data/portfolio';
+---
+
+<section
+  id="experience"
+  aria-labelledby="experience-heading"
+  class="border-t border-slate-200/80 py-20 sm:py-24 dark:border-slate-800/80"
+>
+  <div class="wrap grid grid-cols-1 gap-8 lg:grid-cols-[0.82fr_1.38fr] lg:gap-14">
+    <div data-reveal-heading>
+      <div class="relative pt-7 sm:pt-9">
+        <span
+          aria-hidden="true"
+          class="note-script absolute left-0 top-0 text-[2.4rem] text-[#2563EB] sm:text-[3.5rem] dark:text-[#38BDF8]"
+        >
+          In the field
+        </span>
+        <h2
+          id="experience-heading"
+          class="relative z-10 font-display text-[clamp(2.5rem,5.5vw,4.6rem)] font-extrabold leading-[1] tracking-[-0.045em] text-[#0F172A] dark:text-[#F8FAFC]"
+        >
+          Experience<span class="text-[#2563EB] dark:text-[#38BDF8]">.</span>
+        </h2>
+      </div>
+    </div>
+
+    <ol class="relative space-y-5 pl-6">
+      <div
+        aria-hidden="true"
+        class="absolute bottom-3 left-1.5 top-3 w-px bg-slate-300 dark:bg-slate-700/80"
+      ></div>
+
+      {
+        experience.map((item) => (
+          <li data-reveal class="spotlight-card relative rounded-2xl p-6 shadow-2xs dark:shadow-none">
+            <span
+              aria-hidden="true"
+              class="absolute -left-[22px] top-7 h-3 w-3 rounded-full border-2 border-[#F8FAFC] bg-[#2563EB] dark:border-[#090D16] dark:bg-[#38BDF8]"
+            ></span>
+
+            <p class="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#2563EB] dark:text-[#38BDF8]">
+              {item.period}
+            </p>
+            <h3 class="mt-1.5 text-xl font-bold tracking-tight text-[#0F172A] sm:text-2xl dark:text-[#F8FAFC]">
+              {item.role}
+            </h3>
+            <p class="mt-0.5 text-sm font-semibold text-[#334155] dark:text-slate-300">
+              {item.organization}
+            </p>
+            <p class="mt-2.5 text-sm leading-relaxed text-[#475569] sm:text-base dark:text-[#94A3B8]">
+              {item.summary}
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
