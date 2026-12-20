@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { profile, socials } from '../data/portfolio';
+import CalligraphySignature from './CalligraphySignature.astro';
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 const hasCvPdf = fs.existsSync(path.join(process.cwd(), 'public', 'cv.pdf'));
@@ -12,23 +13,6 @@ const foundAudio = audioCandidates.find((file) =>
   fs.existsSync(path.join(process.cwd(), 'public', 'audio', file))
 );
 const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
-
-const signatureCandidates = [
-  'signature.png',
-  'signature.webp',
-  'signature.jpg',
-  'signature.jpeg',
-  'signature.svg',
-  'images/signature.png',
-  'images/signature.webp',
-  'images/signature.jpg',
-  'images/signature.jpeg',
-  'images/signature.svg',
-];
-const foundSignature = signatureCandidates.find((file) =>
-  fs.existsSync(path.join(process.cwd(), 'public', file))
-);
-const signatureImgSrc = foundSignature ? `${basePath}/${foundSignature}` : '';
 ---
 
 <section
@@ -36,25 +20,12 @@ const signatureImgSrc = foundSignature ? `${basePath}/${foundSignature}` : '';
   aria-labelledby="hero-heading"
   class="hero-surface relative grid min-h-[max(680px,100svh)] place-items-center overflow-hidden pt-20 pb-32 min-[1500px]:pb-24 sm:pt-24"
 >
-  <!-- Clean Theme Intro Backdrop & Time-of-Day Greeting (hidden unless html.intro-pending) -->
+  <!-- Clean Active-Theme Loading Backdrop (~2s sequence: Calligraphy signature -> Portfolio -> Glide -> Gentle stagger) -->
   <div
     id="hero-intro-backdrop"
     aria-hidden="true"
-    class="hero-intro-backdrop fixed inset-0 z-30 bg-[#F8FAFC] dark:bg-[#090D16]"
+    class="hero-intro-backdrop fixed inset-0 z-[25] bg-[#F8FAFC] dark:bg-[#090D16]"
   ></div>
-
-  <div
-    id="hero-intro-greeting-wrap"
-    aria-hidden="true"
-    class="hero-intro-greeting fixed inset-x-0 top-[30%] z-40 px-4 text-center sm:top-[32%]"
-  >
-    <p
-      id="hero-intro-greeting"
-      class="translate-y-2 font-display text-[clamp(1.75rem,4.4vw,3.35rem)] font-bold tracking-[-0.03em] text-[#0F172A] opacity-0 transition-all duration-500 dark:text-[#F8FAFC]"
-    >
-      Good afternoon,
-    </p>
-  </div>
 
   <!-- Ambient Wave-Contour Dot Mesh Canvas -->
   <canvas
@@ -154,121 +125,90 @@ const signatureImgSrc = foundSignature ? `${basePath}/${foundSignature}` : '';
         <span class="absolute -bottom-1.5 -right-1.5 h-2.5 w-2.5 border border-slate-500 bg-white dark:border-sky-400"></span>
       </div>
 
-      <!-- Top Discipline Eyebrow + Static Specialization Line -->
-      <div data-hero-stagger class="hero-chrome-fade flex flex-col items-center justify-center gap-1 sm:flex-row sm:gap-2.5">
+      <!-- Top Designation Line -->
+      <div id="hero-role-line" data-hero-stagger="1" class="flex items-center justify-center">
         <span class="font-heading text-sm font-semibold tracking-tight text-[#0F172A] sm:text-xl dark:text-[#F8FAFC]">
           {profile.title}
         </span>
-        <span aria-hidden="true" class="hidden font-mono text-[#2563EB] sm:inline dark:text-[#38BDF8]">&middot;</span>
-        <span class="font-mono text-xs font-medium text-[#2563EB] sm:text-sm dark:text-[#38BDF8]">
-          {profile.tagline}
-        </span>
       </div>
 
-      <!-- Display Wordmark: SECOND 'o' = Sculpted Liquid-Chrome 'o', FINAL 'o' = plain typography -->
-      <div data-hero-stagger class="hero-chrome-fade relative mt-3">
+      <!-- Display Wordmark: SECOND 'o' = Transparent Three.js 3D Möbius-Torus, plus unified circular cursor liquid lens -->
+      <div id="hero-wordmark-stage" class="hero-wordmark-fade relative mt-3">
         <h1
           id="hero-heading"
+          aria-label={`${profile.name} — ${profile.title} Portfolio`}
           class="select-none font-display text-[clamp(3.3rem,14.2vw,10.2rem)] font-extrabold leading-[0.9] tracking-[-0.045em] text-[#0F172A] dark:text-[#F8FAFC]"
         >
-          <span class="sr-only">{profile.name} &mdash; {profile.title} Portfolio</span>
-          <span aria-hidden="true" class="inline-flex items-baseline justify-center whitespace-nowrap">
-            <span>Portf</span><span
-              id="hero-chrome-slot"
-              class="relative mx-[0.02em] inline-flex h-[0.72em] w-[0.72em] shrink-0 items-center justify-center align-[-0.055em]"
+          <span id="hero-wordmark-inner" aria-hidden="true" class="relative inline-block whitespace-nowrap">
+            <span data-hero-word="left">Portf</span><canvas
+              id="hero-chrome-canvas"
+              aria-hidden="true"
+              style="display: inline-block; vertical-align: middle; width: 0.88em; height: 0.88em;"
+              class="relative z-10 ml-[0.02em] -mr-[0.02em]"
+            ></canvas><svg
+              id="hero-chrome-fallback"
+              viewBox="0 0 100 100"
+              style="width: 0.88em; height: 0.88em; vertical-align: middle;"
+              class="relative z-10 ml-[0.02em] -mr-[0.02em] hidden"
+              aria-hidden="true"
             >
-              <!-- Static Sculpted Liquid-Chrome SVG Fallback (clear open center, visible if canvas unsupported) -->
-              <svg
-                id="hero-chrome-fallback"
-                viewBox="0 0 100 100"
-                class="h-full w-full"
-                aria-hidden="true"
-              >
-                <defs>
-                  <linearGradient id="chrome-fb-base" x1="12%" y1="8%" x2="88%" y2="92%">
-                    <stop offset="0%" stop-color="#FFFFFF" />
-                    <stop offset="18%" stop-color="#CBD5E1" />
-                    <stop offset="36%" stop-color="#1E293B" />
-                    <stop offset="52%" stop-color="#F8FAFC" />
-                    <stop offset="70%" stop-color="#475569" />
-                    <stop offset="86%" stop-color="#0F172A" />
-                    <stop offset="100%" stop-color="#E2E8F0" />
-                  </linearGradient>
-                  <radialGradient id="chrome-fb-sheen" cx="32%" cy="28%" r="65%">
-                    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92" />
-                    <stop offset="45%" stop-color="#E2E8F0" stop-opacity="0.28" />
-                    <stop offset="100%" stop-color="#090D16" stop-opacity="0.4" />
-                  </radialGradient>
-                </defs>
-                <!-- Irregular sculpted organic ring with wide open center counter -->
-                <path
-                  fill-rule="evenodd"
-                  d="M50 7C66 6 79 12 87 24C94 35 95 53 89 67C83 82 68 93 51 93C33 93 17 85 11 70C5 54 7 35 16 22C24 11 36 8 50 7ZM50 31C41 31 33 38 31 48C30 58 36 68 48 69C60 70 69 62 70 50C70 39 62 31 50 31Z"
-                  fill="url(#chrome-fb-base)"
-                  class="stroke-[#1E293B]/65 dark:stroke-slate-200/55"
-                  stroke-width="1.6"
-                />
-                <path
-                  fill-rule="evenodd"
-                  d="M50 7C66 6 79 12 87 24C94 35 95 53 89 67C83 82 68 93 51 93C33 93 17 85 11 70C5 54 7 35 16 22C24 11 36 8 50 7ZM50 31C41 31 33 38 31 48C30 58 36 68 48 69C60 70 69 62 70 50C70 39 62 31 50 31Z"
-                  fill="url(#chrome-fb-sheen)"
-                />
-              </svg>
-
-              <!-- Real-time 2D Normal-Mapped Sculpted Liquid Chrome Canvas -->
-              <canvas
-                id="hero-chrome-canvas"
-                class="hidden h-full w-full"
-                aria-hidden="true"
-              ></canvas>
-            </span><span>lio</span>
+              <defs>
+                <linearGradient id="chrome-fb-base" x1="12%" y1="8%" x2="88%" y2="92%">
+                  <stop offset="0%" stop-color="#FFFFFF" />
+                  <stop offset="18%" stop-color="#CBD5E1" />
+                  <stop offset="36%" stop-color="#1E293B" />
+                  <stop offset="52%" stop-color="#F8FAFC" />
+                  <stop offset="70%" stop-color="#475569" />
+                  <stop offset="86%" stop-color="#0F172A" />
+                  <stop offset="100%" stop-color="#E2E8F0" />
+                </linearGradient>
+                <radialGradient id="chrome-fb-sheen" cx="32%" cy="28%" r="65%">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92" />
+                  <stop offset="45%" stop-color="#E2E8F0" stop-opacity="0.28" />
+                  <stop offset="100%" stop-color="#090D16" stop-opacity="0.4" />
+                </radialGradient>
+              </defs>
+              <path
+                fill-rule="evenodd"
+                d="M50 7C66 6 79 12 87 24C94 35 95 53 89 67C83 82 68 93 51 93C33 93 17 85 11 70C5 54 7 35 16 22C24 11 36 8 50 7ZM50 31C41 31 33 38 31 48C30 58 36 68 48 69C60 70 69 62 70 50C70 39 62 31 50 31Z"
+                fill="url(#chrome-fb-base)"
+                class="stroke-[#1E293B]/65 dark:stroke-slate-200/55"
+                stroke-width="1.6"
+              />
+              <path
+                fill-rule="evenodd"
+                d="M50 7C66 6 79 12 87 24C94 35 95 53 89 67C83 82 68 93 51 93C33 93 17 85 11 70C5 54 7 35 16 22C24 11 36 8 50 7ZM50 31C41 31 33 38 31 48C30 58 36 68 48 69C60 70 69 62 70 50C70 39 62 31 50 31Z"
+                fill="url(#chrome-fb-sheen)"
+              />
+            </svg><span data-hero-word="right">lio</span>
           </span>
         </h1>
       </div>
 
-      <!-- Settled Personal Signature: matches Adham relative placement (lower-right restrained overlap on desktop, centered below wordmark on mobile) -->
-      <div class="mt-3 flex justify-center sm:mt-0 sm:block">
+      <!-- Single Shared Luxury Calligraphy Signature: draws on clean intro canvas, then glides & resizes directly beneath Portfolio -->
+      <div class="mt-2.5 flex justify-center sm:mt-0 sm:block">
         <button
           id="replay-signature"
           type="button"
-          title="Replay signature reveal"
-          aria-label="Mohammed Shibili Basheer — Activate to replay signature reveal"
-          class="hero-sig-btn group relative z-20 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl px-2.5 py-1 transition-opacity hover:opacity-90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] sm:absolute sm:-bottom-3 sm:right-5 md:right-10 dark:focus-visible:ring-[#38BDF8]"
+          title="Replay calligraphy signature"
+          aria-label="Mohammed Shibili Basheer — Activate to replay calligraphy signature"
+          class="hero-sig-btn group relative z-30 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl px-1 py-0.5 text-[#2563EB] transition-opacity hover:opacity-90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] sm:absolute sm:-bottom-3 sm:right-5 md:right-10 dark:text-[#38BDF8] dark:focus-visible:ring-[#38BDF8]"
         >
           <span
-            id="hero-signature-visual"
-            class="sig-reveal-target inline-flex items-center justify-center"
+            id="hero-signature-stage"
+            class="hero-sig-stage inline-flex items-center justify-center"
           >
-            {
-              signatureImgSrc ? (
-                <img
-                  src={signatureImgSrc}
-                  alt="Mohammed Shibili Basheer"
-                  class="h-12 w-auto max-w-[min(76vw,19rem)] object-contain sm:h-16 sm:max-w-[23rem]"
-                  decoding="async"
-                />
-              ) : (
-                <span class="whitespace-nowrap px-1.5 font-heading text-xl font-bold italic tracking-[-0.03em] text-[#2563EB] drop-shadow-[0_1px_4px_rgba(248,250,252,0.85)] sm:text-3xl dark:text-[#38BDF8] dark:drop-shadow-[0_2px_10px_rgba(9,13,22,0.88)]">
-                  Mohammed Shibili Basheer
-                </span>
-              )
-            }
+            <CalligraphySignature
+              id="hero-signature-svg"
+              class="h-auto w-[244px] drop-shadow-[0_1px_5px_rgba(248,250,252,0.85)] sm:w-[308px] md:w-[342px] dark:drop-shadow-[0_2px_10px_rgba(9,13,22,0.9)]"
+            />
           </span>
         </button>
       </div>
     </div>
 
-    <!-- Credential Pill -->
-    <a
-      href="#certifications"
-      data-hero-stagger
-      class="hero-chrome-fade mt-5 inline-flex min-h-9 items-center rounded-full border border-blue-200/80 bg-blue-50/85 px-3.5 py-1 font-mono text-[11px] font-semibold text-[#1D4ED8] transition-colors hover:border-[#2563EB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-sky-400/25 dark:bg-sky-400/10 dark:text-[#38BDF8] dark:hover:border-[#38BDF8] dark:focus-visible:ring-[#38BDF8]"
-    >
-      CCNA &middot; MD-102 &middot; AZ-104
-    </a>
-
-    <!-- Dual Centered Magnetic CTAs + Download CV (rendered only when public/cv.pdf exists) -->
-    <div data-hero-stagger class="hero-chrome-fade mt-6 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+    <!-- Centered Magnetic CTAs (View projects + Download CV when public/cv.pdf exists) -->
+    <div data-hero-stagger="2" class="mt-7 flex flex-wrap items-center justify-center gap-3 sm:mt-8 sm:gap-4">
       <a
         href="#projects"
         data-magnetic
@@ -310,33 +250,13 @@ const signatureImgSrc = foundSignature ? `${basePath}/${foundSignature}` : '';
           </a>
         )
       }
-
-      <a
-        href="#contact"
-        data-magnetic
-        class="magnetic-pill group inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-slate-300 bg-white/90 px-6 py-3 text-sm font-bold text-[#0F172A] backdrop-blur-sm hover:border-[#2563EB] hover:text-[#2563EB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F8FAFC] dark:border-slate-700 dark:bg-[#0F172A]/85 dark:text-[#F8FAFC] dark:hover:border-[#38BDF8] dark:hover:text-[#38BDF8] dark:focus-visible:ring-[#38BDF8] dark:focus-visible:ring-offset-[#090D16]"
-      >
-        <span>Contact me</span>
-        <svg
-          aria-hidden="true"
-          class="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-          viewBox="0 0 20 20"
-          fill="currentColor"
-        >
-          <path
-            fill-rule="evenodd"
-            d="M5.22 14.78a.75.75 0 0 0 1.06 0l7.22-7.22v5.69a.75.75 0 0 0 1.5 0v-7.5a.75.75 0 0 0-.75-.75h-7.5a.75.75 0 0 0 0 1.5h5.69l-7.22 7.22a.75.75 0 0 0 0 1.06Z"
-            clip-rule="evenodd"
-          />
-        </svg>
-      </a>
     </div>
   </div>
 
   <!-- Bottom .hero-foot Bar (socials left, scroll center desktop, compact sound toggle right Desktop & Mobile) -->
   <div
-    data-hero-stagger
-    class="hero-chrome-fade wrap hero-foot absolute bottom-20 left-0 right-0 z-20 flex items-center justify-between gap-3 min-[1500px]:bottom-6"
+    data-hero-stagger="3"
+    class="wrap hero-foot absolute bottom-20 left-0 right-0 z-20 flex items-center justify-between gap-3 min-[1500px]:bottom-6"
   >
     <ul role="list" aria-label="Quick social links" class="flex items-center gap-2 sm:gap-3.5">
       {
@@ -429,95 +349,79 @@ const signatureImgSrc = foundSignature ? `${basePath}/${foundSignature}` : '';
 </section>
 
 <script>
+  import { initLiquidChromeTorus } from '../scripts/liquidChromeTorus';
+  import { initHeroTextLens } from '../scripts/heroTextLens';
+
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const supportsHoverFine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-  // 0. ~3s Opening Personal Greeting + Signature Reveal -> Transition to Hero Signature Slot
-  const greetingEl = document.getElementById('hero-intro-greeting');
+  // 0. ~2s Calligraphic Loading Intro:
+  //    Signature draws stroke-by-stroke on clean theme backdrop -> Portfolio reveals first ->
+  //    Same completed signature glides & resizes beneath Portfolio -> gentle stagger of remaining details
+  const sigStage = document.getElementById('hero-signature-stage');
   const sigBtn = document.getElementById('replay-signature') as HTMLButtonElement | null;
-  const sigVisual = document.getElementById('hero-signature-visual');
 
-  const getLocalGreeting = (hour: number) => {
-    if (hour >= 5 && hour <= 11) return 'Good morning,';
-    if (hour >= 12 && hour <= 16) return 'Good afternoon,';
-    return 'Good evening,';
+  const replaySignatureDraw = () => {
+    if (!sigStage || prefersReducedMotion) return;
+    sigStage.classList.remove('is-gliding', 'is-positioned', 'is-signing');
+    void sigStage.getBoundingClientRect();
+    sigStage.classList.add('is-signing');
   };
 
-  const replaySignatureReveal = () => {
-    if (!sigVisual || prefersReducedMotion) return;
-    sigVisual.classList.remove('is-writing');
-    void sigVisual.getBoundingClientRect();
-    sigVisual.classList.add('is-writing');
-  };
+  if (document.documentElement.classList.contains('intro-pending') && !prefersReducedMotion && sigStage) {
+    try {
+      const rect = sigStage.getBoundingClientRect();
+      const isMobile = window.innerWidth < 640;
+      const targetW = isMobile
+        ? Math.min(window.innerWidth * 0.88, 340)
+        : Math.min(window.innerWidth * 0.74, 620);
+      const baseW = rect.width > 10 ? rect.width : isMobile ? 236 : 310;
+      const startScale = Math.max(1.15, Math.min(2.35, targetW / baseW));
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dx = rect.width > 10 ? window.innerWidth / 2 - cx : 0;
+      const dy = rect.width > 10 ? window.innerHeight / 2 - cy : 0;
 
-  if (document.documentElement.classList.contains('intro-pending') && !prefersReducedMotion) {
-    if (greetingEl) {
-      greetingEl.textContent = getLocalGreeting(new Date().getHours());
-    }
+      sigStage.style.setProperty('--sig-start-x', `${dx.toFixed(1)}px`);
+      sigStage.style.setProperty('--sig-start-y', `${dy.toFixed(1)}px`);
+      sigStage.style.setProperty('--sig-start-scale', startScale.toFixed(3));
+      sigStage.style.setProperty('--sig-start-rot', isMobile ? '0deg' : '3deg');
 
-    if (sigBtn) {
-      const rect = sigBtn.getBoundingClientRect();
-      const dx = window.innerWidth / 2 - (rect.left + rect.width / 2);
-      const dy = window.innerHeight * 0.52 - (rect.top + rect.height / 2);
-      sigBtn.style.position = 'relative';
-      sigBtn.style.zIndex = '45';
-      sigBtn.style.opacity = '0';
-      sigBtn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) rotate(0deg) scale(1.14)`;
-    }
+      sigStage.classList.add('is-positioned', 'is-signing');
+      document.documentElement.classList.remove('intro-sig-prep');
 
-    // t=30ms: Greeting rises cleanly in the active theme backdrop
-    window.requestAnimationFrame(() => {
-      if (greetingEl) {
-        greetingEl.style.opacity = '1';
-        greetingEl.style.transform = 'translateY(0)';
-      }
-    });
+      // t = 1220ms: Calligraphy stroke draw completes -> reveal Portfolio FIRST, then glide completed signature into place
+      window.setTimeout(() => {
+        document.documentElement.classList.remove('intro-wordmark-lock');
+        textLens?.refreshTypography();
 
-    // t=520ms: Soft reveal of signature/name beneath greeting (~1.3s) without waiting on photo loading
-    window.setTimeout(() => {
-      if (sigBtn) {
-        sigBtn.style.transition = 'opacity 0.2s ease';
-        sigBtn.style.opacity = '1';
-      }
-      replaySignatureReveal();
-    }, 520);
+        window.setTimeout(() => {
+          sigStage.classList.add('is-gliding');
+          sigStage.classList.remove('is-positioned');
+        }, 70);
+      }, 1220);
 
-    // t=1860ms: Fade out greeting smoothly
-    window.setTimeout(() => {
-      if (greetingEl) {
-        greetingEl.style.opacity = '0';
-        greetingEl.style.transform = 'translateY(-8px)';
-      }
-    }, 1860);
-
-    // t=2140ms: Reveal Hero chrome and smoothly move signature to permanent hero slot (~3.0s total)
-    window.setTimeout(() => {
-      document.documentElement.classList.remove('intro-pending');
+      // t = 1520ms: Backdrop fades & role line / buttons / smaller hero details reveal in a gentle stagger (~2.05s total)
+      window.setTimeout(() => {
+        document.documentElement.classList.remove('intro-pending');
+        window.dispatchEvent(new CustomEvent('portfolio-intro-revealed'));
+        window.setTimeout(() => {
+          sigStage.classList.remove('is-gliding');
+          textLens?.refreshTypography();
+        }, 520);
+      }, 1520);
+    } catch {
+      document.documentElement.classList.remove('intro-pending', 'intro-wordmark-lock', 'intro-sig-prep');
+      sigStage.classList.remove('is-gliding', 'is-positioned');
       window.dispatchEvent(new CustomEvent('portfolio-intro-revealed'));
-      if (sigBtn) {
-        const restingRotate = window.innerWidth >= 640 ? 'rotate(-5deg)' : 'rotate(0deg)';
-        sigBtn.style.transition = 'transform 0.84s cubic-bezier(0.22, 1, 0.36, 1)';
-        sigBtn.style.transform = `translate3d(0px, 0px, 0px) ${restingRotate} scale(1)`;
-      }
-    }, 2140);
-
-    // t=3020ms: Hand control cleanly back to CSS responsive classes
-    window.setTimeout(() => {
-      if (sigBtn) {
-        sigBtn.style.position = '';
-        sigBtn.style.zIndex = '';
-        sigBtn.style.opacity = '';
-        sigBtn.style.transition = '';
-        sigBtn.style.transform = '';
-      }
-    }, 3020);
+    }
   } else {
-    document.documentElement.classList.remove('intro-pending');
+    document.documentElement.classList.remove('intro-pending', 'intro-wordmark-lock', 'intro-sig-prep');
   }
 
-  // Replaying on tap / click / Enter / Space in place without reopening intro
+  // Click / keyboard activation replays only the calligraphy stroke reveal in its permanent spot
   sigBtn?.addEventListener('click', () => {
-    replaySignatureReveal();
+    replaySignatureDraw();
   });
 
   // 1. Hero Footer Compact Sound Control (OFF on arrival; plays approved track only on click/tap)
@@ -590,225 +494,172 @@ const signatureImgSrc = foundSignature ? `${basePath}/${foundSignature}` : '';
     });
   }
 
-  // 2. Sculpted Liquid-Chrome SECOND 'o' (mirror reflections, dark folds, silver highlights, clear center opening, NO spin or bounce)
-  const chromeSlot = document.getElementById('hero-chrome-slot');
-  const chromeFallback = document.getElementById('hero-chrome-fallback');
+  // 2. Three.js Möbius-Torus 2nd 'o' + Unified Circular Liquid Lens across Typography & 3D 'o'
   const chromeCanvas = document.getElementById('hero-chrome-canvas') as HTMLCanvasElement | null;
+  const chromeFallback = document.getElementById('hero-chrome-fallback');
   const heroHeading = document.getElementById('hero-heading');
+  const wordmarkInner = document.getElementById('hero-wordmark-inner');
+  const leftWordEl = wordmarkInner?.querySelector<HTMLElement>('[data-hero-word="left"]') ?? null;
+  const rightWordEl = wordmarkInner?.querySelector<HTMLElement>('[data-hero-word="right"]') ?? null;
+  const heroSectionEl = document.getElementById('home');
 
-  if (chromeSlot && chromeCanvas) {
-    const cCtx = chromeCanvas.getContext('2d');
-    if (cCtx) {
-      const BUF = 112; // Fast smooth procedural liquid-metal buffer scaled to DPR
-      const offscreen = document.createElement('canvas');
-      offscreen.width = BUF;
-      offscreen.height = BUF;
-      const oCtx = offscreen.getContext('2d');
+  const chromeTorus = chromeCanvas
+    ? initLiquidChromeTorus({
+        canvas: chromeCanvas,
+        heroSection: heroSectionEl,
+        fallbackEl: chromeFallback,
+      })
+    : null;
 
-      if (oCtx) {
-        const imgData = oCtx.createImageData(BUF, BUF);
-        const data = imgData.data;
+  const textLens =
+    wordmarkInner && leftWordEl && rightWordEl
+      ? initHeroTextLens({
+          containerEl: wordmarkInner,
+          leftWordEl,
+          rightWordEl,
+          heroSection: heroSectionEl,
+        })
+      : null;
 
-        let pxSize = 64;
-        let phase = 0.65;
-        let ptrX = 0;
-        let ptrY = 0;
-        let targetPtrX = 0;
-        let targetPtrY = 0;
-        let chromeRaf = 0;
-        let lastTime = 0;
+  // Refresh typography alignment cleanly after intro reveal clears
+  window.addEventListener(
+    'portfolio-intro-revealed',
+    () => {
+      window.setTimeout(() => textLens?.refreshTypography(), 60);
+    },
+    { once: true }
+  );
 
-        const resizeChrome = () => {
-          const rect = chromeSlot.getBoundingClientRect();
-          pxSize = Math.max(28, Math.round(rect.width || 64));
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          chromeCanvas.width = Math.round(pxSize * dpr);
-          chromeCanvas.height = Math.round(pxSize * dpr);
-          cCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          cCtx.imageSmoothingEnabled = true;
-          cCtx.imageSmoothingQuality = 'high';
-        };
+  let lensRaf = 0;
+  const LENS_RADIUS_PX = 76;
 
-        const smoothstep = (e0: number, e1: number, x: number) => {
-          const v = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
-          return v * v * (3 - 2 * v);
-        };
+  if (!prefersReducedMotion && supportsHoverFine && heroHeading && (chromeTorus || textLens)) {
+    let targetX = 0;
+    let targetY = 0;
+    let curX = 0;
+    let curY = 0;
+    let velX = 0;
+    let velY = 0;
+    let targetHover = 0;
+    let curHover = 0;
+    let lastTs = 0;
+    let initializedPos = false;
 
-        const drawLiquidChrome = () => {
-          const isDark = document.documentElement.classList.contains('dark');
-          const idleX = Math.sin(phase * 0.7) * 0.14;
-          const idleY = Math.cos(phase * 0.55) * 0.11;
-          const shiftX = idleX + ptrX * 0.52;
-          const shiftY = idleY + ptrY * 0.42;
+    const pushLensState = () => {
+      const payload = {
+        clientX: curX,
+        clientY: curY,
+        velX,
+        velY,
+        hover: curHover,
+        radiusPx: LENS_RADIUS_PX,
+      };
+      chromeTorus?.updateLens(payload);
+      textLens?.updateLens(payload);
+    };
 
-          for (let py = 0; py < BUF; py += 1) {
-            const ny = (py / (BUF - 1)) * 2.18 - 1.09;
-            for (let px = 0; px < BUF; px += 1) {
-              const nx = (px / (BUF - 1)) * 2.18 - 1.09;
-              const r = Math.hypot(nx, ny);
-              const idx = (py * BUF + px) * 4;
+    const stepLens = (now: number) => {
+      if (!lastTs) lastTs = now;
+      const dt = Math.max(0.004, Math.min(0.04, (now - lastTs) / 1000));
+      lastTs = now;
 
-              if (r > 1.03 || r < 0.24) {
-                data[idx + 3] = 0;
-                continue;
-              }
+      const prevX = curX;
+      const prevY = curY;
 
-              const theta = Math.atan2(ny, nx);
+      // Critically-damped spring / smooth lerp interpolation
+      const posLerp = 1 - Math.exp(-18 * dt);
+      const hoverLerp = 1 - Math.exp(-12 * dt);
 
-              // Irregular sculpted organic chrome contours keeping center clearly open
-              const rOuter =
-                0.89 +
-                0.052 * Math.sin(2 * theta + 0.5 + phase * 0.28) +
-                0.036 * Math.cos(3 * theta - 0.85 - phase * 0.18) +
-                0.02 * Math.sin(5 * theta + 1.1);
-              const rInner =
-                0.355 +
-                0.026 * Math.cos(2 * theta - 0.45 + phase * 0.22) +
-                0.018 * Math.sin(3 * theta + 1.0);
+      curX += (targetX - curX) * posLerp;
+      curY += (targetY - curY) * posLerp;
+      curHover += (targetHover - curHover) * hoverLerp;
 
-              const span = rOuter - rInner;
-              const t = (r - rInner) / span;
+      const instVx = (curX - prevX) / dt;
+      const instVy = (curY - prevY) / dt;
+      const velLerp = 1 - Math.exp(-14 * dt);
+      velX += (instVx - velX) * velLerp;
+      velY += (instVy - velY) * velLerp;
 
-              if (t <= -0.04 || t >= 1.04) {
-                data[idx + 3] = 0;
-                continue;
-              }
+      pushLensState();
 
-              // Soft anti-aliased edge coverage
-              const alphaEdge =
-                smoothstep(-0.035, 0.03, t) * (1 - smoothstep(0.965, 1.035, t));
-              if (alphaEdge <= 0.01) {
-                data[idx + 3] = 0;
-                continue;
-              }
+      const settled =
+        targetHover === 0 &&
+        curHover < 0.002 &&
+        Math.hypot(velX, velY) < 2;
 
-              const tClamped = Math.max(0.001, Math.min(0.999, t));
-              const cosTh = Math.cos(theta);
-              const sinTh = Math.sin(theta);
-
-              // Torus cross-section + sculpted liquid-metal surface folds
-              const tubeAngle = (tClamped - 0.5) * Math.PI;
-              const foldAng =
-                0.32 * Math.sin(3 * theta - 2.6 * tClamped + phase * 0.85) +
-                0.2 * Math.cos(5 * theta + 3.1 * tClamped - phase * 0.65);
-
-              const radScale = Math.sin(tubeAngle + foldAng * 0.35);
-              const tangBias = foldAng * 0.48;
-              let normalX = cosTh * radScale - sinTh * tangBias;
-              let normalY = sinTh * radScale + cosTh * tangBias;
-              let normalZ = Math.max(0.06, Math.cos(tubeAngle));
-              const nLen = Math.hypot(normalX, normalY, normalZ) || 1;
-              normalX /= nLen;
-              normalY /= nLen;
-              normalZ /= nLen;
-
-              // Environment reflection lookup R + pointer/idle studio light shift
-              const rx = Math.max(-1, Math.min(1, 2 * normalX * normalZ + shiftX));
-              const ry = Math.max(-1, Math.min(1, 2 * normalY * normalZ + shiftY));
-              const rz = 2 * normalZ * normalZ - 1;
-
-              // Liquid mirror bands: dark valley folds + high-contrast silver studio highlights
-              const horizonWave = Math.sin(ry * 4.2 + rx * 2.4 + phase * 0.45);
-              const secondaryFold = Math.cos(rx * 5.1 - ry * 3.2 - phase * 0.3);
-              const mixBand = horizonWave * 0.65 + secondaryFold * 0.35;
-
-              let lum = 0.52 + 0.46 * Math.tanh(mixBand * 2.1);
-
-              // Sharp dark creases near sculpted valleys
-              const darkFoldMask = smoothstep(-0.15, -0.78, mixBand);
-              lum *= 1 - darkFoldMask * (isDark ? 0.86 : 0.9);
-
-              // Soft overhead silver highlights + subtle Fresnel grazing rim
-              const topHighlight = Math.pow(Math.max(0, 0.55 * rz - 0.62 * ry + 0.25 * rx), 2.8);
-              lum = Math.min(1, lum + topHighlight * (isDark ? 0.72 : 0.55));
-
-              const rim = Math.pow(1 - normalZ, 2.6);
-              if (isDark) {
-                lum = Math.min(1, lum + rim * 0.42);
-              } else {
-                // Darken outer sculpted edge in Light mode so silver chrome contrasts crisply against #F8FAFC
-                lum = lum * (1 - rim * 0.62);
-              }
-
-              // Subtle cool-silver chrome tint (cool blue-grey studio reflection)
-              const shade = Math.max(8, Math.min(255, lum * 255));
-              const rCol = Math.max(6, Math.min(255, shade * 0.95));
-              const gCol = Math.max(10, Math.min(255, shade * 0.985));
-              const bCol = Math.max(18, Math.min(255, shade * 1.045));
-
-              data[idx] = Math.round(rCol);
-              data[idx + 1] = Math.round(gCol);
-              data[idx + 2] = Math.round(bCol);
-              data[idx + 3] = Math.round(alphaEdge * 255);
-            }
-          }
-
-          oCtx.putImageData(imgData, 0, 0);
-          cCtx.clearRect(0, 0, pxSize, pxSize);
-          cCtx.drawImage(offscreen, 0, 0, pxSize, pxSize);
-        };
-
-        resizeChrome();
-        drawLiquidChrome();
-        chromeFallback?.classList.add('hidden');
-        chromeCanvas.classList.remove('hidden');
-
-        window.addEventListener('resize', () => {
-          resizeChrome();
-          drawLiquidChrome();
-        });
-
-        window.addEventListener('portfolio-theme-change', () => {
-          if (prefersReducedMotion) drawLiquidChrome();
-        });
-
-        if (!prefersReducedMotion) {
-          if (supportsHoverFine && heroHeading) {
-            heroHeading.addEventListener(
-              'pointermove',
-              (e) => {
-                const rect = chromeSlot.getBoundingClientRect();
-                const cx = rect.left + rect.width / 2;
-                const cy = rect.top + rect.height / 2;
-                targetPtrX = Math.max(-1, Math.min(1, (e.clientX - cx) / 240));
-                targetPtrY = Math.max(-1, Math.min(1, (e.clientY - cy) / 180));
-              },
-              { passive: true }
-            );
-
-            heroHeading.addEventListener('pointerleave', () => {
-              targetPtrX = 0;
-              targetPtrY = 0;
-            });
-          }
-
-          const tickChrome = (now: number) => {
-            if (!lastTime) lastTime = now;
-            const dt = Math.min(0.05, (now - lastTime) / 1000);
-            lastTime = now;
-
-            phase += dt * 0.55;
-            ptrX += (targetPtrX - ptrX) * 0.08;
-            ptrY += (targetPtrY - ptrY) * 0.08;
-            drawLiquidChrome();
-            chromeRaf = window.requestAnimationFrame(tickChrome);
-          };
-
-          chromeRaf = window.requestAnimationFrame(tickChrome);
-
-          document.addEventListener('visibilitychange', () => {
-            if (document.hidden && chromeRaf) {
-              window.cancelAnimationFrame(chromeRaf);
-              chromeRaf = 0;
-              lastTime = 0;
-            } else if (!document.hidden && !chromeRaf) {
-              chromeRaf = window.requestAnimationFrame(tickChrome);
-            }
-          });
-        }
+      if (settled) {
+        curHover = 0;
+        velX = 0;
+        velY = 0;
+        pushLensState();
+        lensRaf = 0;
+        lastTs = 0;
+        return;
       }
-    }
+
+      lensRaf = window.requestAnimationFrame(stepLens);
+    };
+
+    const ensureLensLoop = () => {
+      if (!lensRaf) {
+        lastTs = 0;
+        lensRaf = window.requestAnimationFrame(stepLens);
+      }
+    };
+
+    heroHeading.addEventListener(
+      'pointerenter',
+      (e) => {
+        targetX = e.clientX;
+        targetY = e.clientY;
+        if (!initializedPos) {
+          curX = e.clientX;
+          curY = e.clientY;
+          initializedPos = true;
+        }
+        targetHover = 1;
+        ensureLensLoop();
+      },
+      { passive: true }
+    );
+
+    heroHeading.addEventListener(
+      'pointermove',
+      (e) => {
+        targetX = e.clientX;
+        targetY = e.clientY;
+        if (!initializedPos) {
+          curX = e.clientX;
+          curY = e.clientY;
+          initializedPos = true;
+        }
+        targetHover = 1;
+        ensureLensLoop();
+      },
+      { passive: true }
+    );
+
+    heroHeading.addEventListener('pointerleave', () => {
+      targetHover = 0;
+      ensureLensLoop();
+    });
+
+    heroHeading.addEventListener('pointercancel', () => {
+      targetHover = 0;
+      ensureLensLoop();
+    });
   }
+
+  const cleanupHeadlineVisuals = () => {
+    if (lensRaf) {
+      window.cancelAnimationFrame(lensRaf);
+      lensRaf = 0;
+    }
+    chromeTorus?.dispose();
+    textLens?.dispose();
+  };
+  window.addEventListener('pagehide', cleanupHeadlineVisuals, { once: true });
+  document.addEventListener('astro:before-swap', cleanupHeadlineVisuals, { once: true });
 
   // 3. Wave-Contour Dot Canvas
   const canvas = document.getElementById('hero-mesh') as HTMLCanvasElement | null;

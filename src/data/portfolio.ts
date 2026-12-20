@@ -68,8 +68,8 @@ export interface Education {
 export const profile: Profile = {
   name: 'Mohammed Shibili Basheer',
   shortName: 'M. Shibili',
-  title: 'Network Security Engineer',
-  tagline: 'FortiGate & Sophos · Log Diagnostics · M365 · Automation',
+  title: 'Cloud & Network Security Engineer',
+  tagline: '',
   location: 'Dubai, UAE',
   email: 'shibili227@gmail.com',
   bio: 'I harden enterprise firewalls, trace deep network and endpoint logs, administer Microsoft 365 environments, and build Power Platform and Excel automation workflows.',

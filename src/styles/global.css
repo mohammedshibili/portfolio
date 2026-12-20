@@ -184,72 +184,91 @@
   );
 }
 
-/* 3-second initial Home intro choreography (skips cleanly for reduced motion / hash links / no-JS) */
-.hero-intro-backdrop,
-.hero-intro-greeting {
+/* ~2s calligraphic loading intro -> Portfolio first -> shared-element signature glide -> gentle stagger */
+.hero-intro-backdrop {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
   transition:
-    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s linear 0.55s;
+    opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.38s;
 }
 
 .hero-chrome-fade {
-  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-wordmark-fade {
+  transition:
+    opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html.intro-pending .hero-intro-backdrop {
   opacity: 1;
   visibility: visible;
-  transition:
-    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s linear 0s;
+  transition: none;
 }
 
-html.intro-pending .hero-intro-greeting {
-  opacity: 1;
-  visibility: visible;
-  transition:
-    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s linear 0s;
+html.intro-wordmark-lock .hero-wordmark-fade {
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+}
+
+@media (max-width: 639px) {
+  html.intro-wordmark-lock .hero-wordmark-fade {
+    transform: translateY(5px);
+  }
 }
 
 html.intro-pending #site-header,
-html.intro-pending .hero-chrome-fade {
+html.intro-pending #ping-trigger,
+html.intro-pending .hero-chrome-fade,
+html.intro-pending [data-hero-stagger] {
   opacity: 0;
   pointer-events: none;
 }
 
-html.intro-pending .topbar {
-  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+html.intro-pending .topbar,
+html.intro-pending #ping-trigger {
+  transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Soft left-to-right ink reveal for supplied signature photo or temporary readable text fallback */
-@keyframes sig-soft-wipe {
-  0% {
-    opacity: 0.15;
-    -webkit-mask-position: 100% 0%;
-    mask-position: 100% 0%;
+/* Single calligraphic signature: positioned at center during intro, then glides smoothly into Hero spot */
+html.intro-sig-prep #hero-signature-stage {
+  opacity: 0;
+}
+
+.hero-sig-stage {
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.hero-sig-stage.is-positioned {
+  transform: translate3d(var(--sig-start-x, 0px), var(--sig-start-y, 0px), 0)
+    scale(var(--sig-start-scale, 1))
+    rotate(var(--sig-start-rot, 0deg));
+}
+
+.hero-sig-stage.is-gliding {
+  transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Stroke-by-stroke pointed-pen calligraphy mask reveal */
+@keyframes sig-draw-mask {
+  from {
+    stroke-dashoffset: 1;
   }
-  100% {
-    opacity: 1;
-    -webkit-mask-position: 0% 0%;
-    mask-position: 0% 0%;
+  to {
+    stroke-dashoffset: 0;
   }
 }
 
-.sig-reveal-target {
-  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 44%, rgba(0, 0, 0, 0) 56%);
-  mask-image: linear-gradient(90deg, #000 0%, #000 44%, rgba(0, 0, 0, 0) 56%);
-  -webkit-mask-size: 240% 100%;
-  mask-size: 240% 100%;
-  -webkit-mask-position: 0% 0%;
-  mask-position: 0% 0%;
-}
-
-.sig-reveal-target.is-writing {
-  animation: sig-soft-wipe 1.3s cubic-bezier(0.4, 0, 0.2, 1) both;
+.hero-sig-stage.is-signing .sig-mask-path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: sig-draw-mask var(--sig-dur, 0.25s) cubic-bezier(0.32, 0.04, 0.28, 1) var(--sig-delay, 0s) forwards;
 }
 
 .hero-sig-btn {
@@ -258,7 +277,7 @@ html.intro-pending .topbar {
 
 @media (min-width: 640px) {
   .hero-sig-btn {
-    transform: rotate(-5deg);
+    transform: rotate(-3deg);
   }
 }
 
@@ -473,28 +492,34 @@ html.intro-pending .topbar {
   .scroll-wheel-dot,
   .sig-stroke,
   .floating-page,
-  .sig-reveal-target.is-writing,
+  .hero-sig-stage.is-signing .sig-mask-path,
   .hero-sound[aria-pressed='true'] .sound-bar {
     animation: none !important;
   }
   html.intro-pending #site-header,
-  html.intro-pending .hero-chrome-fade {
+  html.intro-pending #ping-trigger,
+  html.intro-pending .hero-chrome-fade,
+  html.intro-pending [data-hero-stagger],
+  html.intro-wordmark-lock .hero-wordmark-fade,
+  html.intro-sig-prep #hero-signature-stage {
     opacity: 1 !important;
+    transform: none !important;
     pointer-events: auto !important;
   }
-  html.intro-pending .hero-intro-backdrop,
-  html.intro-pending .hero-intro-greeting {
+  html.intro-pending .hero-intro-backdrop {
     display: none !important;
   }
-  .sig-reveal-target {
-    -webkit-mask-image: none !important;
-    mask-image: none !important;
+  .hero-sig-stage.is-positioned,
+  .hero-sig-stage.is-gliding {
+    transform: none !important;
+    transition: none !important;
   }
   .sig-stroke {
     stroke-dashoffset: 0;
   }
   .spotlight-card,
   .magnetic-pill,
+  .hero-wordmark-fade,
   .ref-nav-link::after {
     transition: none !important;
   }

@@ -44,7 +44,7 @@ const structuredData = {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href={`${basePath}/favicon.svg`} />
-    <link rel="icon" href={`${basePath}/favicon.ico`} />
+    <link rel="icon" href={`${basePath}/favicon.ico`} sizes="32x32" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
     {canonical && <link rel="canonical" href={canonical} />}
@@ -83,13 +83,13 @@ const structuredData = {
           var hasProjectQuery = new URLSearchParams(window.location.search).has('project');
           var isDirectTarget = Boolean((hash && hash !== '#home') || hasProjectQuery);
           if (!reduced && !isDirectTarget) {
-            document.documentElement.classList.add('intro-pending');
+            document.documentElement.classList.add('intro-pending', 'intro-wordmark-lock', 'intro-sig-prep');
             window.setTimeout(function () {
-              document.documentElement.classList.remove('intro-pending');
-            }, 3800);
+              document.documentElement.classList.remove('intro-pending', 'intro-wordmark-lock', 'intro-sig-prep');
+            }, 2450);
           }
         } catch (e) {
-          document.documentElement.classList.remove('intro-pending');
+          document.documentElement.classList.remove('intro-pending', 'intro-wordmark-lock', 'intro-sig-prep');
         }
       })();
     </script>
@@ -190,18 +190,28 @@ const structuredData = {
         });
         gsap.ticker.lagSmoothing(0);
 
-        // Staggered Hero entrance matching reference pacing (syncs after initial intro reveal if pending)
+        // Staggered Hero entrance: runs after Portfolio + signature glide (with lighter travel on mobile)
         const runHeroStaggers = () => {
-          const heroStaggers = gsap.utils.toArray<HTMLElement>('[data-hero-stagger]');
+          const heroStaggers = gsap.utils
+            .toArray<HTMLElement>('[data-hero-stagger]')
+            .sort((a, b) => Number(a.dataset.heroStagger || '99') - Number(b.dataset.heroStagger || '99'));
           if (heroStaggers.length) {
-            gsap.from(heroStaggers, {
-              y: 20,
-              opacity: 0,
-              duration: 0.65,
-              stagger: 0.08,
-              ease: 'power3.out',
-              clearProps: 'transform,opacity',
-            });
+            const isMobile = window.innerWidth < 640;
+            gsap.fromTo(
+              heroStaggers,
+              {
+                y: isMobile ? 7 : 15,
+                opacity: 0,
+              },
+              {
+                y: 0,
+                opacity: 1,
+                duration: isMobile ? 0.36 : 0.42,
+                stagger: isMobile ? 0.065 : 0.08,
+                ease: 'power3.out',
+                clearProps: 'transform,opacity',
+              }
+            );
           }
         };
 
