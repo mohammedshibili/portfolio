@@ -11,6 +11,7 @@ export interface LensInputState {
 
 export interface LiquidChromeTorusHandle {
   updateLens: (state: LensInputState) => void;
+  setParallax: (nx: number, ny: number) => void;
   dispose: () => void;
 }
 
@@ -346,6 +347,7 @@ export function initLiquidChromeTorus({
 }: LiquidChromeTorusOptions): LiquidChromeTorusHandle {
   const noopHandle: LiquidChromeTorusHandle = {
     updateLens: () => {},
+    setParallax: () => {},
     dispose: () => {},
   };
 
@@ -418,6 +420,10 @@ export function initLiquidChromeTorus({
   let inView = true;
   let lastTime = 0;
   let elapsed = 0;
+  let parallaxTargetX = 0;
+  let parallaxTargetY = 0;
+  let parallaxCurX = 0;
+  let parallaxCurY = 0;
   let canvasRect = canvas.getBoundingClientRect();
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const colorSchemeMedia = window.matchMedia('(prefers-color-scheme: dark)');
@@ -500,6 +506,16 @@ export function initLiquidChromeTorus({
     uniforms.uTime.value = elapsed;
     mesh.rotation.z += delta * SPEED_RAD_PER_SEC;
 
+    if (!prefersReducedMotion) {
+      const pLerp = 1 - Math.exp(-7.5 * delta);
+      parallaxCurX += (parallaxTargetX - parallaxCurX) * pLerp;
+      parallaxCurY += (parallaxTargetY - parallaxCurY) * pLerp;
+      pivotGroup.rotation.x = 0.45 + parallaxCurY * 0.1;
+      pivotGroup.rotation.y = -0.25 + parallaxCurX * 0.12;
+      pivotGroup.position.x = parallaxCurX * 0.045;
+      pivotGroup.position.y = -parallaxCurY * 0.035;
+    }
+
     renderer.render(scene, camera);
     rafId = window.requestAnimationFrame(tick);
   };
@@ -512,7 +528,7 @@ export function initLiquidChromeTorus({
 
   const updateLens = (state: LensInputState) => {
     if (disposed) return;
-    if (canvasRect.width <= 0 || canvasRect.height <= 0) {
+    if (canvasRect.width <= 0 || canvasRect.height <= 0 || state.hover > 0.002) {
       canvasRect = canvas.getBoundingClientRect();
     }
     const w = Math.max(1, canvasRect.width);
@@ -528,6 +544,12 @@ export function initLiquidChromeTorus({
     uniforms.uVelocity.value.set(state.velX, -state.velY);
     uniforms.uHover.value = prefersReducedMotion ? 0 : state.hover;
     uniforms.uRadiusPx.value = state.radiusPx;
+  };
+
+  const setParallax = (nx: number, ny: number) => {
+    if (disposed || prefersReducedMotion) return;
+    parallaxTargetX = Math.max(-1, Math.min(1, nx));
+    parallaxTargetY = Math.max(-1, Math.min(1, ny));
   };
 
   let io: IntersectionObserver | null = null;
@@ -587,6 +609,7 @@ export function initLiquidChromeTorus({
 
   return {
     updateLens,
+    setParallax,
     dispose: () => {
       if (disposed) return;
       disposed = true;

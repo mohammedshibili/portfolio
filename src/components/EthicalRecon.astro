@@ -1,14 +1,14 @@
 ---
 const initialRows = [
-  { id: 'ip', label: 'Public IP (Sample)', value: '203.0.113.42 (Sample)', bold: true, accent: false },
-  { id: 'isp', label: 'ISP / ASN (Sample)', value: 'Example Transit · AS64512 (Sample)', bold: false, accent: false },
-  { id: 'geo', label: 'City / Country (Sample)', value: 'Sample City, Demo Region', bold: false, accent: false },
-  { id: 'browser', label: 'Browser & Engine (Local)', value: 'Detecting local browser...', bold: false, accent: false },
-  { id: 'os', label: 'OS / Platform (Local)', value: 'Detecting local platform...', bold: false, accent: false },
-  { id: 'time', label: 'Time Zone & Clock (Local)', value: 'Detecting local clock...', bold: false, accent: false },
-  { id: 'screen', label: 'Screen & Color Depth (Local)', value: 'Detecting display...', bold: false, accent: false },
-  { id: 'gpu', label: 'WebGL GPU (Local)', value: 'Detecting renderer...', bold: false, accent: false, truncate: true },
-  { id: 'conn', label: 'Connection Hint (Local)', value: 'Detecting hint...', bold: true, accent: true },
+  { id: 'ip', label: 'Public IP', value: '203.0.113.42 (Simulated)', bold: true, accent: false },
+  { id: 'isp', label: 'ISP / ASN', value: 'Example Transit · AS64512 (Simulated)', bold: false, accent: false },
+  { id: 'geo', label: 'City / Country', value: 'Demo Region (Simulated)', bold: false, accent: false },
+  { id: 'browser', label: 'Browser & Engine', value: 'Detecting browser...', bold: false, accent: false },
+  { id: 'os', label: 'OS / Platform', value: 'Detecting platform...', bold: false, accent: false },
+  { id: 'time', label: 'Time Zone & Clock', value: 'Detecting clock...', bold: false, accent: false },
+  { id: 'screen', label: 'Screen & Color Depth', value: 'Detecting display...', bold: false, accent: false },
+  { id: 'gpu', label: 'WebGL GPU', value: 'Detecting renderer...', bold: false, accent: false, truncate: true },
+  { id: 'conn', label: 'Connection Hint', value: 'Detecting hint...', bold: true, accent: true },
 ];
 ---
 
@@ -28,13 +28,13 @@ const initialRows = [
           <span class="h-2.5 w-2.5 rounded-full bg-[#2563EB] dark:bg-[#38BDF8]"></span>
         </span>
         <h3 id="recon-heading" class="truncate font-mono text-xs font-bold tracking-wide text-[#0F172A] dark:text-[#F8FAFC]">
-          ethical-recon.sh <span class="font-normal text-[#475569] dark:text-slate-400">(Sample + Local)</span>
+          ethical-recon.sh
         </h3>
       </div>
 
       <div class="flex items-center gap-2">
         <span class="hidden rounded-full border border-blue-200/80 bg-blue-50/90 px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#1D4ED8] sm:inline-flex dark:border-sky-400/25 dark:bg-sky-400/10 dark:text-[#38BDF8]">
-          Sample IP &middot; Local browser details
+          Simulated IP · Browser telemetry
         </span>
         <button
           id="recon-rescan-btn"
@@ -46,14 +46,14 @@ const initialRows = [
       </div>
     </div>
 
-    <!-- Command Header & Sample Notice -->
+    <!-- Command Header & Simulated Telemetry Notice -->
     <div class="px-5 pt-4 sm:px-6">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <p class="font-mono text-xs font-medium text-[#2563EB] dark:text-[#38BDF8]">
-          $ ./ethical-recon.sh --local-only
+          $ ./ethical-recon.sh
         </p>
         <span class="inline-flex rounded-full border border-blue-200/80 bg-blue-50/90 px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#1D4ED8] sm:hidden dark:border-sky-400/25 dark:bg-sky-400/10 dark:text-[#38BDF8]">
-          Sample IP &middot; Local browser details
+          Simulated IP · Browser telemetry
         </span>
       </div>
 
@@ -84,7 +84,7 @@ const initialRows = [
 
   <div class="border-t border-slate-200/80 bg-[#F1F5F9]/60 px-5 py-3 font-mono text-[11px] text-[#475569] sm:px-6 dark:border-slate-800 dark:bg-[#0B1220]/70 dark:text-slate-400">
     <span id="recon-status" aria-live="polite">
-      &gt; ZERO EXTERNAL IP LOOKUPS &middot; NETWORK ROWS ARE SAMPLE DATA
+      &gt; ZERO EXTERNAL IP LOOKUPS &middot; NETWORK ROWS ARE SIMULATED
     </span>
   </div>
 </article>
@@ -173,9 +173,9 @@ const initialRows = [
     }
 
     return [
-      ['recon-ip', '203.0.113.42 (Sample)'],
-      ['recon-isp', 'Example Transit · AS64512 (Sample)'],
-      ['recon-geo', 'Sample City, Demo Region'],
+      ['recon-ip', '203.0.113.42 (Simulated)'],
+      ['recon-isp', 'Example Transit · AS64512 (Simulated)'],
+      ['recon-geo', 'Demo Region (Simulated)'],
       ['recon-browser', detectBrowserEngine()],
       ['recon-os', detectOS()],
       ['recon-time', timeStr],
@@ -258,7 +258,7 @@ const initialRows = [
 
   rescanBtn?.addEventListener('click', () => {
     if (reconStatus) {
-      reconStatus.textContent = '> LOCAL TELEMETRY REPLAYED · NO EXTERNAL REQUESTS SENT';
+      reconStatus.textContent = '> TERMINAL TELEMETRY REPLAYED · NO EXTERNAL REQUESTS SENT';
     }
     runRecon(true);
   });

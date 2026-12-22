@@ -157,7 +157,7 @@ export function initHeroTextLens({
     return noop;
   }
 
-  const PAD = 38; // Allows convex magnification bulge overflow cleanly without clipping
+  const PAD = 56; // Allows wider circular convex magnification bulge cleanly without clipping
 
   const canvas = document.createElement('canvas');
   canvas.id = 'hero-text-lens-canvas';
@@ -269,15 +269,19 @@ export function initHeroTextLens({
     }
   };
 
-  const rasterizeWordPlane = (plane: WordPlane, containerRect: DOMRect) => {
+  const rasterizeWordPlane = (plane: WordPlane, containerRect: DOMRect, parentScale: number) => {
     const elRect = plane.el.getBoundingClientRect();
     if (elRect.width <= 1 || elRect.height <= 1) return;
+
+    const invS = 1 / Math.max(0.2, parentScale);
+    const elW = elRect.width * invS;
+    const elH = elRect.height * invS;
 
     const cs = getComputedStyle(plane.el);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    const quadW = elRect.width + PAD * 2;
-    const quadH = elRect.height + PAD * 2;
+    const quadW = elW + PAD * 2;
+    const quadH = elH + PAD * 2;
     const texCanvas = document.createElement('canvas');
     texCanvas.width = Math.max(2, Math.round(quadW * dpr));
     texCanvas.height = Math.max(2, Math.round(quadH * dpr));
@@ -310,10 +314,10 @@ export function initHeroTextLens({
     const ascent = tm.fontBoundingBoxAscent || fontSize * 0.78;
     const descent = tm.fontBoundingBoxDescent || fontSize * 0.22;
     const glyphBoxH = ascent + descent;
-    const halfLeading = (elRect.height - glyphBoxH) / 2;
+    const halfLeading = (elH - glyphBoxH) / 2;
     const baselineY = PAD + halfLeading + ascent;
 
-    ctx.fillText(text, PAD + elRect.width / 2, baselineY);
+    ctx.fillText(text, PAD + elW / 2, baselineY);
 
     plane.texture?.dispose();
     const tex = new THREE.CanvasTexture(texCanvas);
@@ -326,9 +330,9 @@ export function initHeroTextLens({
     plane.texture = tex;
     plane.material.uniforms.uMap.value = tex;
 
-    // Position quad accurately inside overlay pixel coordinates
-    const relX = elRect.left - (containerRect.left - PAD) - PAD;
-    const relY = elRect.top - (containerRect.top - PAD) - PAD;
+    // Position quad accurately inside unscaled overlay pixel coordinates
+    const relX = (elRect.left - containerRect.left) * invS;
+    const relY = (elRect.top - containerRect.top) * invS;
 
     plane.originPx.set(relX, relY);
     plane.sizePx.set(quadW, quadH);
@@ -340,9 +344,12 @@ export function initHeroTextLens({
     if (disposed) return;
     syncTheme();
     const containerRect = containerEl.getBoundingClientRect();
+    const layoutW = Math.max(1, containerEl.offsetWidth);
+    const parentScale = containerRect.width > 1 ? containerRect.width / layoutW : 1;
+    const layoutH = Math.max(1, containerEl.offsetHeight);
     overlayRect = canvas.getBoundingClientRect();
-    const canvasW = Math.max(100, Math.round(containerRect.width + PAD * 2));
-    const canvasH = Math.max(40, Math.round(containerRect.height + PAD * 2));
+    const canvasW = Math.max(100, Math.round(layoutW + PAD * 2));
+    const canvasH = Math.max(40, Math.round(layoutH + PAD * 2));
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(canvasW, canvasH, false);
@@ -353,7 +360,7 @@ export function initHeroTextLens({
     camera.bottom = -canvasH;
     camera.updateProjectionMatrix();
 
-    planes.forEach((p) => rasterizeWordPlane(p, containerRect));
+    planes.forEach((p) => rasterizeWordPlane(p, containerRect, parentScale));
 
     // Only make DOM text transparent once crisp WebGL textures are built & rendered
     renderer.render(scene, camera);
@@ -404,14 +411,16 @@ export function initHeroTextLens({
 
   const updateLens = (state: LensInputState) => {
     if (disposed) return;
-    if (overlayRect.width <= 0) {
+    if (overlayRect.width <= 0 || state.hover > 0.002) {
       overlayRect = canvas.getBoundingClientRect();
     }
-    const mx = state.clientX - overlayRect.left;
-    const my = state.clientY - overlayRect.top;
+    const localScaleX = Math.max(0.2, overlayRect.width / Math.max(1, canvas.clientWidth));
+    const localScaleY = Math.max(0.2, overlayRect.height / Math.max(1, canvas.clientHeight));
+    const mx = (state.clientX - overlayRect.left) / localScaleX;
+    const my = (state.clientY - overlayRect.top) / localScaleY;
 
     sharedUniforms.uMousePx.value.set(mx, my);
-    sharedUniforms.uRadiusPx.value = state.radiusPx;
+    sharedUniforms.uRadiusPx.value = state.radiusPx / Math.max(0.5, (localScaleX + localScaleY) * 0.5);
     sharedUniforms.uHover.value = state.hover;
     sharedUniforms.uVelocity.value.set(state.velX, state.velY);
 

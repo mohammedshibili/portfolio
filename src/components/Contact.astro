@@ -32,26 +32,27 @@ import { profile, socials } from '../data/portfolio';
             id="contact-heading"
             class="relative z-10 font-display text-[clamp(3.1rem,11.8vw,8.75rem)] font-extrabold leading-[0.94] tracking-[-0.045em] text-[#0F172A] dark:text-[#F8FAFC]"
           >
-            LET&rsquo;S TALK<span
+            <span
+              id="contact-lets-talk-text"
+              data-particle-text="heading"
+              class="relative inline-block whitespace-nowrap"
+            >LET&rsquo;S TALK</span><span
               aria-hidden="true"
               class="ml-[0.06em] inline-block h-[0.14em] w-[0.14em] bg-[#2563EB] align-baseline dark:bg-[#38BDF8]"
             ></span><span class="sr-only">.</span>
           </h2>
         </div>
       </div>
-
-      <p class="mt-5 max-w-xl text-sm leading-relaxed text-[#475569] sm:text-base dark:text-[#94A3B8]">
-        Open to roles in network security, FortiGate &amp; Sophos administration, deep log analysis, M365, and Power Platform automation.
-      </p>
     </div>
 
-    <!-- Oversized Email Row + Copy Micro-Action matching reference .email -->
-    <div data-reveal class="mt-10 flex flex-wrap items-center gap-4">
+    <!-- Oversized Email Row + Compact Icon-Only Copy Action -->
+    <div data-reveal class="mt-8 flex flex-wrap items-center gap-3.5 sm:gap-4">
       <a
+        id="contact-email-link"
         href={`mailto:${profile.email}`}
         class="break-all font-display text-[clamp(1.35rem,3.6vw,3.1rem)] font-extrabold tracking-[-0.03em] text-[#0F172A] transition-colors hover:text-[#2563EB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:text-[#F8FAFC] dark:hover:text-[#38BDF8] dark:focus-visible:ring-[#38BDF8]"
       >
-        {profile.email}
+        <span id="contact-email-text" data-particle-text="email" class="relative inline-block">{profile.email}</span>
       </a>
 
       <button
@@ -59,15 +60,22 @@ import { profile, socials } from '../data/portfolio';
         data-copy-email={profile.email}
         data-magnetic
         aria-label={`Copy ${profile.email}`}
-        class="magnetic-pill inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-slate-300 bg-[#F8FAFC] px-4 py-2 font-mono text-xs font-semibold text-[#0F172A] hover:border-[#2563EB] hover:text-[#2563EB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-slate-700 dark:bg-[#090D16] dark:text-[#F8FAFC] dark:hover:border-[#38BDF8] dark:hover:text-[#38BDF8] dark:focus-visible:ring-[#38BDF8]"
+        title={`Copy ${profile.email}`}
+        class="magnetic-pill inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-slate-300 bg-[#F8FAFC] text-[#2563EB] transition-colors hover:border-[#2563EB] hover:bg-blue-50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-slate-700 dark:bg-[#090D16] dark:text-[#38BDF8] dark:hover:border-[#38BDF8] dark:hover:bg-sky-400/10 dark:focus-visible:ring-[#38BDF8]"
       >
-        <svg aria-hidden="true" class="h-4 w-4 text-[#2563EB] dark:text-[#38BDF8]" viewBox="0 0 20 20" fill="currentColor">
+        <svg data-copy-icon aria-hidden="true" class="h-[18px] w-[18px]" viewBox="0 0 20 20" fill="currentColor">
           <path d="M7 3.5A1.5 1.5 0 0 1 8.5 2h3.879a1.5 1.5 0 0 1 1.06.44l3.122 3.12A1.5 1.5 0 0 1 17 6.622V12.5a1.5 1.5 0 0 1-1.5 1.5h-1v-3.379a3 3 0 0 0-.879-2.121L10.5 5.379A3 3 0 0 0 8.379 4.5H7v-1Z" />
           <path d="M4.5 6A1.5 1.5 0 0 0 3 7.5v9A1.5 1.5 0 0 0 4.5 18h7a1.5 1.5 0 0 0 1.5-1.5v-5.879a1.5 1.5 0 0 0-.44-1.06L9.44 6.439A1.5 1.5 0 0 0 8.378 6H4.5Z" />
         </svg>
-        <span data-copy-label>Copy Email</span>
+        <svg data-check-icon aria-hidden="true" class="hidden h-[18px] w-[18px]" viewBox="0 0 20 20" fill="currentColor">
+          <path
+            fill-rule="evenodd"
+            d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z"
+            clip-rule="evenodd"
+          />
+        </svg>
       </button>
-      <span class="sr-only" data-copy-status role="status"></span>
+      <span class="sr-only" data-copy-status role="status" aria-live="polite"></span>
     </div>
 
     <!-- Magnetic Action Pills for Email, WhatsApp, LinkedIn & GitHub -->
@@ -111,13 +119,43 @@ import { profile, socials } from '../data/portfolio';
 </section>
 
 <script>
+  import { initParticleText } from '../scripts/particleText';
+
+  const headingEl = document.getElementById('contact-heading');
+  const letsTalkEl = document.getElementById('contact-lets-talk-text');
+  const emailLinkEl = document.getElementById('contact-email-link');
+  const emailTextEl = document.getElementById('contact-email-text');
+
+  const headingParticleHandle = letsTalkEl
+    ? initParticleText(letsTalkEl, {
+        padPx: 68,
+        hitTargetEl: headingEl ?? letsTalkEl,
+      })
+    : null;
+
+  const emailParticleHandle = emailTextEl
+    ? initParticleText(emailTextEl, {
+        padPx: 42,
+        accentHoverShift: true,
+        hitTargetEl: emailLinkEl ?? emailTextEl,
+      })
+    : null;
+
+  const cleanupContactParticles = () => {
+    headingParticleHandle?.dispose();
+    emailParticleHandle?.dispose();
+  };
+  window.addEventListener('pagehide', cleanupContactParticles, { once: true });
+  document.addEventListener('astro:before-swap', cleanupContactParticles, { once: true });
+
   const copyButton = document.querySelector<HTMLButtonElement>('[data-copy-email]');
-  const copyLabel = document.querySelector<HTMLElement>('[data-copy-label]');
+  const copyIcon = document.querySelector<SVGElement>('[data-copy-icon]');
+  const checkIcon = document.querySelector<SVGElement>('[data-check-icon]');
   const copyStatus = document.querySelector<HTMLElement>('[data-copy-status]');
 
-  if (copyButton && copyLabel && copyStatus) {
+  if (copyButton && copyIcon && checkIcon && copyStatus) {
     const email = copyButton.dataset.copyEmail ?? '';
-    const originalLabel = copyLabel.textContent ?? 'Copy Email';
+    const originalAriaLabel = copyButton.getAttribute('aria-label') ?? `Copy ${email}`;
     let resetTimer: number | undefined;
 
     copyButton.addEventListener('click', async () => {
@@ -153,10 +191,16 @@ import { profile, socials } from '../data/portfolio';
       if (resetTimer) window.clearTimeout(resetTimer);
 
       if (copied) {
-        copyLabel.textContent = 'Copied!';
+        copyIcon.classList.add('hidden');
+        checkIcon.classList.remove('hidden');
+        copyButton.setAttribute('aria-label', 'Copied email address');
+        copyButton.setAttribute('title', 'Copied!');
         copyStatus.textContent = `Copied ${email} to clipboard.`;
         resetTimer = window.setTimeout(() => {
-          copyLabel.textContent = originalLabel;
+          copyIcon.classList.remove('hidden');
+          checkIcon.classList.add('hidden');
+          copyButton.setAttribute('aria-label', originalAriaLabel);
+          copyButton.setAttribute('title', originalAriaLabel);
           copyStatus.textContent = '';
         }, 2000);
       } else {
