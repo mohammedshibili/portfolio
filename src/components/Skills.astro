@@ -1,324 +1,291 @@
 ---
 import { skills } from '../data/portfolio';
+
+const techLogos = [
+  {
+    id: 'fortigate',
+    name: 'FortiGate',
+    domain: 'SD-WAN · VPN · UTM',
+    group: 'Network & Wireless',
+    depth: 10,
+  },
+  {
+    id: 'sophos',
+    name: 'Sophos',
+    domain: 'XGS Firewall · Policies',
+    group: 'Network & Wireless',
+    depth: -10,
+  },
+  {
+    id: 'azure',
+    name: 'Microsoft Azure',
+    domain: 'VNet · AVD · Windows 365',
+    group: 'Multi-Cloud (Azure & AWS)',
+    depth: 12,
+  },
+  {
+    id: 'aws',
+    name: 'AWS Cloud',
+    domain: 'VPC · EC2 · WorkSpaces',
+    group: 'Multi-Cloud (Azure & AWS)',
+    depth: -8,
+  },
+  {
+    id: 'm365',
+    name: 'Microsoft 365',
+    domain: 'Entra ID · Exchange Online',
+    group: 'M365, Identity & Endpoint',
+    depth: 10,
+  },
+  {
+    id: 'intune',
+    name: 'Intune & Defender',
+    domain: 'MDM · Autopilot · EDR',
+    group: 'M365, Identity & Endpoint',
+    depth: -12,
+  },
+  {
+    id: 'linux',
+    name: 'Linux & Wireshark',
+    domain: 'Syslog · PCAP · WinDbg',
+    group: 'Linux & Log Diagnostics',
+    depth: 8,
+  },
+  {
+    id: 'power',
+    name: 'Power Platform & PS',
+    domain: 'Power Automate · Scripts',
+    group: 'Automation & Productivity',
+    depth: -10,
+  },
+];
 ---
 
 <section
   id="skills"
   aria-labelledby="skills-heading"
-  class="border-t border-slate-200/80 py-20 sm:py-28 dark:border-slate-800/80"
+  class="relative overflow-x-clip border-t border-slate-200/80 py-24 sm:py-32 dark:border-slate-800/80"
 >
   <div class="wrap">
-    <!-- Section Heading matching reference #services -->
-    <div data-reveal-heading class="relative pt-7 sm:pt-9">
-      <span
-        aria-hidden="true"
-        class="note-script absolute left-0 top-0 text-[2.4rem] text-[#2563EB] sm:text-[3.5rem] dark:text-[#38BDF8]"
-      >
-        What I focus on
-      </span>
-      <h2
-        id="skills-heading"
-        class="relative z-10 font-display text-[clamp(2.5rem,6.2vw,5.4rem)] font-extrabold leading-[1] tracking-[-0.045em] text-[#0F172A] dark:text-[#F8FAFC]"
-      >
-        Capabilities<span class="text-[#2563EB] dark:text-[#38BDF8]">.</span>
-      </h2>
+    <!-- Section Heading matching reference My toolkit / Skills. -->
+    <div data-mask-group>
+      <div class="relative pt-1">
+        <div class="overflow-hidden pt-6 pb-3 -mt-6 -mb-3">
+          <span
+            aria-hidden="true"
+            data-mask-reveal
+            class="note-script editorial-line relative z-20 -mb-2.5 inline-block pr-6 text-[2.5rem] text-[#2563EB] sm:-mb-3.5 sm:text-[3.75rem] dark:text-[#38BDF8]"
+          >
+            My toolkit
+          </span>
+        </div>
+        <div class="editorial-mask py-1 -my-1">
+          <h2
+            id="skills-heading"
+            data-mask-reveal
+            class="editorial-line relative z-10 font-display text-[clamp(2.8rem,6.6vw,5.5rem)] font-extrabold leading-[0.98] tracking-[-0.045em] text-[#0F172A] dark:text-[#F8FAFC]"
+          >
+            Skills &amp; Capabilities<span class="text-[#2563EB] dark:text-[#38BDF8]">.</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="editorial-mask mt-4">
+        <p
+          data-mask-reveal
+          class="editorial-line max-w-2xl text-sm leading-relaxed text-[#475569] sm:text-base dark:text-[#94A3B8]"
+        >
+          Core networking, multi-cloud, identity, log diagnostics, and automation platforms used across production operations.
+        </p>
+      </div>
+
+      <div data-rule-reveal class="dashed-cap-rule mt-7" aria-hidden="true"></div>
     </div>
 
-    <!-- Asymmetric Row 01: Firewalls & Deep Log Diagnostics (38fr / 57fr desktop; visual-first mobile) -->
-    <div class="mt-10 grid grid-cols-1 items-center gap-8 border-b border-slate-200/80 pb-14 lg:grid-cols-[38fr_57fr] lg:gap-14 lg:pb-20 dark:border-slate-800/80">
-      <div data-reveal class="order-2 min-w-0 lg:order-1">
-        <p class="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#2563EB] dark:text-[#38BDF8]">
-          01 / Network &amp; Log Diagnostics
-        </p>
-        <h3 class="mt-3 text-[clamp(1.9rem,3.6vw,3.3rem)] font-semibold leading-[1.06] tracking-[-0.045em] text-[#0F172A] dark:text-[#F8FAFC]">
-          Firewalls &amp; deep log tracing.
-        </h3>
-        <p class="mt-4 text-sm leading-relaxed text-[#475569] sm:text-base dark:text-[#94A3B8]">
-          Hands-on perimeter administration across <strong class="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">FortiGate &amp; Sophos</strong> firewalls, paired with packet-level inspection and crash diagnostics in <strong class="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">Linux Syslog, Wireshark, and WinDbg</strong>.
-        </p>
-
-        <div class="mt-6 flex flex-wrap gap-3">
+    <!-- Technology Logos Rail: Subtle Parallax Depth & Interactive Focus -->
+    <div
+      data-stagger-cards
+      class="mt-10 grid grid-cols-2 gap-3.5 sm:grid-cols-4 lg:gap-4"
+      aria-label="Core technologies"
+    >
+      {
+        techLogos.map((tech) => (
           <button
             type="button"
-            data-ping-open
-            data-magnetic
-            class="magnetic-pill inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-[#2563EB] px-6 py-2.5 text-sm font-bold text-white hover:bg-[#1D4ED8] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:bg-[#38BDF8] dark:text-[#090D16] dark:hover:bg-[#7DD3FC] dark:focus-visible:ring-[#38BDF8]"
+            data-stagger-item
+            data-parallax-y={tech.depth}
+            data-skill-focus={tech.group}
+            class="tech-logo-tile group flex min-h-24 cursor-pointer flex-col justify-between rounded-2xl border border-slate-200/85 bg-white p-4 text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-slate-800/90 dark:bg-[#0F172A] dark:focus-visible:ring-[#38BDF8]"
           >
-            <span>Ask Ping about diagnostics</span>
-            <span aria-hidden="true">&nearr;</span>
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200/90 bg-[#F8FAFC] text-[#2563EB] transition-transform duration-300 group-hover:scale-110 dark:border-slate-700/80 dark:bg-[#090D16] dark:text-[#38BDF8]">
+                {tech.id === 'fortigate' && (
+                  <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+                    <rect x="3" y="5" width="5" height="3.5" rx="0.8" />
+                    <rect x="9.5" y="5" width="5" height="3.5" rx="0.8" />
+                    <rect x="16" y="5" width="5" height="3.5" rx="0.8" />
+                    <rect x="3" y="10.25" width="5" height="3.5" rx="0.8" />
+                    <rect x="16" y="10.25" width="5" height="3.5" rx="0.8" />
+                    <rect x="3" y="15.5" width="5" height="3.5" rx="0.8" />
+                    <rect x="9.5" y="15.5" width="5" height="3.5" rx="0.8" />
+                    <rect x="16" y="15.5" width="5" height="3.5" rx="0.8" />
+                  </svg>
+                )}
+                {tech.id === 'sophos' && (
+                  <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3 4.5 6.5V12c0 4.6 3.2 8.2 7.5 9.2 4.3-1 7.5-4.6 7.5-9.2V6.5L12 3Z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.2 11 14l4.2-4.5" />
+                  </svg>
+                )}
+                {tech.id === 'azure' && (
+                  <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12.95 4.2 6.8 18.8h4.05l1.3-3.25h4.35l-2.65-2.9h-1.85l2.15-5.35 3.9 11.5H21.2L15.1 4.2h-2.15ZM8.6 8.35 3.1 18.8h2.9l3.7-7.15L8.6 8.35Z" />
+                  </svg>
+                )}
+                {tech.id === 'aws' && (
+                  <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.8 14.5A3.6 3.6 0 0 1 7.4 7.4 5 5 0 0 1 17 8.4a3.3 3.3 0 0 1 .4 6.5" />
+                    <path stroke-linecap="round" d="M5.5 17.5c4.2 2.4 9.1 2.4 13.2.2" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.9 16.5l2.1 1.1-1.1 2.1" />
+                  </svg>
+                )}
+                {tech.id === 'm365' && (
+                  <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                    <path stroke-linejoin="round" d="M4 5.5 11.5 4v7.5H4V5.5Zm8.8-1.7L20 2.5v9h-7.2V3.8ZM4 12.7h7.5v7.5L4 18.7v-6Zm8.8 0H20v9l-7.2-1.3v-7.7Z" />
+                  </svg>
+                )}
+                {tech.id === 'intune' && (
+                  <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85">
+                    <rect x="3.5" y="5" width="13" height="9.5" rx="1.6" />
+                    <path stroke-linecap="round" d="M7.5 18.5h5" />
+                    <rect x="15" y="10.5" width="5.5" height="9.5" rx="1.2" class="fill-[#F8FAFC] dark:fill-[#090D16]" />
+                  </svg>
+                )}
+                {tech.id === 'linux' && (
+                  <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                    <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 9.5 10.5 12l-3 2.5M12.5 14.5h4" />
+                  </svg>
+                )}
+                {tech.id === 'power' && (
+                  <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 3.5 5.5 13h6l-1 7.5 8-9.5h-6l.5-7.5Z" />
+                  </svg>
+                )}
+              </span>
+
+              <span
+                aria-hidden="true"
+                class="font-mono text-[11px] text-slate-400 transition-colors group-hover:text-[#2563EB] dark:group-hover:text-[#38BDF8]"
+              >
+                &nearr;
+              </span>
+            </div>
+
+            <div class="mt-3.5">
+              <p class="text-sm font-bold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
+                {tech.name}
+              </p>
+              <p class="mt-0.5 font-mono text-[11px] text-[#475569] dark:text-[#94A3B8]">
+                {tech.domain}
+              </p>
+            </div>
           </button>
-        </div>
-      </div>
-
-      <!-- Interactive Trace Diagnostic Card -->
-      <div
-        data-reveal
-        data-tilt
-        class="spotlight-card order-1 min-w-0 rounded-3xl p-5 shadow-sm sm:p-7 lg:order-2"
-      >
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-4 dark:border-slate-800">
-          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-[#2563EB] dark:text-[#38BDF8]">
-            INTERACTIVE TRACE VIEW
-          </span>
-          <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Diagnostic tool view">
-            <button
-              type="button"
-              data-trace-tab="fortigate"
-              aria-selected="true"
-              class="cursor-pointer rounded-full border border-slate-200 bg-[#F1F5F9] px-3 py-1 font-mono text-[11px] font-semibold text-slate-700 transition-colors aria-selected:border-[#2563EB] aria-selected:bg-[#2563EB] aria-selected:text-white dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-300 dark:aria-selected:border-[#38BDF8] dark:aria-selected:bg-[#38BDF8] dark:aria-selected:text-[#090D16]"
-            >
-              FortiGate
-            </button>
-            <button
-              type="button"
-              data-trace-tab="sophos"
-              aria-selected="false"
-              class="cursor-pointer rounded-full border border-slate-200 bg-[#F1F5F9] px-3 py-1 font-mono text-[11px] font-semibold text-slate-700 transition-colors aria-selected:border-[#2563EB] aria-selected:bg-[#2563EB] aria-selected:text-white dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-300 dark:aria-selected:border-[#38BDF8] dark:aria-selected:bg-[#38BDF8] dark:aria-selected:text-[#090D16]"
-            >
-              Sophos
-            </button>
-            <button
-              type="button"
-              data-trace-tab="logs"
-              aria-selected="false"
-              class="cursor-pointer rounded-full border border-slate-200 bg-[#F1F5F9] px-3 py-1 font-mono text-[11px] font-semibold text-slate-700 transition-colors aria-selected:border-[#2563EB] aria-selected:bg-[#2563EB] aria-selected:text-white dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-300 dark:aria-selected:border-[#38BDF8] dark:aria-selected:bg-[#38BDF8] dark:aria-selected:text-[#090D16]"
-            >
-              Wireshark &amp; WinDbg
-            </button>
-          </div>
-        </div>
-
-        <div id="trace-panel" class="mt-5 space-y-3 font-mono text-xs">
-          <div class="rounded-2xl border border-slate-200/80 bg-[#F1F5F9] p-4 dark:border-slate-800 dark:bg-[#0B1220]">
-            <p class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400" data-trace-stage>
-              PERIMETER FIREWALL &middot; HA CLUSTER
-            </p>
-            <p class="mt-1.5 text-sm font-semibold text-[#0F172A] dark:text-[#F8FAFC]" data-trace-title>
-              FortiGate SD-WAN &amp; IPsec/SSL VPN Operations
-            </p>
-            <p class="mt-1 text-slate-600 dark:text-slate-400" data-trace-detail>
-              Active-passive failover governance, VLAN policy audits, and NAT/session state tracing.
-            </p>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2.5 text-center">
-            <div class="rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-3 dark:border-slate-800 dark:bg-[#090D16]">
-              <span class="block text-[10px] text-slate-500 dark:text-slate-400">LAYER</span>
-              <span class="mt-1 block font-semibold text-[#2563EB] dark:text-[#38BDF8]" data-trace-m1>L3–L7</span>
-            </div>
-            <div class="rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-3 dark:border-slate-800 dark:bg-[#090D16]">
-              <span class="block text-[10px] text-slate-500 dark:text-slate-400">TELEMETRY</span>
-              <span class="mt-1 block font-semibold text-[#0F172A] dark:text-[#F8FAFC]" data-trace-m2>Syslog</span>
-            </div>
-            <div class="rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-3 dark:border-slate-800 dark:bg-[#090D16]">
-              <span class="block text-[10px] text-slate-500 dark:text-slate-400">OUTCOME</span>
-              <span class="mt-1 block font-semibold text-[#2563EB] dark:text-[#38BDF8]" data-trace-m3>HA Sync</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Asymmetric Row 02: M365, Power Platform & Excel (57fr / 38fr desktop; reversed) -->
-    <div class="grid grid-cols-1 items-center gap-8 pt-14 lg:grid-cols-[57fr_38fr] lg:gap-14 lg:pt-20">
-      <!-- Interactive M365 & Power Platform Card -->
-      <div
-        data-reveal
-        data-tilt
-        class="spotlight-card min-w-0 rounded-3xl p-5 shadow-sm sm:p-7"
-      >
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-4 dark:border-slate-800">
-          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-[#2563EB] dark:text-[#38BDF8]">
-            WORKPLACE &amp; AUTOMATION STACK
-          </span>
-          <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Automation stack view">
-            <button
-              type="button"
-              data-work-tab="m365"
-              aria-selected="true"
-              class="cursor-pointer rounded-full border border-slate-200 bg-[#F1F5F9] px-3 py-1 font-mono text-[11px] font-semibold text-slate-700 transition-colors aria-selected:border-[#2563EB] aria-selected:bg-[#2563EB] aria-selected:text-white dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-300 dark:aria-selected:border-[#38BDF8] dark:aria-selected:bg-[#38BDF8] dark:aria-selected:text-[#090D16]"
-            >
-              M365 Admin
-            </button>
-            <button
-              type="button"
-              data-work-tab="power"
-              aria-selected="false"
-              class="cursor-pointer rounded-full border border-slate-200 bg-[#F1F5F9] px-3 py-1 font-mono text-[11px] font-semibold text-slate-700 transition-colors aria-selected:border-[#2563EB] aria-selected:bg-[#2563EB] aria-selected:text-white dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-300 dark:aria-selected:border-[#38BDF8] dark:aria-selected:bg-[#38BDF8] dark:aria-selected:text-[#090D16]"
-            >
-              Power Platform
-            </button>
-            <button
-              type="button"
-              data-work-tab="excel"
-              aria-selected="false"
-              class="cursor-pointer rounded-full border border-slate-200 bg-[#F1F5F9] px-3 py-1 font-mono text-[11px] font-semibold text-slate-700 transition-colors aria-selected:border-[#2563EB] aria-selected:bg-[#2563EB] aria-selected:text-white dark:border-slate-700 dark:bg-[#0B1220] dark:text-slate-300 dark:aria-selected:border-[#38BDF8] dark:aria-selected:bg-[#38BDF8] dark:aria-selected:text-[#090D16]"
-            >
-              Excel Expert
-            </button>
-          </div>
-        </div>
-
-        <div class="mt-5 space-y-3 font-mono text-xs">
-          <div class="rounded-2xl border border-slate-200/80 bg-[#F1F5F9] p-4 dark:border-slate-800 dark:bg-[#0B1220]">
-            <p class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400" data-work-stage>
-              IDENTITY &amp; ENDPOINT GOVERNANCE
-            </p>
-            <p class="mt-1.5 text-sm font-semibold text-[#0F172A] dark:text-[#F8FAFC]" data-work-title>
-              Entra ID, Exchange Online, Intune &amp; Windows 365
-            </p>
-            <p class="mt-1 text-slate-600 dark:text-slate-400" data-work-detail>
-              Conditional Access policies, device compliance baselines, and cloud desktop lifecycle.
-            </p>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2.5 text-center">
-            <div class="rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-3 dark:border-slate-800 dark:bg-[#090D16]">
-              <span class="block text-[10px] text-slate-500 dark:text-slate-400">CORE</span>
-              <span class="mt-1 block font-semibold text-[#2563EB] dark:text-[#38BDF8]" data-work-m1>Entra ID</span>
-            </div>
-            <div class="rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-3 dark:border-slate-800 dark:bg-[#090D16]">
-              <span class="block text-[10px] text-slate-500 dark:text-slate-400">PLATFORM</span>
-              <span class="mt-1 block font-semibold text-[#0F172A] dark:text-[#F8FAFC]" data-work-m2>Intune</span>
-            </div>
-            <div class="rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-3 dark:border-slate-800 dark:bg-[#090D16]">
-              <span class="block text-[10px] text-slate-500 dark:text-slate-400">CLOUD PC</span>
-              <span class="mt-1 block font-semibold text-[#2563EB] dark:text-[#38BDF8]" data-work-m3>Win 365</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div data-reveal class="min-w-0">
-        <p class="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#2563EB] dark:text-[#38BDF8]">
-          02 / M365, Power Platform &amp; Excel
-        </p>
-        <h3 class="mt-3 text-[clamp(1.9rem,3.6vw,3.3rem)] font-semibold leading-[1.06] tracking-[-0.045em] text-[#0F172A] dark:text-[#F8FAFC]">
-          Cloud admin &amp; automation.
-        </h3>
-        <p class="mt-4 text-sm leading-relaxed text-[#475569] sm:text-base dark:text-[#94A3B8]">
-          End-to-end administration across <strong class="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">Entra ID, Exchange, Intune, and Windows 365</strong>, paired with <strong class="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">Power Automate, Power Apps, PowerShell</strong>, and <strong class="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">Excel Power Query</strong> workflows.
-        </p>
-
-        <div class="mt-6 flex flex-wrap gap-3">
-          <a
-            href="#certifications"
-            data-magnetic
-            class="magnetic-pill inline-flex min-h-11 items-center gap-2 rounded-full border border-slate-300 bg-white px-6 py-2.5 text-sm font-bold text-[#0F172A] hover:border-[#2563EB] hover:text-[#2563EB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-slate-700 dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:hover:border-[#38BDF8] dark:hover:text-[#38BDF8] dark:focus-visible:ring-[#38BDF8]"
-          >
-            <span>Verified Credentials</span>
-            <span aria-hidden="true">&darr;</span>
-          </a>
-        </div>
-      </div>
-    </div>
-
-    <!-- Concise Scannable Skills Matrix -->
-    <div class="mt-16 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-      {
-        skills.map(({ category, items }) => (
-          <div data-reveal data-tilt class="spotlight-card min-w-0 rounded-2xl p-5">
-            <h3 class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#2563EB] dark:text-[#38BDF8]">
-              {category}
-            </h3>
-            <ul role="list" aria-label={`${category} skills`} class="mt-3 flex flex-wrap gap-1.5">
-              {items.map((item) => (
-                <li class="rounded-md border border-slate-200 bg-[#F1F5F9] px-2 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-[#2563EB]/45 hover:text-[#2563EB] dark:border-slate-800 dark:bg-[#0B1220] dark:text-slate-300 dark:hover:border-[#38BDF8]/45 dark:hover:text-[#38BDF8]">
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
         ))
+      }
+    </div>
+
+    <!-- Spacious Editorial Skill Categories Grid (directly from portfolio.ts skills) -->
+    <div data-stagger-cards class="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:gap-6">
+      {
+        skills.map(({ category, items }, index) => {
+          const isWide = index === skills.length - 1 && skills.length % 2 === 1;
+          return (
+            <article
+              data-stagger-item
+              data-tilt
+              data-skill-card={category}
+              class:list={[
+                'spotlight-card min-w-0 rounded-3xl p-6 transition-all duration-300 sm:p-8',
+                isWide && 'md:col-span-2',
+              ]}
+            >
+              <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-200/80 pb-4 dark:border-slate-800/80">
+                <div class="flex items-baseline gap-3">
+                  <span class="font-mono text-xs font-semibold text-[#2563EB] dark:text-[#38BDF8]">
+                    0{index + 1}
+                  </span>
+                  <h3 class="text-xl font-bold tracking-tight text-[#0F172A] sm:text-2xl dark:text-[#F8FAFC]">
+                    {category}
+                  </h3>
+                </div>
+                <span class="font-mono text-[11px] uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]">
+                  {items.length} capabilities
+                </span>
+              </div>
+
+              <ul
+                role="list"
+                aria-label={`${category} skills`}
+                class:list={[
+                  'mt-5 grid gap-2.5',
+                  isWide ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2',
+                ]}
+              >
+                {items.map((item) => (
+                  <li class="flex items-center gap-2.5 rounded-xl border border-slate-200/80 bg-[#F8FAFC] px-3.5 py-2.5 text-sm font-medium text-[#0F172A] transition-colors hover:border-[#2563EB]/45 dark:border-slate-800 dark:bg-[#090D16] dark:text-slate-200 dark:hover:border-[#38BDF8]/45">
+                    <span
+                      aria-hidden="true"
+                      class="h-1.5 w-1.5 shrink-0 rounded-full bg-[#2563EB] dark:bg-[#38BDF8]"
+                    ></span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          );
+        })
       }
     </div>
   </div>
 </section>
 
 <script>
-  const tracePresets: Record<string, { stage: string; title: string; detail: string; m1: string; m2: string; m3: string }> = {
-    fortigate: {
-      stage: 'PERIMETER FIREWALL · HA CLUSTER',
-      title: 'FortiGate SD-WAN & IPsec/SSL VPN Operations',
-      detail: 'Active-passive failover governance, VLAN policy audits, and NAT/session state tracing.',
-      m1: 'L3–L7',
-      m2: 'Syslog',
-      m3: 'HA Sync',
-    },
-    sophos: {
-      stage: 'GATEWAY SECURITY · MULTI-SITE VPN',
-      title: 'Sophos Policy & Tunnel Enforcement',
-      detail: 'Zone segmentation, SSL/IPsec tunnel troubleshooting, and firewall rule hygiene.',
-      m1: 'Sophos',
-      m2: 'IPsec',
-      m3: 'Zero-Drop',
-    },
-    logs: {
-      stage: 'DEEP LOG ANALYSIS & CRASH DIAGNOSTICS',
-      title: 'Linux Syslog, Wireshark Packet Capture & WinDbg',
-      detail: 'Inspecting kernel/app memory dumps, TCP retransmissions, and firewall drop traces.',
-      m1: 'PCAP',
-      m2: 'WinDbg',
-      m3: 'Root Cause',
-    },
-  };
+  const logoButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-skill-focus]'));
+  const skillCards = Array.from(document.querySelectorAll<HTMLElement>('[data-skill-card]'));
 
-  const workPresets: Record<string, { stage: string; title: string; detail: string; m1: string; m2: string; m3: string }> = {
-    m365: {
-      stage: 'IDENTITY & ENDPOINT GOVERNANCE',
-      title: 'Entra ID, Exchange Online, Intune & Windows 365',
-      detail: 'Conditional Access policies, device compliance baselines, and cloud desktop lifecycle.',
-      m1: 'Entra ID',
-      m2: 'Intune',
-      m3: 'Win 365',
-    },
-    power: {
-      stage: 'WORKFLOW AUTOMATION & SCRIPTING',
-      title: 'Power Automate, Power Apps & PowerShell',
-      detail: 'Automated ITSM routing, Teams Adaptive Cards, SharePoint lists, and admin scripts.',
-      m1: 'Flows',
-      m2: 'PowerApps',
-      m3: 'PowerShell',
-    },
-    excel: {
-      stage: 'DATA PIPELINES & ADVANCED REPORTING',
-      title: 'Excel Power Query & Advanced Formulas',
-      detail: 'Automated cross-sheet ETL transformations, IT inventory models, and KPI reporting.',
-      m1: 'PowerQuery',
-      m2: 'Formulas',
-      m3: 'Reporting',
-    },
-  };
+  if (logoButtons.length && skillCards.length) {
+    let activeGroup: string | null = null;
 
-  const bindTabs = (
-    attr: string,
-    presets: Record<string, { stage: string; title: string; detail: string; m1: string; m2: string; m3: string }>,
-    prefix: string
-  ) => {
-    const buttons = document.querySelectorAll<HTMLButtonElement>(`[${attr}]`);
-    const stageEl = document.querySelector(`[data-${prefix}-stage]`);
-    const titleEl = document.querySelector(`[data-${prefix}-title]`);
-    const detailEl = document.querySelector(`[data-${prefix}-detail]`);
-    const m1El = document.querySelector(`[data-${prefix}-m1]`);
-    const m2El = document.querySelector(`[data-${prefix}-m2]`);
-    const m3El = document.querySelector(`[data-${prefix}-m3]`);
+    const highlightCategory = (groupName: string | null) => {
+      skillCards.forEach((card) => {
+        const isMatch = !groupName || card.dataset.skillCard === groupName;
+        card.style.opacity = isMatch ? '1' : '0.45';
+        card.style.borderColor =
+          groupName && card.dataset.skillCard === groupName
+            ? 'var(--accent)'
+            : '';
+      });
+    };
 
-    buttons.forEach((btn) => {
+    logoButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
-        const key = btn.getAttribute(attr);
-        if (!key || !presets[key]) return;
-        const data = presets[key];
-        buttons.forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
-        if (stageEl) stageEl.textContent = data.stage;
-        if (titleEl) titleEl.textContent = data.title;
-        if (detailEl) detailEl.textContent = data.detail;
-        if (m1El) m1El.textContent = data.m1;
-        if (m2El) m2El.textContent = data.m2;
-        if (m3El) m3El.textContent = data.m3;
+        const group = btn.dataset.skillFocus || null;
+        activeGroup = activeGroup === group ? null : group;
+
+        logoButtons.forEach((b) => {
+          const selected = Boolean(activeGroup && b.dataset.skillFocus === activeGroup);
+          b.setAttribute('aria-pressed', String(selected));
+          b.style.borderColor = selected ? 'var(--accent)' : '';
+        });
+
+        highlightCategory(activeGroup);
+
+        if (activeGroup) {
+          const targetCard = skillCards.find((c) => c.dataset.skillCard === activeGroup);
+          targetCard?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
       });
     });
-  };
-
-  bindTabs('data-trace-tab', tracePresets, 'trace');
-  bindTabs('data-work-tab', workPresets, 'work');
+  }
 </script>

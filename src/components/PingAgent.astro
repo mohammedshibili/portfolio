@@ -9,23 +9,51 @@ import {
   socials,
 } from '../data/portfolio';
 
+// Serialize ONLY approved public fields into client-side Ping knowledge index
+const safeProjects = projects.map((p) => ({
+  slug: p.slug,
+  title: p.title,
+  category: p.category,
+  classification: p.classification,
+  description: p.description,
+  tags: p.tags,
+  aliases: p.aliases,
+  highlights: p.detailSections
+    ? p.detailSections.flatMap((s) => s.bullets)
+    : p.caseStudy
+      ? [p.caseStudy.problem, ...p.caseStudy.architecture, p.caseStudy.estimatedCost]
+      : [],
+}));
+
 const knowledgePayload = JSON.stringify({
-  profile,
-  projects,
+  profile: {
+    name: profile.name,
+    title: profile.title,
+    email: profile.email,
+    bio: profile.bio,
+  },
+  projects: safeProjects,
   experience,
   skills,
-  certifications,
+  certifications: certifications.map(({ id, title, issuer, badge, status, summary }) => ({
+    id,
+    title,
+    issuer,
+    badge,
+    status,
+    summary,
+  })),
   education,
   socials,
 }).replace(/</g, '\\u003c');
 
 const quickChips = [
-  'Firewalls & Networking',
-  'Log Analysis',
-  'M365 & Power Platform',
-  'Excel & Automation',
+  'Firewalls & Wireless',
+  'Cloud (Azure & AWS)',
+  'M365 & Endpoints',
+  'Automation & Linux',
+  'Research & Architecture',
   'Certifications',
-  'Contact',
 ];
 ---
 
@@ -81,7 +109,7 @@ const quickChips = [
         [ECHO_REPLY] {profile.name}
       </p>
       <p class="mt-1 text-[#334155] dark:text-[#CBD5E1]">
-        {profile.title} &middot; Select a topic chip or search FortiGate, Sophos, Syslog, Wireshark, WinDbg, Intune, Power Platform, or Excel.
+        {profile.title} &middot; Ask about FortiGate, wireless, Azure/AWS, Entra ID, Intune PoCs, Linux syslog, PowerShell, or architecture research.
       </p>
     </div>
   </div>
@@ -107,7 +135,7 @@ const quickChips = [
         id="ping-input"
         type="search"
         autocomplete="off"
-        placeholder="Search FortiGate, WinDbg, Intune, Excel..."
+        placeholder="Search Azure, AWS, Intune, wireless, research..."
         class="min-h-10 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs text-[#0F172A] placeholder:text-slate-500 focus:border-[#2563EB] focus:outline-hidden focus:ring-2 focus:ring-[#2563EB]/25 dark:border-slate-700 dark:bg-[#090D16] dark:text-[#F8FAFC] dark:placeholder:text-slate-400 dark:focus:border-[#38BDF8] dark:focus:ring-[#38BDF8]/25"
       />
       <button
@@ -129,17 +157,17 @@ const quickChips = [
     slug: string;
     title: string;
     category: string;
-    visualType: string;
+    classification: string;
     description: string;
     tags: string[];
     aliases: string[];
+    highlights: string[];
   }
 
   interface PingKnowledge {
     profile: {
       name: string;
       title: string;
-      location: string;
       email: string;
       bio: string;
     };
@@ -317,67 +345,77 @@ const quickChips = [
     };
 
     const handleChip = (chip: string) => {
-      if (chip === 'Firewalls & Networking') {
-        const netGroup = knowledge.skills.find((s) => s.category.includes('Network'));
-        const netProject = knowledge.projects.find((p) => p.slug === 'firewalls-vpn');
-        appendExchange(chip, '[NETWORK] Firewalls & Connectivity', [
-          ...(netProject
-            ? [
-                {
-                  text: `${netProject.title}: ${netProject.description}`,
-                  projectSlug: netProject.slug,
-                  projectLabel: `Jump to ${netProject.title} card ->`,
-                },
-              ]
+      const findProject = (slug: string) => knowledge.projects.find((p) => p.slug === slug);
+
+      if (chip === 'Firewalls & Wireless') {
+        const fw = findProject('firewalls-vpn');
+        const wl = findProject('wireless-centralized-management');
+        appendExchange(chip, '[HANDS-ON] Firewalls & Wireless Management', [
+          ...(fw
+            ? [{ text: `${fw.title}: ${fw.description}`, projectSlug: fw.slug, projectLabel: `Open ${fw.title} ->` }]
             : []),
-          ...(netGroup ? [{ text: `Stack: ${netGroup.items.join(', ')}` }] : []),
+          ...(wl
+            ? [{ text: `${wl.title}: ${wl.description}`, projectSlug: wl.slug, projectLabel: `Open ${wl.title} ->` }]
+            : []),
         ]);
-      } else if (chip === 'Log Analysis') {
-        const logGroup = knowledge.skills.find((s) => s.category.includes('Log'));
-        const logProject = knowledge.projects.find((p) => p.slug === 'log-diagnostics');
-        appendExchange(chip, '[DIAGNOSTICS] Deep Log Tracing & Analysis', [
-          ...(logProject
+      } else if (chip === 'Cloud (Azure & AWS)') {
+        const mc = findProject('multi-cloud-infrastructure');
+        appendExchange(chip, '[HANDS-ON] Multi-Cloud (India & Eastern US)', [
+          ...(mc
             ? [
                 {
-                  text: `${logProject.title}: ${logProject.description}`,
-                  projectSlug: logProject.slug,
-                  projectLabel: `Jump to ${logProject.title} card ->`,
+                  text: `${mc.title}: ${mc.description}`,
+                  projectSlug: mc.slug,
+                  projectLabel: `Open ${mc.title} ->`,
                 },
+                ...mc.highlights.slice(0, 2).map((h) => ({ text: h })),
               ]
             : []),
-          ...(logGroup ? [{ text: `Tools: ${logGroup.items.join(', ')}` }] : []),
         ]);
-      } else if (chip === 'M365 & Power Platform') {
-        const m365Group = knowledge.skills.find((s) => s.category.includes('M365'));
-        const m365Proj = knowledge.projects.find((p) => p.slug === 'm365-endpoint-admin');
-        const powerGroup = knowledge.skills.find((s) => s.category.includes('Power Platform'));
-        appendExchange(chip, '[WORKPLACE] M365 & Power Platform', [
-          ...(m365Proj
-            ? [
-                {
-                  text: `${m365Proj.title}: ${m365Proj.description}`,
-                  projectSlug: m365Proj.slug,
-                  projectLabel: `Jump to ${m365Proj.title} card ->`,
-                },
-              ]
+      } else if (chip === 'M365 & Endpoints') {
+        const m365 = findProject('m365-endpoint-admin');
+        const ep = findProject('endpoint-security-mdm');
+        appendExchange(chip, '[HANDS-ON & POCS] M365, Identity & Endpoints', [
+          ...(m365
+            ? [{ text: `${m365.title}: ${m365.description}`, projectSlug: m365.slug, projectLabel: `Open ${m365.title} ->` }]
             : []),
-          ...(m365Group ? [{ text: `M365 Admin: ${m365Group.items.join(', ')}` }] : []),
-          ...(powerGroup ? [{ text: `Power Platform: ${powerGroup.items.join(', ')}` }] : []),
+          ...(ep
+            ? [{ text: `${ep.title} (includes non-production PoCs for Kaspersky, SentinelOne, Bitdefender, SOTI MobiControl & Scalefusion): ${ep.description}`, projectSlug: ep.slug, projectLabel: `Open ${ep.title} ->` }]
+            : []),
         ]);
-      } else if (chip === 'Excel & Automation') {
-        const excelGroup = knowledge.skills.find((s) => s.category.includes('Excel'));
-        const autoProject = knowledge.projects.find((p) => p.slug === 'power-platform-excel-automation');
-        appendExchange(chip, '[AUTOMATION] Excel & Scripting', [
-          ...(autoProject
+      } else if (chip === 'Automation & Linux') {
+        const logs = findProject('log-diagnostics');
+        const auto = findProject('power-platform-excel-automation');
+        appendExchange(chip, '[HANDS-ON] Linux Syslog & IT Automation', [
+          ...(logs
+            ? [{ text: `${logs.title}: ${logs.description}`, projectSlug: logs.slug, projectLabel: `Open ${logs.title} ->` }]
+            : []),
+          ...(auto
+            ? [{ text: `${auto.title}: ${auto.description}`, projectSlug: auto.slug, projectLabel: `Open ${auto.title} ->` }]
+            : []),
+        ]);
+      } else if (chip === 'Research & Architecture') {
+        const awsResearch = findProject('aws-managed-regional-egress');
+        const chromeResearch = findProject('centralized-browser-governance');
+        appendExchange(chip, '[RESEARCH · NOT DEPLOYED] Proposed Architectures', [
+          ...(awsResearch
             ? [
                 {
-                  text: `${autoProject.title}: ${autoProject.description}`,
-                  projectSlug: autoProject.slug,
-                  projectLabel: `Jump to ${autoProject.title} card ->`,
+                  text: `[Research · Not deployed] ${awsResearch.title}: ${awsResearch.description} Baseline ~$153.30/mo illustrative Ohio estimate (excludes traffic/tax; no realized savings claimed).`,
+                  projectSlug: awsResearch.slug,
+                  projectLabel: `Inspect AWS Egress study ->`,
                 },
               ]
             : []),
-          ...(excelGroup ? [{ text: `Excel Capabilities: ${excelGroup.items.join(', ')}` }] : []),
+          ...(chromeResearch
+            ? [
+                {
+                  text: `[Research · Not deployed] ${chromeResearch.title}: ${chromeResearch.description} $0 additional Core license cost (MDM/support separate).`,
+                  projectSlug: chromeResearch.slug,
+                  projectLabel: `Inspect Browser Governance study ->`,
+                },
+              ]
+            : []),
         ]);
       } else if (chip === 'Certifications') {
         appendExchange(
@@ -387,11 +425,6 @@ const quickChips = [
             text: `${c.badge}: ${c.title} (${c.issuer}) — ${c.status}`,
           }))
         );
-      } else if (chip === 'Contact') {
-        appendExchange(chip, '[CONTACT] Direct Channels', [
-          { text: `Email: ${knowledge.profile.email}` },
-          ...knowledge.socials.map((s) => ({ text: `${s.name}: ${s.url}` })),
-        ]);
       }
     };
 
@@ -408,7 +441,7 @@ const quickChips = [
       if (!terms.length) {
         appendExchange(rawQuery, '[NO_PUBLISHED_EVIDENCE] No specific topic detected', [
           {
-            text: 'No published portfolio evidence matches that phrasing. Try FortiGate, Sophos, Syslog, Wireshark, WinDbg, Entra ID, Intune, Power Automate, Excel Power Query, CCNA, MD-102, or AZ-104.',
+            text: 'Try FortiGate, Sophos, FortiAP, Azure, AWS, AVD, Entra ID, Intune, Defender, Kaspersky/SentinelOne PoC, Linux syslog, PowerShell, Power Apps, or research.',
           },
         ]);
         return;
@@ -426,7 +459,7 @@ const quickChips = [
         return count;
       };
 
-      // 1. Rank Projects by Title, Tags, and Explicit Aliases ahead of incidental prose
+      // 1. Rank Projects (Hands-on Experience vs Research & Architecture · Not deployed vs PoCs)
       knowledge.projects.forEach((proj) => {
         const titleHits = countPhraseOrTokenHits(proj.title);
         const tagHits = proj.tags.reduce((acc, tag) => acc + (countPhraseOrTokenHits(tag) > 0 ? 1 : 0), 0);
@@ -437,15 +470,25 @@ const quickChips = [
           }
           return acc;
         }, 0);
+        const detailHits = proj.highlights.reduce((acc, h) => acc + (countPhraseOrTokenHits(h) > 0 ? 1 : 0), 0);
         const descHits = countPhraseOrTokenHits(proj.description);
 
-        const totalScore = titleHits * 25 + tagHits * 22 + aliasHits * 18 + (titleHits + tagHits + aliasHits > 0 ? descHits * 2 : 0);
+        const totalScore =
+          titleHits * 25 +
+          tagHits * 22 +
+          aliasHits * 18 +
+          detailHits * 6 +
+          (titleHits + tagHits + aliasHits + detailHits > 0 ? descHits * 2 : 0);
 
-        if (totalScore >= 18) {
+        if (totalScore >= 14) {
+          const isResearch = proj.classification.startsWith('Research');
+          const prefix = isResearch ? '[Research · Not deployed]' : '[Hands-on Experience]';
+          const matchedHighlight =
+            proj.highlights.find((h) => countPhraseOrTokenHits(h) > 0) ?? proj.description;
           hits.push({
             score: totalScore,
             item: {
-              text: `[Project] ${proj.title} — ${proj.description}`,
+              text: `${prefix} ${proj.title} — ${matchedHighlight}`,
               projectSlug: proj.slug,
               projectLabel: `Open "${proj.title}" card ->`,
             },
@@ -485,7 +528,7 @@ const quickChips = [
         }
       });
 
-      // 4. Rank Approved Experience & Education (strong entity hits only)
+      // 4. Rank Approved Experience & Education
       knowledge.experience.forEach((exp) => {
         const titleHit = countPhraseOrTokenHits(`${exp.role} ${exp.organization} ${exp.period}`);
         if (titleHit > 0) {
@@ -524,7 +567,7 @@ const quickChips = [
       } else {
         appendExchange(rawQuery, '[NO_PUBLISHED_EVIDENCE] Not documented in portfolio', [
           {
-            text: `No published portfolio evidence was found for "${rawQuery}". This site covers FortiGate & Sophos firewalls, Linux Syslog/Wireshark/WinDbg log analysis, Microsoft 365 administration, Power Platform/PowerShell, Excel Power Query, and CCNA/MD-102/AZ-104 credentials.`,
+            text: `No published portfolio evidence was found for "${rawQuery}". This site covers FortiGate & Sophos firewalls, wireless management, multi-cloud Azure & AWS, M365/Entra ID/Intune, PoC evaluations, Linux syslog diagnostics, Power Platform/PowerShell automation, and two architecture research studies.`,
           },
         ]);
       }

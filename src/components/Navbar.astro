@@ -1,14 +1,18 @@
 ---
 import { profile } from '../data/portfolio';
 
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const isResearchRoute = currentPath === `${basePath}/research` || currentPath === '/research';
+
 const navLinks = [
-  { href: '#home', label: 'Home' },
-  { href: '#projects', label: 'Projects' },
-  { href: '#about', label: 'About' },
-  { href: '#experience', label: 'Experience' },
-  { href: '#skills', label: 'Skills' },
-  { href: '#diagnostics', label: 'Diagnostics' },
-  { href: '#certifications', label: 'Certs' },
+  { href: `${basePath}/#home`, label: 'Home', isPage: false },
+  { href: `${basePath}/#projects`, label: 'Projects', isPage: false },
+  { href: `${basePath}/#about`, label: 'About', isPage: false },
+  { href: `${basePath}/#skills`, label: 'Skills', isPage: false },
+  { href: `${basePath}/#experience`, label: 'Experience', isPage: false },
+  { href: `${basePath}/#certifications`, label: 'Certs', isPage: false },
+  { href: `${basePath}/research`, label: 'Research', isPage: true },
 ];
 ---
 
@@ -16,7 +20,7 @@ const navLinks = [
   <div class="wrap relative flex h-full items-center justify-between gap-3 min-[1024px]:grid min-[1024px]:grid-cols-[auto_1fr_auto] min-[1024px]:gap-4">
     <!-- Left Geometric Monogram Mark -->
     <a
-      href="#home"
+      href={`${basePath}/#home`}
       aria-label={`${profile.name} — Back to top`}
       class="group inline-flex min-h-11 shrink-0 items-center gap-2.5 rounded-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:focus-visible:ring-[#38BDF8]"
     >
@@ -42,18 +46,22 @@ const navLinks = [
       class="hidden min-[1024px]:flex min-[1024px]:items-center min-[1024px]:justify-center min-[1024px]:gap-4 xl:gap-6"
     >
       {
-        navLinks.map((link, idx) => (
-          <a
-            href={link.href}
-            data-nav-link
-            class:list={[
-              'ref-nav-link inline-flex min-h-11 shrink-0 items-center whitespace-nowrap text-[14px] font-semibold text-[#475569] hover:text-[#0F172A] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC] dark:focus-visible:ring-[#38BDF8]',
-              idx === 0 && 'is-active text-[#0F172A] dark:text-[#F8FAFC]',
-            ]}
-          >
-            {link.label}
-          </a>
-        ))
+        navLinks.map((link, idx) => {
+          const isActiveLink = link.isPage ? isResearchRoute : !isResearchRoute && idx === 0;
+          return (
+            <a
+              href={link.href}
+              data-nav-link={!link.isPage ? '' : undefined}
+              aria-current={link.isPage && isResearchRoute ? 'page' : undefined}
+              class:list={[
+                'ref-nav-link inline-flex min-h-11 shrink-0 items-center whitespace-nowrap text-[14px] font-semibold text-[#475569] hover:text-[#0F172A] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC] dark:focus-visible:ring-[#38BDF8]',
+                isActiveLink && 'is-active text-[#0F172A] dark:text-[#F8FAFC]',
+              ]}
+            >
+              {link.label}
+            </a>
+          );
+        })
       }
     </nav>
 
@@ -92,7 +100,7 @@ const navLinks = [
       </button>
 
       <a
-        href="#contact"
+        href={`${basePath}/#contact`}
         data-magnetic
         class="magnetic-pill group hidden min-h-11 items-center gap-2 whitespace-nowrap rounded-full border border-slate-300/90 bg-white/90 px-4 py-2 text-[14px] font-semibold text-[#0F172A] hover:border-[#2563EB] hover:text-[#2563EB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] sm:inline-flex xl:px-5 dark:border-slate-700/80 dark:bg-[#0F172A]/85 dark:text-[#F8FAFC] dark:hover:border-[#38BDF8] dark:hover:text-[#38BDF8] dark:focus-visible:ring-[#38BDF8]"
       >
@@ -161,7 +169,7 @@ const navLinks = [
       }
       <li class="pt-4">
         <a
-          href="#contact"
+          href={`${basePath}/#contact`}
           class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#2563EB] px-5 py-2.5 text-sm font-semibold text-white dark:bg-[#38BDF8] dark:text-[#090D16]"
         >
           <span>Let&rsquo;s talk</span>

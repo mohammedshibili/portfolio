@@ -36,102 +36,206 @@ import { projects } from '../data/portfolio';
         id="project-carousel-track"
         role="region"
         aria-roledescription="carousel"
-        aria-label="Selected infrastructure and automation projects"
+        aria-label="Hands-on experience and architecture research case studies"
         tabindex="0"
-        class="relative mx-auto h-[470px] w-full touch-pan-y select-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] sm:h-[490px] dark:focus-visible:ring-[#38BDF8]"
+        class="relative mx-auto h-[508px] w-full touch-pan-y select-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] sm:h-[526px] dark:focus-visible:ring-[#38BDF8]"
       >
         {
-          projects.map((project, index) => (
-            <article
-              data-carousel-card
-              data-index={index}
-              data-project-slug={project.slug}
-              class="carousel-card group absolute left-1/2 top-0 h-full w-[min(84vw,344px)] cursor-pointer transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:w-[min(46vw,520px)]"
-            >
-              <div class="spotlight-card floating-page flex h-full flex-col justify-between overflow-hidden rounded-[22px] p-5 shadow-lg sm:rounded-[28px] sm:p-7">
-                <div>
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#2563EB] dark:text-[#38BDF8]">
-                      {String(index + 1).padStart(2, '0')} / {project.category}
-                    </span>
+          projects.map((project, index) => {
+            const isResearch = project.classification.startsWith('Research');
+            return (
+              <article
+                data-carousel-card
+                data-index={index}
+                data-project-slug={project.slug}
+                class="carousel-card group absolute left-1/2 top-0 h-full w-[min(86vw,352px)] cursor-pointer transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:w-[min(46vw,540px)]"
+              >
+                <div class="spotlight-card floating-page flex h-full flex-col justify-between overflow-hidden rounded-[22px] p-5 shadow-lg sm:rounded-[28px] sm:p-7">
+                  <div>
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0 space-y-1.5">
+                        <span class="block font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#2563EB] dark:text-[#38BDF8]">
+                          {String(index + 1).padStart(2, '0')} / {project.category}
+                        </span>
+                        <span
+                          class:list={[
+                            'inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wide',
+                            isResearch
+                              ? 'border-amber-300/90 bg-amber-50/90 text-amber-800 dark:border-amber-400/35 dark:bg-amber-400/10 dark:text-amber-300'
+                              : 'border-blue-200/90 bg-blue-50/90 text-[#1D4ED8] dark:border-sky-400/25 dark:bg-sky-400/10 dark:text-[#38BDF8]',
+                          ]}
+                        >
+                          {project.classification}
+                        </span>
+                      </div>
 
-                    <button
-                      type="button"
-                      data-copy-project={project.slug}
-                      class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-slate-200 bg-[#F1F5F9] px-3 py-1 font-mono text-[11px] font-semibold text-[#1E40AF] transition-colors hover:border-[#2563EB] hover:bg-blue-50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-slate-700 dark:bg-[#0B1220] dark:text-[#38BDF8] dark:hover:border-[#38BDF8] dark:hover:bg-sky-400/10 dark:focus-visible:ring-[#38BDF8]"
-                    >
-                      <svg aria-hidden="true" class="h-3.5 w-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
-                        <path d="M12.232 4.232a2.5 2.5 0 0 1 3.536 3.536l-1.225 1.224a.75.75 0 0 0 1.061 1.06l1.224-1.224a4 4 0 0 0-5.656-5.656l-3 3a4 4 0 0 0 .225 5.865.75.75 0 0 0 .977-1.138 2.5 2.5 0 0 1-.142-3.667l3-3Z" />
-                        <path d="M11.603 7.963a.75.75 0 0 0-.977 1.138 2.5 2.5 0 0 1 .142 3.667l-3 3a2.5 2.5 0 0 1-3.536-3.536l1.225-1.224a.75.75 0 0 0-1.061-1.06l-1.224 1.224a4 4 0 1 0 5.656 5.656l3-3a4 4 0 0 0-.225-5.865Z" />
-                      </svg>
-                      <span data-copy-project-label>Copy project link</span>
-                    </button>
+                      <button
+                        type="button"
+                        data-copy-project={project.slug}
+                        aria-label={`Copy link for ${project.title}`}
+                        class="inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-slate-200 bg-[#F1F5F9] px-3 py-1 font-mono text-[11px] font-semibold text-[#1E40AF] transition-colors hover:border-[#2563EB] hover:bg-blue-50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-slate-700 dark:bg-[#0B1220] dark:text-[#38BDF8] dark:hover:border-[#38BDF8] dark:hover:bg-sky-400/10 dark:focus-visible:ring-[#38BDF8]"
+                      >
+                        <svg aria-hidden="true" class="h-3.5 w-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                          <path d="M12.232 4.232a2.5 2.5 0 0 1 3.536 3.536l-1.225 1.224a.75.75 0 0 0 1.061 1.06l1.224-1.224a4 4 0 0 0-5.656-5.656l-3 3a4 4 0 0 0 .225 5.865.75.75 0 0 0 .977-1.138 2.5 2.5 0 0 1-.142-3.667l3-3Z" />
+                          <path d="M11.603 7.963a.75.75 0 0 0-.977 1.138 2.5 2.5 0 0 1 .142 3.667l-3 3a2.5 2.5 0 0 1-3.536-3.536l1.225-1.224a.75.75 0 0 0-1.061-1.06l-1.224 1.224a4 4 0 1 0 5.656 5.656l3-3a4 4 0 0 0-.225-5.865Z" />
+                        </svg>
+                        <span data-copy-project-label class="hidden sm:inline">Copy project link</span>
+                        <span class="sm:hidden">Copy link</span>
+                      </button>
+                    </div>
+
+                    <!-- Domain Illustration Box -->
+                    <div class="mt-3.5 overflow-hidden rounded-2xl border border-slate-200/80 bg-[#F1F5F9]/85 p-2.5 dark:border-slate-800 dark:bg-[#0B1220]">
+                      <div class="transition-transform duration-500 group-hover:scale-[1.03]">
+                        {project.visualType === 'firewall' && (
+                          <svg viewBox="0 0 320 82" class="h-16 w-full" aria-hidden="true">
+                            <rect x="14" y="21" width="76" height="40" rx="8" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.5" />
+                            <text x="52" y="45" text-anchor="middle" font-size="9.5" class="fill-[#0F172A] font-mono dark:fill-[#F8FAFC]">FORTIGATE</text>
+                            <path d="M90 41h46M184 41h46" class="diagram-flow-line stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="2" />
+                            <rect x="136" y="15" width="48" height="52" rx="10" class="fill-blue-50 stroke-[#2563EB] dark:fill-sky-950/60 dark:stroke-[#38BDF8]" stroke-width="1.75" />
+                            <path d="m152 41 6 6 12-13" fill="none" class="stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                            <rect x="230" y="21" width="76" height="40" rx="8" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.5" />
+                            <text x="268" y="45" text-anchor="middle" font-size="9.5" class="fill-[#0F172A] font-mono dark:fill-[#F8FAFC]">SOPHOS</text>
+                          </svg>
+                        )}
+                        {project.visualType === 'wireless' && (
+                          <svg viewBox="0 0 320 82" class="h-16 w-full" aria-hidden="true">
+                            <rect x="14" y="21" width="84" height="40" rx="8" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.5" />
+                            <text x="56" y="45" text-anchor="middle" font-size="9" class="fill-[#0F172A] font-mono dark:fill-[#F8FAFC]">FORTICLOUD</text>
+                            <path d="M98 41h24M198 41h24" class="diagram-flow-line stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="2" />
+                            <rect x="122" y="16" width="76" height="50" rx="10" class="fill-blue-50 stroke-[#2563EB] dark:fill-sky-950/60 dark:stroke-[#38BDF8]" stroke-width="1.75" />
+                            <text x="160" y="39" text-anchor="middle" font-size="9" class="fill-[#2563EB] font-mono font-semibold dark:fill-[#38BDF8]">AP MODES</text>
+                            <text x="160" y="53" text-anchor="middle" font-size="7.5" class="fill-slate-600 font-mono dark:fill-slate-300">TUNNEL · BRIDGE · MESH</text>
+                            <rect x="222" y="21" width="84" height="40" rx="8" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.5" />
+                            <text x="264" y="45" text-anchor="middle" font-size="9" class="fill-[#0F172A] font-mono dark:fill-[#F8FAFC]">SOPHOS AP</text>
+                          </svg>
+                        )}
+                        {project.visualType === 'multicloud' && (
+                          <svg viewBox="0 0 320 82" class="h-16 w-full" aria-hidden="true">
+                            <rect x="16" y="18" width="90" height="46" rx="9" class="fill-blue-50 stroke-[#2563EB] dark:fill-sky-950/60 dark:stroke-[#38BDF8]" stroke-width="1.5" />
+                            <text x="61" y="38" text-anchor="middle" font-size="9.5" class="fill-[#2563EB] font-mono font-semibold dark:fill-[#38BDF8]">AZURE</text>
+                            <text x="61" y="52" text-anchor="middle" font-size="7.5" class="fill-slate-600 font-mono dark:fill-slate-300">VNet · AVD · W365</text>
+                            <path d="M106 41h30M184 41h30" class="diagram-flow-line stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="2" />
+                            <circle cx="160" cy="41" r="22" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.5" />
+                            <text x="160" y="44" text-anchor="middle" font-size="8.5" class="fill-[#0F172A] font-mono dark:fill-[#F8FAFC]">IPSEC</text>
+                            <rect x="214" y="18" width="90" height="46" rx="9" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.5" />
+                            <text x="259" y="38" text-anchor="middle" font-size="9.5" class="fill-[#0F172A] font-mono font-semibold dark:fill-[#F8FAFC]">AWS</text>
+                            <text x="259" y="52" text-anchor="middle" font-size="7.5" class="fill-slate-600 font-mono dark:fill-slate-300">VPC · EC2 · WS</text>
+                          </svg>
+                        )}
+                        {project.visualType === 'logs' && (
+                          <svg viewBox="0 0 320 82" class="h-16 w-full" aria-hidden="true">
+                            <path d="M16 58 L58 58 L76 24 L98 66 L118 36 L138 50 L190 50 L210 18 L232 62 L254 42 L304 42" fill="none" class="stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+                            <circle cx="76" cy="24" r="4" class="fill-[#2563EB] dark:fill-[#38BDF8]" />
+                            <circle cx="210" cy="18" r="4" class="fill-[#2563EB] dark:fill-[#38BDF8]" />
+                            <text x="18" y="18" font-size="8.5" class="fill-slate-600 font-mono dark:fill-slate-300">LINUX SYSLOG &middot; WIRESHARK &middot; WINDBG</text>
+                          </svg>
+                        )}
+                        {project.visualType === 'm365' && (
+                          <svg viewBox="0 0 320 82" class="h-16 w-full" aria-hidden="true">
+                            <rect x="20" y="17" width="84" height="48" rx="8" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.5" />
+                            <text x="62" y="45" text-anchor="middle" font-size="9.5" class="fill-[#0F172A] font-mono dark:fill-[#F8FAFC]">M365 TENANT</text>
+                            <rect x="118" y="17" width="84" height="48" rx="8" class="fill-blue-50 stroke-[#2563EB] dark:fill-sky-950/60 dark:stroke-[#38BDF8]" stroke-width="1.75" />
+                            <text x="160" y="45" text-anchor="middle" font-size="9.5" class="fill-[#2563EB] font-mono dark:fill-[#38BDF8]">ENTRA ID</text>
+                            <rect x="216" y="17" width="84" height="48" rx="8" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.5" />
+                            <text x="258" y="45" text-anchor="middle" font-size="9.5" class="fill-[#0F172A] font-mono dark:fill-[#F8FAFC]">EXCHANGE</text>
+                          </svg>
+                        )}
+                        {project.visualType === 'endpoint' && (
+                          <svg viewBox="0 0 320 82" class="h-16 w-full" aria-hidden="true">
+                            <rect x="16" y="17" width="88" height="48" rx="8" class="fill-blue-50 stroke-[#2563EB] dark:fill-sky-950/60 dark:stroke-[#38BDF8]" stroke-width="1.75" />
+                            <text x="60" y="38" text-anchor="middle" font-size="9" class="fill-[#2563EB] font-mono font-semibold dark:fill-[#38BDF8]">DEFENDER</text>
+                            <text x="60" y="51" text-anchor="middle" font-size="7.5" class="fill-slate-600 font-mono dark:fill-slate-300">MDE · Firewall</text>
+                            <rect x="116" y="17" width="88" height="48" rx="8" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.5" />
+                            <text x="160" y="38" text-anchor="middle" font-size="9" class="fill-[#0F172A] font-mono font-semibold dark:fill-[#F8FAFC]">INTUNE</text>
+                            <text x="160" y="51" text-anchor="middle" font-size="7.5" class="fill-slate-600 font-mono dark:fill-slate-300">Autopilot · DEM</text>
+                            <rect x="216" y="17" width="88" height="48" rx="8" class="fill-white stroke-dashed stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.5" />
+                            <text x="260" y="38" text-anchor="middle" font-size="9" class="fill-[#0F172A] font-mono dark:fill-[#F8FAFC]">POC TOOLS</text>
+                            <text x="260" y="51" text-anchor="middle" font-size="7.5" class="fill-slate-500 font-mono dark:fill-slate-400">Eval Only</text>
+                          </svg>
+                        )}
+                        {project.visualType === 'automation' && (
+                          <svg viewBox="0 0 320 82" class="h-16 w-full" aria-hidden="true">
+                            <rect x="18" y="17" width="76" height="48" rx="8" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.5" />
+                            <text x="56" y="45" text-anchor="middle" font-size="9" class="fill-[#0F172A] font-mono dark:fill-[#F8FAFC]">POWERSHELL</text>
+                            <path d="M94 41h28M198 41h28" class="diagram-flow-line stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="2" />
+                            <rect x="122" y="17" width="76" height="48" rx="8" class="fill-blue-50 stroke-[#2563EB] dark:fill-sky-950/60 dark:stroke-[#38BDF8]" stroke-width="1.75" />
+                            <text x="160" y="45" text-anchor="middle" font-size="9" class="fill-[#2563EB] font-mono dark:fill-[#38BDF8]">POWER APPS</text>
+                            <rect x="226" y="17" width="76" height="48" rx="8" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.5" />
+                            <text x="264" y="45" text-anchor="middle" font-size="9" class="fill-[#0F172A] font-mono dark:fill-[#F8FAFC]">AUTOMATE</text>
+                          </svg>
+                        )}
+                        {project.visualType === 'aws-egress' && (
+                          <svg viewBox="0 0 320 82" class="h-16 w-full" aria-hidden="true">
+                            <text x="10" y="13" font-size="7" class="fill-slate-500 font-mono dark:fill-slate-400">ILLUSTRATIVE EGRESS PATH (PBR -> IPSEC -> TGW -> NAT)</text>
+                            <rect x="10" y="24" width="52" height="36" rx="6" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.4" />
+                            <text x="36" y="45" text-anchor="middle" font-size="8" class="fill-[#0F172A] font-mono dark:fill-[#F8FAFC]">FW PBR</text>
+                            <path d="M62 42h24" class="diagram-flow-line stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="2" />
+                            <rect x="86" y="24" width="54" height="36" rx="6" class="fill-blue-50 stroke-[#2563EB] dark:fill-sky-950/60 dark:stroke-[#38BDF8]" stroke-width="1.5" />
+                            <text x="113" y="45" text-anchor="middle" font-size="8" class="fill-[#2563EB] font-mono dark:fill-[#38BDF8]">IPSEC/TGW</text>
+                            <path d="M140 42h24" class="diagram-flow-line stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="2" />
+                            <rect x="164" y="24" width="64" height="36" rx="6" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.4" />
+                            <text x="196" y="45" text-anchor="middle" font-size="8" class="fill-[#0F172A] font-mono dark:fill-[#F8FAFC]">EGRESS NAT</text>
+                            <path d="M228 42h24" class="diagram-flow-line stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="2" />
+                            <rect x="252" y="24" width="58" height="36" rx="6" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.4" />
+                            <text x="281" y="45" text-anchor="middle" font-size="8" class="fill-[#0F172A] font-mono dark:fill-[#F8FAFC]">IGW</text>
+                            <path d="M36 60v12h245" fill="none" class="stroke-slate-400/70 dark:stroke-slate-600" stroke-width="1.2" stroke-dasharray="3 3" />
+                            <text x="160" y="79" text-anchor="middle" font-size="7" class="fill-slate-500 font-mono dark:fill-slate-400">General traffic remains on local ISP</text>
+                          </svg>
+                        )}
+                        {project.visualType === 'chrome-governance' && (
+                          <svg viewBox="0 0 320 82" class="h-16 w-full" aria-hidden="true">
+                            <text x="10" y="13" font-size="7" class="fill-slate-500 font-mono dark:fill-slate-400">ILLUSTRATIVE CLOUD BROWSER GOVERNANCE</text>
+                            <rect x="14" y="24" width="76" height="40" rx="7" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.4" />
+                            <text x="52" y="47" text-anchor="middle" font-size="8.5" class="fill-[#0F172A] font-mono dark:fill-[#F8FAFC]">INTUNE MDM</text>
+                            <path d="M90 44h28" class="diagram-flow-line stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="2" />
+                            <rect x="118" y="20" width="88" height="48" rx="8" class="fill-blue-50 stroke-[#2563EB] dark:fill-sky-950/60 dark:stroke-[#38BDF8]" stroke-width="1.6" />
+                            <text x="162" y="41" text-anchor="middle" font-size="8.5" class="fill-[#2563EB] font-mono font-semibold dark:fill-[#38BDF8]">CHROME CORE</text>
+                            <text x="162" y="54" text-anchor="middle" font-size="7" class="fill-slate-600 font-mono dark:fill-slate-300">OU · $0 Core License</text>
+                            <path d="M206 44h24" class="diagram-flow-line stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="2" />
+                            <rect x="230" y="24" width="76" height="40" rx="7" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.4" />
+                            <text x="268" y="41" text-anchor="middle" font-size="8" class="fill-[#0F172A] font-mono dark:fill-[#F8FAFC]">EXT &amp; URL</text>
+                            <text x="268" y="53" text-anchor="middle" font-size="7" class="fill-slate-500 font-mono dark:fill-slate-400">Policy + Audit</text>
+                          </svg>
+                        )}
+                      </div>
+                    </div>
+
+                    <h3 class="mt-3.5 font-display text-lg font-extrabold leading-tight tracking-[-0.03em] text-[#0F172A] sm:text-2xl dark:text-[#F8FAFC]">
+                      {project.title}
+                    </h3>
+                    <p class="mt-1.5 line-clamp-3 text-sm leading-relaxed text-[#334155] dark:text-[#CBD5E1]">
+                      {project.description}
+                    </p>
                   </div>
 
-                  <!-- Domain Illustration Box -->
-                  <div class="mt-4 overflow-hidden rounded-2xl border border-slate-200/80 bg-[#F1F5F9]/85 p-3 dark:border-slate-800 dark:bg-[#0B1220]">
-                    <div class="transition-transform duration-500 group-hover:scale-[1.04]">
-                      {project.visualType === 'firewall' && (
-                        <svg viewBox="0 0 320 88" class="h-18 w-full" aria-hidden="true">
-                          <rect x="14" y="24" width="76" height="40" rx="8" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.5" />
-                          <text x="52" y="48" text-anchor="middle" font-size="10" class="fill-[#0F172A] font-mono dark:fill-[#F8FAFC]">FORTIGATE</text>
-                          <path d="M90 44h46M184 44h46" class="stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="2" stroke-dasharray="4 4" />
-                          <rect x="136" y="18" width="48" height="52" rx="10" class="fill-blue-50 stroke-[#2563EB] dark:fill-sky-950/60 dark:stroke-[#38BDF8]" stroke-width="1.75" />
-                          <path d="m152 44 6 6 12-13" fill="none" class="stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-                          <rect x="230" y="24" width="76" height="40" rx="8" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.5" />
-                          <text x="268" y="48" text-anchor="middle" font-size="10" class="fill-[#0F172A] font-mono dark:fill-[#F8FAFC]">SOPHOS</text>
-                        </svg>
-                      )}
-                      {project.visualType === 'logs' && (
-                        <svg viewBox="0 0 320 88" class="h-18 w-full" aria-hidden="true">
-                          <path d="M16 62 L58 62 L76 26 L98 70 L118 38 L138 54 L190 54 L210 20 L232 66 L254 44 L304 44" fill="none" class="stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-                          <circle cx="76" cy="26" r="4" class="fill-[#2563EB] dark:fill-[#38BDF8]" />
-                          <circle cx="210" cy="20" r="4" class="fill-[#2563EB] dark:fill-[#38BDF8]" />
-                          <text x="18" y="20" font-size="9" class="fill-slate-600 font-mono dark:fill-slate-300">SYSLOG &middot; WIRESHARK &middot; WINDBG</text>
-                        </svg>
-                      )}
-                      {project.visualType === 'm365' && (
-                        <svg viewBox="0 0 320 88" class="h-18 w-full" aria-hidden="true">
-                          <rect x="24" y="20" width="84" height="48" rx="8" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.5" />
-                          <text x="66" y="48" text-anchor="middle" font-size="10" class="fill-[#0F172A] font-mono dark:fill-[#F8FAFC]">ENTRA ID</text>
-                          <rect x="118" y="20" width="84" height="48" rx="8" class="fill-blue-50 stroke-[#2563EB] dark:fill-sky-950/60 dark:stroke-[#38BDF8]" stroke-width="1.75" />
-                          <text x="160" y="48" text-anchor="middle" font-size="10" class="fill-[#2563EB] font-mono dark:fill-[#38BDF8]">INTUNE</text>
-                          <rect x="212" y="20" width="84" height="48" rx="8" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.5" />
-                          <text x="254" y="48" text-anchor="middle" font-size="10" class="fill-[#0F172A] font-mono dark:fill-[#F8FAFC]">WIN 365</text>
-                        </svg>
-                      )}
-                      {project.visualType === 'automation' && (
-                        <svg viewBox="0 0 320 88" class="h-18 w-full" aria-hidden="true">
-                          <rect x="18" y="20" width="76" height="48" rx="8" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.5" />
-                          <text x="56" y="48" text-anchor="middle" font-size="9.5" class="fill-[#0F172A] font-mono dark:fill-[#F8FAFC]">POWERSHELL</text>
-                          <path d="M94 44h28M198 44h28" class="stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="2" />
-                          <rect x="122" y="20" width="76" height="48" rx="8" class="fill-blue-50 stroke-[#2563EB] dark:fill-sky-950/60 dark:stroke-[#38BDF8]" stroke-width="1.75" />
-                          <text x="160" y="48" text-anchor="middle" font-size="9.5" class="fill-[#2563EB] font-mono dark:fill-[#38BDF8]">AUTOMATE</text>
-                          <rect x="226" y="20" width="76" height="48" rx="8" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.5" />
-                          <text x="264" y="48" text-anchor="middle" font-size="9.5" class="fill-[#0F172A] font-mono dark:fill-[#F8FAFC]">POWER QUERY</text>
-                        </svg>
-                      )}
+                  <div class="mt-3 space-y-3">
+                    <ul role="list" aria-label={`${project.title} stack`} class="flex flex-wrap gap-1.5">
+                      {project.tags.slice(0, 6).map((tag) => (
+                        <li class="rounded-md border border-slate-200 bg-[#F1F5F9] px-2 py-0.5 font-mono text-[10.5px] font-medium text-[#0F172A] dark:border-slate-800 dark:bg-[#0B1220] dark:text-slate-200">
+                          {tag}
+                        </li>
+                      ))}
+                    </ul>
+
+                    <div class="flex items-center justify-between gap-2 border-t border-slate-200/75 pt-2.5 dark:border-slate-800/80">
+                      <span class="font-mono text-[11px] text-[#475569] dark:text-slate-400">
+                        {isResearch ? 'Architecture & cost study' : 'Production scope & tools'}
+                      </span>
+                      <button
+                        type="button"
+                        data-project-details={project.slug}
+                        class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[#2563EB] px-3.5 py-1.5 font-mono text-[11px] font-semibold text-white transition-colors hover:bg-[#1D4ED8] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:bg-[#38BDF8] dark:text-[#090D16] dark:hover:bg-[#7DD3FC] dark:focus-visible:ring-[#38BDF8]"
+                      >
+                        <span>View Details</span>
+                        <span aria-hidden="true">&nearr;</span>
+                      </button>
                     </div>
                   </div>
-
-                  <h3 class="mt-4 font-display text-xl font-extrabold leading-tight tracking-[-0.03em] text-[#0F172A] sm:text-2xl dark:text-[#F8FAFC]">
-                    {project.title}
-                  </h3>
-                  <p class="mt-2 text-sm leading-relaxed text-[#334155] dark:text-[#CBD5E1]">
-                    {project.description}
-                  </p>
                 </div>
-
-                <ul role="list" aria-label={`${project.title} stack`} class="mt-4 flex flex-wrap gap-1.5">
-                  {project.tags.map((tag) => (
-                    <li class="rounded-md border border-slate-200 bg-[#F1F5F9] px-2.5 py-1 font-mono text-[11px] font-medium text-[#0F172A] dark:border-slate-800 dark:bg-[#0B1220] dark:text-slate-200">
-                      {tag}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </article>
-          ))
+              </article>
+            );
+          })
         }
       </div>
 
@@ -170,7 +274,7 @@ import { projects } from '../data/portfolio';
             </svg>
           </button>
 
-          <div class="flex items-center gap-2" role="tablist" aria-label="Select project slide">
+          <div class="flex items-center gap-1.5 sm:gap-2" role="tablist" aria-label="Select project slide">
             {
               projects.map((p, idx) => (
                 <button
@@ -179,7 +283,7 @@ import { projects } from '../data/portfolio';
                   data-carousel-dot={idx}
                   aria-label={`Show project ${idx + 1}: ${p.title}`}
                   aria-selected={idx === 0 ? 'true' : 'false'}
-                  class="h-1.5 w-6 cursor-pointer rounded-full bg-slate-300 transition-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] aria-selected:w-9 aria-selected:bg-[#2563EB] dark:bg-slate-700 dark:aria-selected:bg-[#38BDF8] dark:focus-visible:ring-[#38BDF8]"
+                  class="h-1.5 w-3.5 cursor-pointer rounded-full bg-slate-300 transition-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] aria-selected:w-7 aria-selected:bg-[#2563EB] sm:w-5 sm:aria-selected:w-8 dark:bg-slate-700 dark:aria-selected:bg-[#38BDF8] dark:focus-visible:ring-[#38BDF8]"
                 ></button>
               ))
             }
@@ -207,7 +311,300 @@ import { projects } from '../data/portfolio';
       </div>
     </div>
   </div>
+
+  <!-- Pre-rendered Safe Project & Research Templates (cloned cleanly into modal without dynamic HTML strings) -->
+  <div id="project-detail-templates" hidden>
+    {
+      projects.map((project) => {
+        const isResearch = project.classification.startsWith('Research');
+        return (
+          <template data-detail-template={project.slug}>
+            <div class="space-y-6">
+              <div class="flex flex-wrap items-center gap-2">
+                <span
+                  class:list={[
+                    'inline-flex items-center rounded-full border px-3 py-1 font-mono text-[11px] font-semibold',
+                    isResearch
+                      ? 'border-amber-300/90 bg-amber-50/90 text-amber-800 dark:border-amber-400/35 dark:bg-amber-400/10 dark:text-amber-300'
+                      : 'border-blue-200/90 bg-blue-50/90 text-[#1D4ED8] dark:border-sky-400/25 dark:bg-sky-400/10 dark:text-[#38BDF8]',
+                  ]}
+                >
+                  {project.classification}
+                </span>
+                <span class="font-mono text-xs font-medium text-[#475569] dark:text-slate-400">
+                  {project.category}
+                </span>
+              </div>
+
+              <p class="text-sm leading-relaxed text-[#334155] sm:text-base dark:text-[#CBD5E1]">
+                {project.description}
+              </p>
+
+              {/* Interactive Illustrative Diagrams for Research Case Studies */}
+              {project.caseStudy?.diagramType === 'aws-egress' && (
+                <figure class="overflow-hidden rounded-2xl border border-slate-200 bg-[#F8FAFC] p-4 dark:border-slate-800 dark:bg-[#0B1220]">
+                  <svg viewBox="0 0 640 205" class="w-full" role="img" aria-label="Illustrative AWS managed regional egress diagram">
+                    <defs>
+                      <marker id="arrow-egress" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                        <path d="M0,0 L6,3 L0,6 Z" class="fill-[#2563EB] dark:fill-[#38BDF8]" />
+                      </marker>
+                    </defs>
+
+                    <rect x="14" y="42" width="104" height="58" rx="10" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.5" />
+                    <text x="66" y="66" text-anchor="middle" font-size="10.5" class="fill-[#0F172A] font-mono font-semibold dark:fill-[#F8FAFC]">On-Prem Firewall</text>
+                    <text x="66" y="83" text-anchor="middle" font-size="8.5" class="fill-[#2563EB] font-mono dark:fill-[#38BDF8]">Selective PBR</text>
+
+                    <path d="M118 71 H158" class="diagram-flow-line stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="2.2" marker-end="url(#arrow-egress)" />
+                    <text x="138" y="60" text-anchor="middle" font-size="8" class="fill-slate-500 font-mono dark:fill-slate-400">IPsec</text>
+
+                    <rect x="162" y="42" width="96" height="58" rx="10" class="fill-blue-50 stroke-[#2563EB] dark:fill-sky-950/60 dark:stroke-[#38BDF8]" stroke-width="1.75" />
+                    <text x="210" y="66" text-anchor="middle" font-size="10.5" class="fill-[#2563EB] font-mono font-semibold dark:fill-[#38BDF8]">Transit GW</text>
+                    <text x="210" y="83" text-anchor="middle" font-size="8.5" class="fill-slate-600 font-mono dark:fill-slate-300">2 Attachments</text>
+
+                    <path d="M258 71 H298" class="diagram-flow-line stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="2.2" marker-end="url(#arrow-egress)" />
+
+                    <rect x="302" y="42" width="102" height="58" rx="10" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.5" />
+                    <text x="353" y="66" text-anchor="middle" font-size="10.5" class="fill-[#0F172A] font-mono font-semibold dark:fill-[#F8FAFC]">Egress VPC</text>
+                    <text x="353" y="83" text-anchor="middle" font-size="8.5" class="fill-slate-600 font-mono dark:fill-slate-400">VPC Flow Logs</text>
+
+                    <path d="M404 71 H442" class="diagram-flow-line stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="2.2" marker-end="url(#arrow-egress)" />
+
+                    <rect x="446" y="42" width="96" height="58" rx="10" class="fill-blue-50 stroke-[#2563EB] dark:fill-sky-950/60 dark:stroke-[#38BDF8]" stroke-width="1.6" />
+                    <text x="494" y="66" text-anchor="middle" font-size="10" class="fill-[#2563EB] font-mono font-semibold dark:fill-[#38BDF8]">NAT GW / EIP</text>
+                    <text x="494" y="83" text-anchor="middle" font-size="8.5" class="fill-slate-600 font-mono dark:fill-slate-300">Single Public IP</text>
+
+                    <path d="M542 71 H572" class="diagram-flow-line stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="2.2" marker-end="url(#arrow-egress)" />
+
+                    <rect x="576" y="42" width="50" height="58" rx="10" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.5" />
+                    <text x="601" y="75" text-anchor="middle" font-size="10.5" class="fill-[#0F172A] font-mono font-semibold dark:fill-[#F8FAFC]">IGW</text>
+
+                    {/* Local ISP bypass branch */}
+                    <path d="M66 100 V148 H264" fill="none" class="stroke-slate-400 dark:stroke-slate-600" stroke-width="1.5" stroke-dasharray="4 4" />
+                    <rect x="268" y="130" width="212" height="36" rx="8" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.3" />
+                    <text x="374" y="152" text-anchor="middle" font-size="9.5" class="fill-slate-600 font-mono dark:fill-slate-300">General Internet &rarr; Direct Local ISP Breakout</text>
+
+                    <text x="14" y="20" font-size="9" class="fill-[#2563EB] font-mono font-semibold dark:fill-[#38BDF8]">PROPOSED REGIONAL EGRESS FLOW (NO EC2 / NO CLIENT VPN)</text>
+                  </svg>
+                  <figcaption class="mt-2 font-mono text-[11px] text-[#475569] dark:text-slate-400">
+                    Illustrative architecture diagram (not deployed production infrastructure).
+                  </figcaption>
+                </figure>
+              )}
+
+              {project.caseStudy?.diagramType === 'chrome-governance' && (
+                <figure class="overflow-hidden rounded-2xl border border-slate-200 bg-[#F8FAFC] p-4 dark:border-slate-800 dark:bg-[#0B1220]">
+                  <svg viewBox="0 0 640 205" class="w-full" role="img" aria-label="Illustrative Chrome Enterprise Core governance architecture diagram">
+                    <text x="14" y="20" font-size="9" class="fill-[#2563EB] font-mono font-semibold dark:fill-[#38BDF8]">PROPOSED BROWSER GOVERNANCE TOPOLOGY (CORE $0 LICENSE TIER)</text>
+
+                    <rect x="14" y="54" width="136" height="66" rx="10" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.5" />
+                    <text x="82" y="82" text-anchor="middle" font-size="10.5" class="fill-[#0F172A] font-mono font-semibold dark:fill-[#F8FAFC]">Microsoft Intune</text>
+                    <text x="82" y="100" text-anchor="middle" font-size="8.5" class="fill-slate-500 font-mono dark:fill-slate-400">Enrollment Token</text>
+
+                    <path d="M150 87 H212" class="diagram-flow-line stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="2.2" />
+                    <text x="181" y="77" text-anchor="middle" font-size="8" class="fill-slate-500 font-mono dark:fill-slate-400">Cloud Enroll</text>
+
+                    <rect x="216" y="42" width="188" height="90" rx="12" class="fill-blue-50 stroke-[#2563EB] dark:fill-sky-950/60 dark:stroke-[#38BDF8]" stroke-width="1.8" />
+                    <text x="310" y="69" text-anchor="middle" font-size="11" class="fill-[#2563EB] font-mono font-semibold dark:fill-[#38BDF8]">Chrome Enterprise Core</text>
+                    <text x="310" y="89" text-anchor="middle" font-size="8.5" class="fill-slate-700 font-mono dark:fill-slate-200">OU-Based Policies</text>
+                    <text x="310" y="106" text-anchor="middle" font-size="8.5" class="fill-slate-600 font-mono dark:fill-slate-300">Managed Profile Sign-in Split</text>
+
+                    <path d="M404 64 L468 46M404 87 H468M404 110 L468 128" fill="none" class="diagram-flow-line stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="1.8" />
+
+                    <rect x="472" y="28" width="154" height="36" rx="8" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.4" />
+                    <text x="549" y="50" text-anchor="middle" font-size="9" class="fill-[#0F172A] font-mono dark:fill-[#F8FAFC]">Extension Risk Controls</text>
+
+                    <rect x="472" y="72" width="154" height="36" rx="8" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.4" />
+                    <text x="549" y="94" text-anchor="middle" font-size="9" class="fill-[#0F172A] font-mono dark:fill-[#F8FAFC]">URL &amp; Update Policies</text>
+
+                    <rect x="472" y="116" width="154" height="36" rx="8" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.4" />
+                    <text x="549" y="138" text-anchor="middle" font-size="9" class="fill-[#0F172A] font-mono dark:fill-[#F8FAFC]">Cloud Telemetry Reports</text>
+
+                    <text x="310" y="180" text-anchor="middle" font-size="8.5" class="fill-slate-500 font-mono dark:fill-slate-400">
+                      Primary browser profile controls kept distinct from web-app auth &middot; Premium adds DLP &amp; context-aware access
+                    </text>
+                  </svg>
+                  <figcaption class="mt-2 font-mono text-[11px] text-[#475569] dark:text-slate-400">
+                    Illustrative architecture diagram (not deployed production infrastructure).
+                  </figcaption>
+                </figure>
+              )}
+
+              {/* Research Case Study 6 Required Subsections */}
+              {project.caseStudy && (
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div class="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-4 sm:col-span-2 dark:border-slate-800 dark:bg-[#0B1220]">
+                    <h4 class="font-mono text-xs font-semibold uppercase tracking-wider text-[#2563EB] dark:text-[#38BDF8]">
+                      Problem
+                    </h4>
+                    <p class="mt-2 text-sm leading-relaxed text-[#334155] dark:text-[#CBD5E1]">
+                      {project.caseStudy.problem}
+                    </p>
+                  </div>
+
+                  <div class="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-4 sm:col-span-2 dark:border-slate-800 dark:bg-[#0B1220]">
+                    <h4 class="font-mono text-xs font-semibold uppercase tracking-wider text-[#2563EB] dark:text-[#38BDF8]">
+                      Proposed Architecture
+                    </h4>
+                    <ul class="mt-2 space-y-2 text-sm leading-relaxed text-[#334155] dark:text-[#CBD5E1]">
+                      {project.caseStudy.architecture.map((line) => (
+                        <li class="flex items-start gap-2">
+                          <span aria-hidden="true" class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#2563EB] dark:bg-[#38BDF8]"></span>
+                          <span>{line}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div class="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-4 dark:border-slate-800 dark:bg-[#0B1220]">
+                    <h4 class="font-mono text-xs font-semibold uppercase tracking-wider text-[#2563EB] dark:text-[#38BDF8]">
+                      Expected Benefits
+                    </h4>
+                    <ul class="mt-2 space-y-2 text-sm leading-relaxed text-[#334155] dark:text-[#CBD5E1]">
+                      {project.caseStudy.expectedBenefits.map((line) => (
+                        <li class="flex items-start gap-2">
+                          <span aria-hidden="true" class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500 dark:bg-amber-400"></span>
+                          <span>{line}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div class="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-4 dark:border-slate-800 dark:bg-[#0B1220]">
+                    <h4 class="font-mono text-xs font-semibold uppercase tracking-wider text-[#2563EB] dark:text-[#38BDF8]">
+                      Estimated Cost
+                    </h4>
+                    <p class="mt-2 text-sm leading-relaxed text-[#334155] dark:text-[#CBD5E1]">
+                      {project.caseStudy.estimatedCost}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* Hands-on Detail Subsections */}
+              {project.detailSections && (
+                <div class="space-y-4">
+                  {project.detailSections.map((sec) => (
+                    <div class="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-4 dark:border-slate-800 dark:bg-[#0B1220]">
+                      <h4 class="font-mono text-xs font-semibold uppercase tracking-wider text-[#2563EB] dark:text-[#38BDF8]">
+                        {sec.heading}
+                      </h4>
+                      <ul class="mt-2.5 space-y-2 text-sm leading-relaxed text-[#334155] dark:text-[#CBD5E1]">
+                        {sec.bullets.map((bullet) => (
+                          <li class="flex items-start gap-2">
+                            <span aria-hidden="true" class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#2563EB] dark:bg-[#38BDF8]"></span>
+                            <span>{bullet}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      {sec.note && (
+                        <p class="mt-2.5 font-mono text-[11px] text-[#475569] dark:text-slate-400">
+                          Note: {sec.note}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Technology Stack */}
+              <div>
+                <h4 class="font-mono text-xs font-semibold uppercase tracking-wider text-[#2563EB] dark:text-[#38BDF8]">
+                  Technology Stack
+                </h4>
+                <ul class="mt-2.5 flex flex-wrap gap-2">
+                  {project.tags.map((tag) => (
+                    <li class="rounded-md border border-slate-200 bg-[#F1F5F9] px-2.5 py-1 font-mono text-xs font-medium text-[#0F172A] dark:border-slate-800 dark:bg-[#0B1220] dark:text-slate-200">
+                      {tag}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Official References (Research Case Studies) */}
+              {project.references && project.references.length > 0 && (
+                <div>
+                  <h4 class="font-mono text-xs font-semibold uppercase tracking-wider text-[#2563EB] dark:text-[#38BDF8]">
+                    References
+                  </h4>
+                  <ul class="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {project.references.map((ref) => (
+                      <li>
+                        <a
+                          href={ref.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="inline-flex min-h-10 w-full items-center justify-between gap-2 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2 font-mono text-xs font-medium text-[#0F172A] transition-colors hover:border-[#2563EB] hover:text-[#2563EB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-slate-800 dark:bg-[#0B1220] dark:text-slate-200 dark:hover:border-[#38BDF8] dark:hover:text-[#38BDF8] dark:focus-visible:ring-[#38BDF8]"
+                        >
+                          <span class="truncate">{ref.label}</span>
+                          <span aria-hidden="true">&nearr;</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </template>
+        );
+      })
+    }
+  </div>
+
+  <!-- Accessible Detail Modal Dialog (opens via "View Details" on active carousel card) -->
+  <div
+    id="project-detail-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="project-modal-title"
+    hidden
+    class="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs"
+  >
+    <div
+      id="project-modal-panel"
+      class="relative flex max-h-[min(88vh,46rem)] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700/80 dark:bg-[#0F172A]"
+    >
+      <header class="flex items-start justify-between gap-4 border-b border-slate-200/85 bg-[#F8FAFC] px-6 py-4 sm:items-center dark:border-slate-800 dark:bg-[#0B1220]">
+        <h3 id="project-modal-title" class="font-display text-lg font-extrabold leading-snug tracking-tight text-[#0F172A] sm:text-2xl dark:text-[#F8FAFC]">
+          Project Details
+        </h3>
+        <button
+          id="project-modal-close"
+          type="button"
+          aria-label="Close details dialog"
+          class="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-[#0F172A] transition-colors hover:border-[#2563EB] hover:text-[#2563EB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-slate-700 dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:hover:border-[#38BDF8] dark:hover:text-[#38BDF8] dark:focus-visible:ring-[#38BDF8]"
+        >
+          <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
+          </svg>
+        </button>
+      </header>
+
+      <div id="project-modal-body" class="flex-1 overflow-y-auto overscroll-contain p-6"></div>
+    </div>
+  </div>
 </section>
+
+<style>
+  @keyframes diagram-packet-flow {
+    from {
+      stroke-dashoffset: 24;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .diagram-flow-line {
+    stroke-dasharray: 5 4;
+    animation: diagram-packet-flow 1.3s linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce), (hover: none) {
+    .diagram-flow-line {
+      animation: none;
+    }
+  }
+</style>
 
 <script>
   const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-carousel-card]'));
@@ -220,11 +617,59 @@ import { projects } from '../data/portfolio';
   const shareStatus = document.getElementById('project-share-status');
   const shareFallback = document.getElementById('project-share-fallback') as HTMLInputElement | null;
 
+  const detailModal = document.getElementById('project-detail-modal');
+  const detailPanel = document.getElementById('project-modal-panel');
+  const detailTitle = document.getElementById('project-modal-title');
+  const detailBody = document.getElementById('project-modal-body');
+  const detailClose = document.getElementById('project-modal-close') as HTMLButtonElement | null;
+
   if (cards.length) {
     let active = 0;
     const total = cards.length;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const slugs = cards.map((card) => card.dataset.projectSlug ?? '');
+    let lastModalTrigger: HTMLElement | null = null;
+
+    const closeDetailModal = () => {
+      if (!detailModal || detailModal.hidden) return;
+      detailModal.hidden = true;
+      document.body.style.overflow = '';
+      if (lastModalTrigger) {
+        lastModalTrigger.focus({ preventScroll: true });
+        lastModalTrigger = null;
+      }
+    };
+
+    const openDetailModal = (slug: string, opener?: HTMLElement | null) => {
+      if (!detailModal || !detailBody || !detailTitle || !detailClose) return;
+      const tpl = document.querySelector<HTMLTemplateElement>(`template[data-detail-template="${slug}"]`);
+      const cardHeading = document.querySelector<HTMLElement>(
+        `[data-project-slug="${slug}"] h3`
+      );
+      if (!tpl) return;
+
+      lastModalTrigger = opener ?? null;
+      detailTitle.textContent = cardHeading?.textContent?.trim() || 'Project Details';
+      detailBody.replaceChildren(tpl.content.cloneNode(true));
+      detailModal.hidden = false;
+      document.body.style.overflow = 'hidden';
+      window.setTimeout(() => detailClose.focus(), 20);
+    };
+
+    detailClose?.addEventListener('click', closeDetailModal);
+
+    detailModal?.addEventListener('click', (e) => {
+      if (detailPanel && !detailPanel.contains(e.target as Node)) {
+        closeDetailModal();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && detailModal && !detailModal.hidden) {
+        e.preventDefault();
+        closeDetailModal();
+      }
+    });
 
     const buildShareUrl = (slug: string) => {
       const next = new URL(window.location.href);
@@ -265,6 +710,7 @@ import { projects } from '../data/portfolio';
 
         const absOffset = Math.abs(offset);
         const copyBtn = card.querySelector<HTMLButtonElement>('[data-copy-project]');
+        const detailsBtn = card.querySelector<HTMLButtonElement>('[data-project-details]');
 
         if (offset === 0) {
           card.style.transform = 'translateX(-50%) perspective(950px) rotateY(0deg) scale(1)';
@@ -273,6 +719,7 @@ import { projects } from '../data/portfolio';
           card.style.pointerEvents = 'auto';
           card.setAttribute('aria-hidden', 'false');
           if (copyBtn) copyBtn.tabIndex = 0;
+          if (detailsBtn) detailsBtn.tabIndex = 0;
         } else if (absOffset === 1) {
           const shift = isCompact ? offset * 74 : offset * 84;
           const rot = isCompact ? -offset * 26 : -offset * 38;
@@ -282,6 +729,7 @@ import { projects } from '../data/portfolio';
           card.style.pointerEvents = 'auto';
           card.setAttribute('aria-hidden', 'true');
           if (copyBtn) copyBtn.tabIndex = -1;
+          if (detailsBtn) detailsBtn.tabIndex = -1;
         } else {
           const farShift = offset * 120;
           card.style.transform = `translateX(calc(-50% + ${farShift}%)) perspective(950px) rotateY(${-offset * 44}deg) scale(0.68)`;
@@ -290,6 +738,7 @@ import { projects } from '../data/portfolio';
           card.style.pointerEvents = 'none';
           card.setAttribute('aria-hidden', 'true');
           if (copyBtn) copyBtn.tabIndex = -1;
+          if (detailsBtn) detailsBtn.tabIndex = -1;
         }
 
         if (prefersReducedMotion) {
@@ -313,7 +762,6 @@ import { projects } from '../data/portfolio';
       if (activeSlug) syncUrl(activeSlug, historyMode);
     };
 
-    // Fresh load check: if URL carries ?project=<slug> or #project=<slug>, center matching card cleanly
     const initialSlug = getSlugFromUrl();
     if (initialSlug) {
       const idx = slugs.indexOf(initialSlug);
@@ -331,7 +779,6 @@ import { projects } from '../data/portfolio';
 
     window.addEventListener('resize', layoutCards, { passive: true });
 
-    // Back / forward navigation & hashchange sync
     const syncFromHistory = () => {
       const slug = getSlugFromUrl();
       if (!slug) {
@@ -349,7 +796,6 @@ import { projects } from '../data/portfolio';
     window.addEventListener('popstate', syncFromHistory);
     window.addEventListener('hashchange', syncFromHistory);
 
-    // Custom event when Ping links to a specific project card
     window.addEventListener('portfolio-select-project', (e) => {
       const detail = (e as CustomEvent<{ slug?: string; pushHistory?: boolean }>).detail;
       const idx = detail?.slug ? slugs.indexOf(detail.slug) : -1;
@@ -386,7 +832,6 @@ import { projects } from '../data/portfolio';
       });
     });
 
-    // Swipe / drag handling without double-firing click
     let startX = 0;
     let startY = 0;
     let dragging = false;
@@ -401,13 +846,27 @@ import { projects } from '../data/portfolio';
           e.stopPropagation();
           return;
         }
-        const clickedCopyBtn = (e.target as HTMLElement | null)?.closest('[data-copy-project]');
-        if (clickedCopyBtn) return;
+        const clickedAction = (e.target as HTMLElement | null)?.closest('[data-copy-project], [data-project-details]');
+        if (clickedAction) return;
         if (idx !== active) goTo(idx, 'push');
       });
     });
 
+    document.querySelectorAll<HTMLButtonElement>('[data-project-details]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const slug = btn.dataset.projectDetails ?? '';
+        if (!slug) return;
+        const idx = slugs.indexOf(slug);
+        if (idx >= 0 && idx !== active) {
+          goTo(idx, 'push');
+        }
+        openDetailModal(slug, btn);
+      });
+    });
+
     track?.addEventListener('keydown', (e) => {
+      if (detailModal && !detailModal.hidden) return;
       if (e.key === 'ArrowLeft') {
         e.preventDefault();
         goTo(active - 1, 'push');
@@ -457,7 +916,6 @@ import { projects } from '../data/portfolio';
       activePointerId = null;
     });
 
-    // Copy project link (keeps URL shareable in address bar & fallback input even without clipboard)
     let statusResetTimer: number | undefined;
 
     document.querySelectorAll<HTMLButtonElement>('[data-copy-project]').forEach((btn) => {

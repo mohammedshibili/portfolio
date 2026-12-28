@@ -1,0 +1,429 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { researchCaseStudies } from '../data/research';
+
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<BaseLayout
+  title="Research & Architecture — Mohammed Shibili Basheer"
+  description="Non-deployed cybersecurity and cloud network architecture case studies evaluating AWS Managed Regional Egress via Transit Gateway and Chrome Enterprise Core governance."
+>
+  <section aria-labelledby="research-page-heading" class="pb-24 pt-28 sm:pb-32 sm:pt-36">
+    <div class="wrap">
+      <!-- Page Editorial Header -->
+      <div data-mask-group>
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <a
+            href={`${basePath}/#projects`}
+            class="inline-flex min-h-11 items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-[#2563EB] transition-colors hover:text-[#1D4ED8] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:text-[#38BDF8] dark:hover:text-[#7DD3FC] dark:focus-visible:ring-[#38BDF8]"
+          >
+            <span aria-hidden="true">&larr;</span>
+            <span>Back to portfolio</span>
+          </a>
+
+          <span class="rounded-full border border-amber-500/35 bg-amber-50 px-3.5 py-1 font-mono text-[11px] font-semibold text-amber-800 dark:border-amber-400/35 dark:bg-amber-500/10 dark:text-amber-300">
+            Non-Deployed Architecture Evaluations
+          </span>
+        </div>
+
+        <div class="relative mt-6 pt-1">
+          <div class="overflow-hidden pt-6 pb-3 -mt-6 -mb-3">
+            <span
+              aria-hidden="true"
+              data-mask-reveal
+              class="note-script editorial-line relative z-20 -mb-2.5 inline-block pr-6 text-[2.5rem] text-[#2563EB] sm:-mb-3.5 sm:text-[3.75rem] dark:text-[#38BDF8]"
+            >
+              Case Studies
+            </span>
+          </div>
+          <div class="editorial-mask py-1 -my-1">
+            <h1
+              id="research-page-heading"
+              data-mask-reveal
+              class="editorial-line relative z-10 font-display text-[clamp(2.5rem,6vw,5.1rem)] font-extrabold leading-[0.98] tracking-[-0.045em] text-[#0F172A] dark:text-[#F8FAFC]"
+            >
+              Research &amp; Architecture<span class="text-[#2563EB] dark:text-[#38BDF8]">.</span>
+            </h1>
+          </div>
+        </div>
+
+        <div class="editorial-mask mt-5">
+          <p
+            data-mask-reveal
+            class="editorial-line max-w-3xl text-base leading-relaxed text-[#334155] sm:text-lg dark:text-[#CBD5E1]"
+          >
+            Scalable technical design evaluations validated against official AWS and Google Chrome Enterprise documentation. All proposed paths, expected benefits, and baseline cost models below are non-deployed research designs.
+          </p>
+        </div>
+
+        <!-- Quick Index Pills -->
+        <div class="mt-7 flex flex-wrap gap-3">
+          {
+            researchCaseStudies.map((study) => (
+              <a
+                href={`#${study.slug}`}
+                class="inline-flex min-h-11 items-center gap-2 rounded-full border border-slate-300/85 bg-white px-4 py-2 font-mono text-xs font-semibold text-[#0F172A] transition-colors hover:border-[#2563EB] hover:text-[#2563EB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-slate-700/85 dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:hover:border-[#38BDF8] dark:hover:text-[#38BDF8] dark:focus-visible:ring-[#38BDF8]"
+              >
+                <span class="text-[#2563EB] dark:text-[#38BDF8]">{study.number}</span>
+                <span>{study.shortTitle}</span>
+              </a>
+            ))
+          }
+        </div>
+
+        <div data-rule-reveal class="dashed-cap-rule mt-8" aria-hidden="true"></div>
+      </div>
+
+      <!-- Expandable Case Study Collection -->
+      <div class="mt-12 space-y-10">
+        {
+          researchCaseStudies.map((study) => {
+            const panelId = `study-panel-${study.slug}`;
+            return (
+              <article
+                id={study.slug}
+                data-reveal
+                class="spotlight-card overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-sm dark:border-slate-800/90 dark:bg-[#0F172A]"
+              >
+                <!-- Header / Expandable Control -->
+                <header class="border-b border-slate-200/80 bg-[#F8FAFC]/80 p-6 sm:p-8 dark:border-slate-800/80 dark:bg-[#0B1220]/70">
+                  <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                      <span class="font-mono text-xs font-bold uppercase tracking-widest text-[#2563EB] dark:text-[#38BDF8]">
+                        CASE STUDY {study.number}
+                      </span>
+                      <span class="text-slate-300 dark:text-slate-700">/</span>
+                      <span class="font-mono text-xs text-[#475569] dark:text-[#94A3B8]">
+                        {study.domain}
+                      </span>
+                    </div>
+
+                    <span class="rounded-full border border-amber-500/35 bg-amber-50 px-3 py-1 font-mono text-[11px] font-semibold text-amber-800 dark:border-amber-400/35 dark:bg-amber-500/10 dark:text-amber-300">
+                      {study.classification}
+                    </span>
+                  </div>
+
+                  <div class="mt-4 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                    <h2 class="font-heading text-2xl font-bold leading-snug tracking-tight text-[#0F172A] sm:text-3xl dark:text-[#F8FAFC]">
+                      {study.title}
+                    </h2>
+
+                    <button
+                      type="button"
+                      data-study-toggle={panelId}
+                      aria-expanded="true"
+                      aria-controls={panelId}
+                      class="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2 font-mono text-xs font-semibold text-[#0F172A] transition-colors hover:border-[#2563EB] hover:text-[#2563EB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-slate-700 dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:hover:border-[#38BDF8] dark:hover:text-[#38BDF8] dark:focus-visible:ring-[#38BDF8]"
+                    >
+                      <span data-toggle-label>Collapse Details</span>
+                      <span aria-hidden="true" data-toggle-icon class="transition-transform duration-200">&minus;</span>
+                    </button>
+                  </div>
+                </header>
+
+                <!-- Case Study Body (expanded cleanly by default for accessibility & no-JS safety) -->
+                <div id={panelId} class="space-y-8 p-6 sm:p-8 lg:p-10">
+                  <!-- Executive Overview -->
+                  <div>
+                    <h3 class="font-mono text-xs font-semibold uppercase tracking-wider text-[#2563EB] dark:text-[#38BDF8]">
+                      Executive Overview
+                    </h3>
+                    <p class="mt-2.5 text-sm leading-relaxed text-[#0F172A] sm:text-base dark:text-slate-100">
+                      {study.executiveOverview}
+                    </p>
+                  </div>
+
+                  <!-- Problem Statement + Proposed Architecture -->
+                  <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                    <div class="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-5 sm:p-6 dark:border-slate-800 dark:bg-[#0B1220]">
+                      <h3 class="font-mono text-xs font-semibold uppercase tracking-wider text-[#2563EB] dark:text-[#38BDF8]">
+                        Problem Statement
+                      </h3>
+                      <ul class="mt-3 space-y-2.5 text-sm leading-relaxed text-[#334155] dark:text-[#CBD5E1]">
+                        {study.problemStatement.map((item) => (
+                          <li class="flex items-start gap-2.5">
+                            <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#2563EB] dark:bg-[#38BDF8]" aria-hidden="true"></span>
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div class="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-5 sm:p-6 dark:border-slate-800 dark:bg-[#0B1220]">
+                      <h3 class="font-mono text-xs font-semibold uppercase tracking-wider text-[#2563EB] dark:text-[#38BDF8]">
+                        Proposed Architecture
+                      </h3>
+                      <ul class="mt-3 space-y-2.5 text-sm leading-relaxed text-[#334155] dark:text-[#CBD5E1]">
+                        {study.proposedArchitecture.map((item) => (
+                          <li class="flex items-start gap-2.5">
+                            <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#2563EB] dark:bg-[#38BDF8]" aria-hidden="true"></span>
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+
+                  <!-- Interactive Architecture Diagram -->
+                  <div class="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-5 sm:p-6 dark:border-slate-800 dark:bg-[#090D16]">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <h3 class="font-mono text-xs font-semibold uppercase tracking-wider text-[#2563EB] dark:text-[#38BDF8]">
+                        Interactive Architecture Diagram
+                      </h3>
+                      <span class="font-mono text-[11px] text-[#475569] dark:text-[#94A3B8]">
+                        {study.diagramCaption}
+                      </span>
+                    </div>
+
+                    {study.diagramType === 'aws-egress' ? (
+                      <div class="mt-4 overflow-x-auto pb-1">
+                        <svg
+                          viewBox="0 0 760 190"
+                          fill="none"
+                          class="mx-auto w-full min-w-[540px] max-w-4xl"
+                          role="img"
+                          aria-label="AWS Transit Gateway Centralized Egress flow from on-premises firewall across dual IPsec tunnels to Transit Gateway, Egress VPC NAT Gateway with Elastic IP, and Internet Gateway"
+                        >
+                          <rect x="16" y="34" width="128" height="58" rx="12" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.2" />
+                          <text x="80" y="59" text-anchor="middle" font-size="11.5" font-weight="700" class="fill-[#0F172A] font-sans dark:fill-slate-100">On-Prem Firewall</text>
+                          <text x="80" y="76" text-anchor="middle" font-size="9.5" class="fill-[#2563EB] font-mono dark:fill-[#38BDF8]">Selective PBR</text>
+
+                          <path d="M144 55 H206" class="research-flow stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="2" />
+                          <path d="M144 71 H206" class="research-flow stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="2" />
+                          <text x="175" y="47" text-anchor="middle" font-size="8.5" class="fill-slate-500 font-mono dark:fill-slate-400">2x IPsec</text>
+
+                          <rect x="206" y="30" width="144" height="66" rx="14" class="fill-blue-50/90 stroke-[#2563EB] dark:fill-sky-950/60 dark:stroke-[#38BDF8]" stroke-width="1.6" />
+                          <text x="278" y="58" text-anchor="middle" font-size="11.5" font-weight="700" class="fill-[#0F172A] font-sans dark:fill-slate-100">Transit Gateway</text>
+                          <text x="278" y="76" text-anchor="middle" font-size="9.5" class="fill-[#2563EB] font-mono dark:fill-[#38BDF8]">VPN + Egress Att.</text>
+
+                          <path d="M350 63 H402" class="research-flow stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="2" />
+
+                          <rect x="402" y="34" width="118" height="58" rx="12" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.2" />
+                          <text x="461" y="59" text-anchor="middle" font-size="11.5" font-weight="700" class="fill-[#0F172A] font-sans dark:fill-slate-100">Egress VPC</text>
+                          <text x="461" y="76" text-anchor="middle" font-size="9.5" class="fill-slate-500 font-mono dark:fill-slate-400">VPC Flow Logs</text>
+
+                          <path d="M520 63 H562" class="research-flow stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="2" />
+
+                          <rect x="562" y="30" width="112" height="66" rx="14" class="fill-blue-50/90 stroke-[#2563EB] dark:fill-sky-950/60 dark:stroke-[#38BDF8]" stroke-width="1.6" />
+                          <text x="618" y="58" text-anchor="middle" font-size="11.5" font-weight="700" class="fill-[#0F172A] font-sans dark:fill-slate-100">NAT GW / EIP</text>
+                          <text x="618" y="76" text-anchor="middle" font-size="9.5" class="fill-[#2563EB] font-mono dark:fill-[#38BDF8]">Static Public IP</text>
+
+                          <path d="M674 63 H700" class="research-flow stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="2" />
+                          <rect x="700" y="38" width="44" height="50" rx="10" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.2" />
+                          <text x="722" y="67" text-anchor="middle" font-size="11" font-weight="700" class="fill-[#0F172A] font-mono dark:fill-slate-100">IGW</text>
+
+                          <!-- Non-routed local ISP bypass path -->
+                          <path d="M80 92 V146 H260" fill="none" class="stroke-slate-300 dark:stroke-slate-700" stroke-dasharray="4 4" stroke-width="1.2" />
+                          <rect x="260" y="132" width="276" height="28" rx="8" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1" />
+                          <text x="398" y="150" text-anchor="middle" font-size="10" class="fill-slate-600 font-mono dark:fill-slate-400">
+                            General Internet Traffic → Direct Local ISP Breakout
+                          </text>
+                        </svg>
+                      </div>
+                    ) : (
+                      <div class="mt-4 overflow-x-auto pb-1">
+                        <svg
+                          viewBox="0 0 760 190"
+                          fill="none"
+                          class="mx-auto w-full min-w-[540px] max-w-4xl"
+                          role="img"
+                          aria-label="Chrome Enterprise Core cloud governance architecture using Intune Settings Catalog enrollment tokens mapped to Google Admin Console OUs"
+                        >
+                          <rect x="20" y="46" width="160" height="72" rx="14" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.2" />
+                          <text x="100" y="76" text-anchor="middle" font-size="11.5" font-weight="700" class="fill-[#0F172A] font-sans dark:fill-slate-100">Microsoft Intune</text>
+                          <text x="100" y="95" text-anchor="middle" font-size="9.5" class="fill-slate-500 font-mono dark:fill-slate-400">Settings Catalog Token</text>
+
+                          <path d="M180 82 H256" class="research-flow stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="2" />
+                          <text x="218" y="72" text-anchor="middle" font-size="8.5" class="fill-slate-500 font-mono dark:fill-slate-400">Enroll</text>
+
+                          <rect x="256" y="34" width="214" height="96" rx="16" class="fill-blue-50/90 stroke-[#2563EB] dark:fill-sky-950/60 dark:stroke-[#38BDF8]" stroke-width="1.6" />
+                          <text x="363" y="64" text-anchor="middle" font-size="12" font-weight="700" class="fill-[#0F172A] font-sans dark:fill-slate-100">Chrome Enterprise Core</text>
+                          <text x="363" y="83" text-anchor="middle" font-size="9.5" class="fill-[#2563EB] font-mono dark:fill-[#38BDF8]">Google Admin Console · OUs</text>
+                          <text x="363" y="101" text-anchor="middle" font-size="9" class="fill-slate-600 font-mono dark:fill-slate-300">Managed Profile Sign-in Split</text>
+
+                          <path d="M470 52 L538 38" class="research-flow stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="1.75" />
+                          <path d="M470 82 H538" class="research-flow stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="1.75" />
+                          <path d="M470 112 L538 128" class="research-flow stroke-[#2563EB] dark:stroke-[#38BDF8]" stroke-width="1.75" />
+
+                          <rect x="538" y="20" width="202" height="36" rx="10" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.2" />
+                          <text x="639" y="42" text-anchor="middle" font-size="10.5" font-weight="600" class="fill-[#0F172A] font-sans dark:fill-slate-100">Extension Risk Governance</text>
+
+                          <rect x="538" y="64" width="202" height="36" rx="10" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.2" />
+                          <text x="639" y="86" text-anchor="middle" font-size="10.5" font-weight="600" class="fill-[#0F172A] font-sans dark:fill-slate-100">Safe Browsing &amp; URL Policies</text>
+
+                          <rect x="538" y="108" width="202" height="36" rx="10" class="fill-white stroke-slate-300 dark:fill-[#0F172A] dark:stroke-slate-700" stroke-width="1.2" />
+                          <text x="639" y="130" text-anchor="middle" font-size="10.5" font-weight="600" class="fill-[#0F172A] font-sans dark:fill-slate-100">Lifecycle &amp; Cloud Telemetry</text>
+
+                          <text x="380" y="170" text-anchor="middle" font-size="9.5" class="fill-slate-500 font-mono dark:fill-slate-400">
+                            Core $0 Baseline · Optional Chrome Enterprise Premium adds DLP &amp; Context-Aware Access
+                          </text>
+                        </svg>
+                      </div>
+                    )}
+
+                    <!-- Interactive Architecture Node Tags -->
+                    <div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5">
+                      {study.diagramNodes.map((node, nIdx) => (
+                        <div
+                          class:list={[
+                            'rounded-xl border p-2.5 text-left transition-colors',
+                            node.accent
+                              ? 'border-[#2563EB]/45 bg-blue-50/60 dark:border-[#38BDF8]/45 dark:bg-sky-950/35'
+                              : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0F172A]',
+                          ]}
+                        >
+                          <span class="block font-mono text-[10px] font-semibold text-[#2563EB] dark:text-[#38BDF8]">
+                            HOP 0{nIdx + 1}
+                          </span>
+                          <span class="mt-0.5 block text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                            {node.label}
+                          </span>
+                          <span class="block font-mono text-[10px] text-[#475569] dark:text-[#94A3B8]">
+                            {node.sublabel}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <!-- Security Considerations + Expected Benefits -->
+                  <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                    <div class="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-5 sm:p-6 dark:border-slate-800 dark:bg-[#0B1220]">
+                      <h3 class="font-mono text-xs font-semibold uppercase tracking-wider text-[#2563EB] dark:text-[#38BDF8]">
+                        Security Considerations
+                      </h3>
+                      <ul class="mt-3 space-y-2.5 text-sm leading-relaxed text-[#334155] dark:text-[#CBD5E1]">
+                        {study.securityConsiderations.map((item) => (
+                          <li class="flex items-start gap-2.5">
+                            <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#2563EB] dark:bg-[#38BDF8]" aria-hidden="true"></span>
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div class="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-5 sm:p-6 dark:border-slate-800 dark:bg-[#0B1220]">
+                      <h3 class="font-mono text-xs font-semibold uppercase tracking-wider text-[#2563EB] dark:text-[#38BDF8]">
+                        Expected Benefits (Proposed Design)
+                      </h3>
+                      <ul class="mt-3 space-y-2.5 text-sm leading-relaxed text-[#334155] dark:text-[#CBD5E1]">
+                        {study.expectedBenefits.map((item) => (
+                          <li class="flex items-start gap-2.5">
+                            <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#2563EB] dark:bg-[#38BDF8]" aria-hidden="true"></span>
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+
+                  <!-- Estimated Costs -->
+                  <div class="rounded-2xl border border-amber-500/30 bg-amber-50/45 p-5 sm:p-6 dark:border-amber-400/25 dark:bg-amber-500/5">
+                    <h3 class="font-mono text-xs font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                      Estimated Costs
+                    </h3>
+                    <p class="mt-2 text-sm font-semibold text-[#0F172A] sm:text-base dark:text-[#F8FAFC]">
+                      {study.estimatedCosts.summary}
+                    </p>
+                    <ul class="mt-3 space-y-2 text-sm text-[#334155] dark:text-[#CBD5E1]">
+                      {study.estimatedCosts.lineItems.map((line) => (
+                        <li class="flex items-start gap-2">
+                          <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-600 dark:bg-amber-400" aria-hidden="true"></span>
+                          <span>{line}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <p class="mt-3 font-mono text-xs text-[#475569] dark:text-slate-400">
+                      Note: {study.estimatedCosts.disclaimer}
+                    </p>
+                  </div>
+
+                  <!-- Technology Stack + Official Documentation References -->
+                  <div class="grid grid-cols-1 gap-6 lg:grid-cols-[0.85fr_1.15fr]">
+                    <div>
+                      <h3 class="font-mono text-xs font-semibold uppercase tracking-wider text-[#2563EB] dark:text-[#38BDF8]">
+                        Technology Stack
+                      </h3>
+                      <ul class="mt-3 flex flex-wrap gap-2">
+                        {study.technologyStack.map((tech) => (
+                          <li class="rounded-lg border border-slate-200 bg-[#F8FAFC] px-3 py-1.5 font-mono text-xs font-medium text-[#0F172A] dark:border-slate-800 dark:bg-[#0B1220] dark:text-slate-200">
+                            {tech}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div>
+                      <h3 class="font-mono text-xs font-semibold uppercase tracking-wider text-[#2563EB] dark:text-[#38BDF8]">
+                        Official Documentation References
+                      </h3>
+                      <ul class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        {study.references.map((ref) => (
+                          <li>
+                            <a
+                              href={ref.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              class="inline-flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2 font-mono text-xs font-medium text-[#0F172A] transition-colors hover:border-[#2563EB] hover:text-[#2563EB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-slate-800 dark:bg-[#0B1220] dark:text-slate-200 dark:hover:border-[#38BDF8] dark:hover:text-[#38BDF8] dark:focus-visible:ring-[#38BDF8]"
+                            >
+                              <span class="truncate">{ref.label}</span>
+                              <span aria-hidden="true">&nearr;</span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  @keyframes research-packet-flow {
+    from {
+      stroke-dashoffset: 24;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .research-flow {
+    stroke-dasharray: 5 4;
+    animation: research-packet-flow 1.3s linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .research-flow {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-study-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.dataset.studyToggle;
+      if (!targetId) return;
+      const panel = document.getElementById(targetId);
+      if (!panel) return;
+
+      const expanded = btn.getAttribute('aria-expanded') === 'true';
+      const next = !expanded;
+      btn.setAttribute('aria-expanded', String(next));
+      panel.hidden = !next;
+
+      const labelEl = btn.querySelector<HTMLElement>('[data-toggle-label]');
+      const iconEl = btn.querySelector<HTMLElement>('[data-toggle-icon]');
+      if (labelEl) labelEl.textContent = next ? 'Collapse Details' : 'Expand Details';
+      if (iconEl) iconEl.textContent = next ? '\u2212' : '+';
+    });
+  });
+</script>

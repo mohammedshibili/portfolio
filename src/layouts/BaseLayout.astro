@@ -81,8 +81,11 @@ const structuredData = {
           var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           var hash = window.location.hash;
           var hasProjectQuery = new URLSearchParams(window.location.search).has('project');
-          var isDirectTarget = Boolean((hash && hash !== '#home') || hasProjectQuery);
-          if (!reduced && !isDirectTarget) {
+          var hasChapterQuery = new URLSearchParams(window.location.search).has('chapter');
+          var p = window.location.pathname.replace(/\/+$/, '') || '/';
+          var isHomePage = p === '/' || p === '/index.html';
+          var isDirectTarget = Boolean((hash && hash !== '#home') || hasProjectQuery || hasChapterQuery);
+          if (!reduced && isHomePage && !isDirectTarget) {
             document.documentElement.classList.add('intro-pending', 'intro-wordmark-lock', 'intro-sig-prep');
             window.setTimeout(function () {
               document.documentElement.classList.remove('intro-pending', 'intro-wordmark-lock', 'intro-sig-prep');
@@ -145,22 +148,28 @@ const structuredData = {
       window.addEventListener('scroll', updateScrollChrome, { passive: true });
       window.addEventListener('resize', updateScrollChrome, { passive: true });
 
-      // Active section dot tracking
+      // Active section dot tracking (supports both /#hash and pinned #about chapters)
+      const setActiveNavId = (activeId: string | null) => {
+        if (!activeId || !navLinks.length) return;
+        navLinks.forEach((link) => {
+          const href = (link.getAttribute('href') || '').replace(/^\/+/, '');
+          const isMatch = href === `#${activeId}`;
+          link.classList.toggle('is-active', isMatch);
+          if (isMatch) {
+            link.setAttribute('aria-current', 'location');
+          } else {
+            link.removeAttribute('aria-current');
+          }
+        });
+      };
+
       if ('IntersectionObserver' in window && trackedSections.length && navLinks.length) {
         const navObserver = new IntersectionObserver(
           (entries) => {
             entries.forEach((entry) => {
               if (entry.isIntersecting) {
                 const activeId = entry.target.getAttribute('id');
-                navLinks.forEach((link) => {
-                  const isMatch = link.getAttribute('href') === `#${activeId}`;
-                  link.classList.toggle('is-active', isMatch);
-                  if (isMatch) {
-                    link.setAttribute('aria-current', 'location');
-                  } else {
-                    link.removeAttribute('aria-current');
-                  }
-                });
+                setActiveNavId(activeId);
               }
             });
           },
@@ -169,6 +178,12 @@ const structuredData = {
 
         trackedSections.forEach((sec) => navObserver.observe(sec));
       }
+
+      window.addEventListener('portfolio-chapter-active', ((e: CustomEvent<{ navTarget: string }>) => {
+        if (e.detail?.navTarget) {
+          setActiveNavId(e.detail.navTarget);
+        }
+      }) as EventListener);
 
       // Lenis smooth scroll synced with GSAP ScrollTrigger via gsap.ticker
       let lenis: Lenis | null = null;
@@ -237,6 +252,143 @@ const structuredData = {
           });
         });
 
+        // Masked editorial line & paragraph reveals
+        gsap.utils.toArray<HTMLElement>('[data-mask-group]').forEach((group) => {
+          const lines = gsap.utils.toArray<HTMLElement>('[data-mask-reveal]', group);
+          if (!lines.length) return;
+          gsap.from(lines, {
+            yPercent: 105,
+            opacity: 0,
+            duration: 0.78,
+            stagger: 0.11,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: group,
+              start: 'top 86%',
+              once: true,
+            },
+          });
+        });
+
+        // Dashed divider line draw
+        gsap.utils.toArray<HTMLElement>('[data-rule-reveal]').forEach((rule) => {
+          gsap.from(rule, {
+            scaleX: 0,
+            opacity: 0.35,
+            transformOrigin: 'left center',
+            duration: 0.85,
+            ease: 'power3.inOut',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: rule,
+              start: 'top 90%',
+              once: true,
+            },
+          });
+        });
+
+        // Sequential timeline & institution/qualification/date choreography
+        gsap.utils.toArray<HTMLElement>('[data-seq-group]').forEach((group) => {
+          const track = group.querySelector<HTMLElement>('[data-timeline-track]');
+          const dots = gsap.utils.toArray<HTMLElement>('[data-timeline-dot]', group);
+          const steps = gsap.utils.toArray<HTMLElement>('[data-seq-step]', group);
+          if (!track && !steps.length) return;
+
+          const tl = gsap.timeline({
+            scrollTrigger: {
+              trigger: group,
+              start: 'top 86%',
+              once: true,
+            },
+          });
+
+          if (track) {
+            tl.from(track, {
+              scaleY: 0,
+              transformOrigin: 'top center',
+              duration: 0.65,
+              ease: 'power3.out',
+              clearProps: 'transform',
+            });
+          }
+
+          if (dots.length) {
+            tl.from(
+              dots,
+              {
+                scale: 0.35,
+                opacity: 0,
+                duration: 0.36,
+                stagger: 0.08,
+                ease: 'back.out(1.7)',
+                clearProps: 'transform,opacity',
+              },
+              track ? 0.12 : 0
+            );
+          }
+
+          if (steps.length) {
+            tl.from(
+              steps,
+              {
+                y: 22,
+                opacity: 0,
+                duration: 0.62,
+                stagger: 0.1,
+                ease: 'power3.out',
+                clearProps: 'transform,opacity',
+              },
+              track ? 0.16 : 0
+            );
+          }
+        });
+
+        // Staggered 3D depth card groups (Skills categories & Certifications)
+        gsap.utils.toArray<HTMLElement>('[data-stagger-cards]').forEach((container) => {
+          const items = gsap.utils.toArray<HTMLElement>('[data-stagger-item]', container);
+          if (!items.length) return;
+          gsap.from(items, {
+            y: 28,
+            scale: 0.97,
+            rotateX: 3.5,
+            opacity: 0,
+            transformPerspective: 900,
+            duration: 0.68,
+            stagger: 0.09,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: container,
+              start: 'top 87%',
+              once: true,
+            },
+          });
+        });
+
+        // Subtle continuous vertical scroll parallax (desktop & lighter mobile factor)
+        const isDesktopParallax = window.innerWidth >= 768;
+        gsap.utils.toArray<HTMLElement>('[data-parallax-y]').forEach((el) => {
+          const raw = Number(el.dataset.parallaxY || '12');
+          const dist = isDesktopParallax ? raw : Math.round(raw * 0.45);
+          if (!dist) return;
+          const trigger = el.closest<HTMLElement>('section') || el;
+          gsap.fromTo(
+            el,
+            { y: dist },
+            {
+              y: -dist,
+              ease: 'none',
+              scrollTrigger: {
+                trigger,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 0.85,
+              },
+            }
+          );
+        });
+
         // Staggered cards & rows
         const cards = gsap.utils.toArray<HTMLElement>('[data-reveal]');
         if (cards.length) {
@@ -273,15 +425,39 @@ const structuredData = {
         });
       }
 
-      // Smooth anchor & project-link navigation via Lenis (without hijacking non-section hashes like #project=...)
+      // Unified smooth scroll coordinator for About chapter steps & anchor links
+      const chapterAnchors = new Set([
+        '#about',
+        '#chapter-about',
+        '#skills',
+        '#education',
+        '#certifications',
+        '#workshops',
+        '#projects-preview',
+      ]);
+
+      window.addEventListener('portfolio-scroll-y', ((e: CustomEvent<{ y: number; immediate?: boolean }>) => {
+        const targetY = typeof e.detail?.y === 'number' ? e.detail.y : 0;
+        const immediate = Boolean(e.detail?.immediate) || prefersReducedMotion;
+        if (lenis) {
+          lenis.scrollTo(targetY, { immediate });
+        } else {
+          window.scrollTo({ top: targetY, behavior: immediate ? 'auto' : 'smooth' });
+        }
+      }) as EventListener);
+
+      // Smooth anchor & project-link navigation via Lenis (handles both /#hash and #hash cleanly across routes)
       document.addEventListener('click', (e) => {
         const anchor = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>('a');
         if (!anchor) return;
 
         const projectSlug = anchor.dataset.projectLink;
-        const href = anchor.getAttribute('href') ?? '';
+        const rawHref = anchor.getAttribute('href') ?? '';
 
-        if (projectSlug) {
+        const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+        const onHome = currentPath === '/' || currentPath === '/index.html';
+
+        if (projectSlug && onHome && document.getElementById('projects')) {
           e.preventDefault();
           window.dispatchEvent(new CustomEvent('portfolio-close-nav'));
           window.dispatchEvent(
@@ -297,17 +473,36 @@ const structuredData = {
           return;
         }
 
-        if (!href.startsWith('#') || href === '#') return;
-        if (!/^#[A-Za-z0-9_-]+$/.test(href)) return;
+        let hashHref = rawHref;
+        if (onHome && rawHref.startsWith('/#')) {
+          hashHref = rawHref.slice(1);
+        }
 
-        const target = document.getElementById(href.slice(1));
+        if (!hashHref.startsWith('#') || hashHref === '#') return;
+        if (!/^#[A-Za-z0-9_-]+$/.test(hashHref)) return;
+
+        if (onHome && chapterAnchors.has(hashHref) && document.querySelector('[data-about-section]')) {
+          e.preventDefault();
+          window.dispatchEvent(new CustomEvent('portfolio-close-nav'));
+          try {
+            window.history.replaceState(null, '', hashHref);
+          } catch {
+            // Ignore history restrictions.
+          }
+          window.dispatchEvent(
+            new CustomEvent('portfolio-navigate-chapter', { detail: { anchor: hashHref } })
+          );
+          return;
+        }
+
+        const target = document.getElementById(hashHref.slice(1));
         if (!target) return;
 
         e.preventDefault();
         window.dispatchEvent(new CustomEvent('portfolio-close-nav'));
 
         if (lenis) {
-          lenis.scrollTo(target, { offset: href === '#home' ? 0 : -68 });
+          lenis.scrollTo(target, { offset: hashHref === '#home' ? 0 : -68 });
         } else {
           target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
         }

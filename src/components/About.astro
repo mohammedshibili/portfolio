@@ -1,100 +1,1061 @@
 ---
-const focusAreas = [
+import fs from 'node:fs';
+import path from 'node:path';
+import { certifications } from '../data/portfolio';
+
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+// Check if an approved portrait image exists in public/images/ (avoids missing-asset 404 or synthetic likeness)
+const candidatePortraits = ['profile.jpg', 'profile.jpeg', 'profile.png', 'profile.webp', 'portrait.jpg', 'portrait.png'];
+let portraitSrc = '';
+for (const filename of candidatePortraits) {
+  const fullPath = path.join(process.cwd(), 'public', 'images', filename);
+  if (fs.existsSync(fullPath)) {
+    portraitSrc = `${basePath}/images/${filename}`;
+    break;
+  }
+}
+
+const chapters = [
+  { index: 0, num: '01', id: 'chapter-about', label: 'About me', shortLabel: 'About me' },
+  { index: 1, num: '02', id: 'skills', label: 'Skills', shortLabel: 'Skills' },
+  { index: 2, num: '03', id: 'education', label: 'Education', shortLabel: 'Education' },
+  { index: 3, num: '04', id: 'certifications', label: 'Certificates', shortLabel: 'Certificates' },
+  { index: 4, num: '05', id: 'workshops', label: 'Workshops & Labs', shortLabel: 'Workshops' },
+  { index: 5, num: '06', id: 'projects-preview', label: 'Projects & Automation', shortLabel: 'Projects' },
+];
+
+const skillGroups = [
   {
-    index: '01',
-    title: 'Firewalls & VPNs',
-    summary: 'Administering FortiGate and Sophos perimeters, HA failover, SD-WAN routing, VLANs, and SSL/IPsec VPN connectivity.',
+    id: 'network',
+    title: 'Network Security',
+    scopeBadge: 'Hands-on · Fundamentals',
+    items: [
+      { text: 'Fortinet FortiGate, Sophos and Cisco networking', kind: 'Hands-on' },
+      { text: 'SD-WAN, SSL/IPsec VPN, UTM, traffic shaping and network segmentation', kind: 'Hands-on' },
+      { text: 'FortiAP, Sophos AP and centralized management', kind: 'Hands-on' },
+      { text: 'Palo Alto fundamentals', kind: 'Fundamentals' },
+    ],
   },
   {
-    index: '02',
-    title: 'Network & Endpoint Troubleshooting',
-    summary: 'Deep log tracing via Linux Syslog, packet capture inspection in Wireshark, and OS crash diagnostics with WinDbg.',
+    id: 'cloud',
+    title: 'Cloud Infrastructure',
+    scopeBadge: 'Hands-on · Familiarity',
+    items: [
+      { text: 'Microsoft Azure and AWS across VNets, VPCs, NAT Gateways, NSGs and security groups', kind: 'Hands-on' },
+      { text: 'Hybrid Site-to-Site VPN connectivity, Azure Storage, Log Analytics and VPC Flow Logs', kind: 'Hands-on' },
+      { text: 'Azure Virtual Desktop, Windows 365, EC2 and Amazon WorkSpaces', kind: 'Hands-on' },
+      { text: 'Oracle Cloud familiarity', kind: 'Familiarity' },
+    ],
   },
   {
-    index: '03',
-    title: 'Microsoft 365 & Cloud Ops',
-    summary: 'Operating Microsoft Entra ID, Exchange Online, Intune device compliance, Conditional Access, and Windows 365.',
+    id: 'm365',
+    title: 'Microsoft 365 & Identity',
+    scopeBadge: 'Hands-on',
+    items: [
+      { text: 'Microsoft Entra ID, Conditional Access, MFA, RBAC and SSO', kind: 'Hands-on' },
+      { text: 'Exchange Online, SharePoint and Microsoft 365 administration', kind: 'Hands-on' },
+    ],
   },
   {
-    index: '04',
-    title: 'IT Workflow Automation',
-    summary: 'Eliminating repetitive operational tasks with Power Automate, Power Apps, PowerShell scripts, and Excel Power Query.',
+    id: 'endpoint',
+    title: 'Endpoint Security & MDM',
+    scopeBadge: 'Hands-on · Product PoCs',
+    items: [
+      { text: 'Microsoft Defender for Endpoint, Seqrite EPS and Microsoft Intune', kind: 'Hands-on' },
+      { text: 'Windows Autopilot, application deployment and device policies', kind: 'Hands-on' },
+      { text: 'Product PoCs: SentinelOne, Kaspersky, Bitdefender, SOTI MobiControl and Scalefusion', kind: 'PoC' },
+    ],
+  },
+  {
+    id: 'automation',
+    title: 'Automation & Administration',
+    scopeBadge: 'Hands-on',
+    items: [
+      { text: 'PowerShell, Linux, centralized syslog and scheduled automation', kind: 'Hands-on' },
+      { text: 'Power Apps, Power Automate, Teams, Outlook, Excel and PowerPoint', kind: 'Hands-on' },
+    ],
+  },
+];
+
+const techBadges = [
+  { id: 'fortigate', name: 'FortiGate' },
+  { id: 'sophos', name: 'Sophos' },
+  { id: 'azure', name: 'Azure' },
+  { id: 'aws', name: 'AWS' },
+  { id: 'm365', name: 'M365 / Entra' },
+  { id: 'intune', name: 'Intune / EDR' },
+  { id: 'linux', name: 'Linux Syslog' },
+  { id: 'powershell', name: 'PowerShell' },
+];
+
+const workshops = [
+  {
+    title: 'Ethical Hacking Workshop — IIT Madras',
+    category: 'Workshop',
+    note: 'Structured workshop focused on reconnaissance methodologies, threat vectors, and defensive security fundamentals.',
+  },
+  {
+    title: 'Multi-vendor network security labs',
+    category: 'Hands-on Lab',
+    note: 'Isolated sandbox topologies testing firewall segmentation, routing policies, VPN failover, and packet diagnostics.',
+  },
+  {
+    title: 'Endpoint security and MDM product evaluations',
+    category: 'Product PoC · Non-production',
+    note: 'Comparative Proof-of-Concept evaluations across SentinelOne, Kaspersky, Bitdefender, SOTI MobiControl, and Scalefusion outside live production.',
+  },
+];
+
+const chapterProjects = [
+  {
+    title: 'Enterprise Firewall & VPN Administration',
+    domain: 'Network Security',
+    summary: 'FortiGate & Sophos perimeter policies, SD-WAN steering, SSL/IPsec VPNs, and automation stitches.',
+    slug: 'firewalls-vpn',
+  },
+  {
+    title: 'Azure & AWS Cloud Infrastructure',
+    domain: 'Multi-Cloud',
+    summary: 'VNets, VPCs, NSGs, security groups, hybrid site-to-site VPNs, AVD, Windows 365, EC2, and WorkSpaces.',
+    slug: 'multi-cloud-infrastructure',
+  },
+  {
+    title: 'Centralized Linux Syslog Infrastructure',
+    domain: 'Log Diagnostics',
+    summary: 'Hardened syslog collection, logrotate retention, IP allowlisting, Wireshark, and WinDbg analysis.',
+    slug: 'log-diagnostics',
+  },
+  {
+    title: 'PowerShell Operational Automation',
+    domain: 'Scripting',
+    summary: 'PowerShell utilities with batch wrappers, Task Scheduler orchestration, and structured run logs.',
+    slug: 'power-platform-excel-automation',
+  },
+  {
+    title: 'IT Automation & Microsoft Power Platform',
+    domain: 'Power Platform',
+    summary: 'Power Apps, Power Automate flows, SharePoint, Teams, Outlook, Excel, and PowerPoint workflows.',
+    slug: 'power-platform-excel-automation',
   },
 ];
 ---
 
 <section
   id="about"
-  aria-labelledby="about-heading"
-  class="border-t border-slate-200/80 py-20 sm:py-28 dark:border-slate-800/80"
+  aria-label="Six-chapter interactive overview: About me, Skills, Education, Certificates, Workshops & Labs, and Projects"
+  data-about-section
+  data-portrait-src={portraitSrc}
+  class="about-runway relative border-t border-slate-200/80 bg-[#F8FAFC] dark:border-slate-800/80 dark:bg-[#080B10]"
 >
-  <div class="wrap grid grid-cols-1 items-start gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
-    <!-- Left Column: Display Heading + First-Person Introduction -->
-    <div data-reveal-heading class="min-w-0">
-      <div class="relative pt-7 sm:pt-9">
-        <span
-          aria-hidden="true"
-          class="note-script absolute left-0 top-0 text-[2.4rem] text-[#2563EB] sm:text-[3.5rem] dark:text-[#38BDF8]"
-        >
-          Profile
-        </span>
-        <h2
-          id="about-heading"
-          class="relative z-10 font-display text-[clamp(2.5rem,6.2vw,5.4rem)] font-extrabold leading-[1] tracking-[-0.045em] text-[#0F172A] dark:text-[#F8FAFC]"
-        >
-          About Me<span class="text-[#2563EB] dark:text-[#38BDF8]">.</span>
-        </h2>
-      </div>
+  <div class="about-stage relative flex flex-col justify-between overflow-hidden">
+    <!-- Subtle 3D Dotted Wave Mesh & Progressing Lime Spline Background -->
+    <canvas
+      id="about-terrain-canvas"
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 z-0 h-full w-full"
+    ></canvas>
 
-      <p class="mt-7 font-heading text-lg font-medium leading-relaxed tracking-[-0.015em] text-[#0F172A] sm:text-xl dark:text-[#F8FAFC]">
-        I&rsquo;m a network engineer focused on network security and cloud infrastructure. My work spans enterprise firewalls and VPNs, network and endpoint troubleshooting, and Microsoft 365 administration. I also build automations that simplify recurring IT work.
-      </p>
+    <!-- Soft Vignette for Text Legibility -->
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-[#F8FAFC]/80 via-transparent to-[#F8FAFC]/90 dark:from-[#080B10]/75 dark:via-transparent dark:to-[#080B10]/88"
+    ></div>
 
-      <div class="mt-7 flex flex-wrap items-center gap-4">
-        <a
-          href="#experience"
-          class="inline-flex min-h-11 items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-[#2563EB] transition-colors hover:text-[#1D4ED8] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:text-[#38BDF8] dark:hover:text-[#7DD3FC] dark:focus-visible:ring-[#38BDF8]"
-        >
-          <span>Experience timeline</span>
-          <span aria-hidden="true">&darr;</span>
-        </a>
+    <!-- Chapter Deck -->
+    <div class="about-chapters-viewport relative z-10 flex-1">
+      <!-- CHAPTER 01 — ABOUT ME -->
+      <article
+        id="chapter-about"
+        data-chapter-panel="0"
+        data-chapter-anchor="about"
+        class="about-chapter is-active"
+        aria-labelledby="about-ch1-heading"
+      >
+        <div class="wrap grid h-full grid-cols-1 items-center gap-8 py-14 lg:grid-cols-[1.12fr_0.88fr] lg:gap-12 lg:py-0">
+          <!-- Left Column -->
+          <div class="min-w-0">
+            <div class="relative pt-1">
+              <div class="overflow-hidden pt-5 pb-3 -mt-5 -mb-3">
+                <span
+                  aria-hidden="true"
+                  class="note-script about-eyebrow relative z-20 -mb-2.5 inline-block pr-6 text-[2.5rem] sm:-mb-3.5 sm:text-[3.7rem]"
+                >
+                  Hello!
+                </span>
+              </div>
+              <div class="overflow-hidden py-1 -my-1">
+                <h2
+                  id="about-ch1-heading"
+                  class="font-display text-[clamp(2.7rem,6.3vw,5.15rem)] font-extrabold leading-[0.98] tracking-[-0.045em] text-[#0F172A] dark:text-[#F8FAFC]"
+                >
+                  About me<span class="about-accent-dot">.</span>
+                </h2>
+              </div>
+            </div>
 
+            <div class="mt-6 space-y-4 sm:mt-7 sm:space-y-5">
+              <p class="font-heading text-[clamp(1.16rem,2vw,1.5rem)] font-semibold leading-[1.4] tracking-[-0.02em] text-[#0F172A] dark:text-[#F8FAFC]">
+                I&rsquo;m Mohammed Shibili Basheer, a{' '}
+                <span class="about-accent-text font-bold">Cloud &amp; Network Security Engineer</span>{' '}
+                with a background in{' '}
+                <span class="about-accent-text font-bold">Information Technology Engineering</span>.
+              </p>
+
+              <p class="max-w-2xl text-sm leading-[1.72] text-[#334155] sm:text-[1.03rem] dark:text-[#CBD5E1]">
+                I design, manage and secure enterprise networks and cloud infrastructure across{' '}
+                <span class="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">AWS and Microsoft Azure</span>, with
+                hands-on experience in firewalls, cybersecurity and IT automation.
+              </p>
+
+              <p class="max-w-2xl text-sm leading-[1.72] text-[#475569] sm:text-[1.01rem] dark:text-[#94A3B8]">
+                Beyond my professional work, I enjoy researching emerging technologies, exploring{' '}
+                <span class="about-accent-text font-semibold">AI-powered automation</span>{' '}
+                and designing smarter, more secure and efficient IT solutions.
+              </p>
+            </div>
+
+            <div class="mt-7 flex flex-wrap items-center gap-4">
+              <a
+                href={`${basePath}/cv.pdf`}
+                download
+                class="about-cta inline-flex min-h-11 items-center gap-2.5 rounded-full px-6 py-2.5 text-sm font-bold shadow-sm transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-hidden focus-visible:ring-2"
+              >
+                <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                  <path d="M10.75 2.75a.75.75 0 0 0-1.5 0v8.614L6.295 8.235a.75.75 0 1 0-1.09 1.03l4.25 4.5a.75.75 0 0 0 1.09 0l4.25-4.5a.75.75 0 0 0-1.09-1.03l-2.955 3.129V2.75Z" />
+                  <path d="M3.5 12.75a.75.75 0 0 0-1.5 0v2.5A2.75 2.75 0 0 0 4.75 18h10.5A2.75 2.75 0 0 0 18 15.25v-2.5a.75.75 0 0 0-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5Z" />
+                </svg>
+                <span>Download CV</span>
+              </a>
+
+              <button
+                type="button"
+                data-chapter-jump="1"
+                class="inline-flex min-h-11 cursor-pointer items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-[#334155] transition-colors hover:text-[#4D7C0F] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#4D7C0F] dark:text-[#CBD5E1] dark:hover:text-[#B8FF00] dark:focus-visible:ring-[#B8FF00]"
+              >
+                <span>02 · Skills</span>
+                <span aria-hidden="true">&rarr;</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Column: Halftone Particle Canvas (loads approved photo when supplied, geometric shield emblem otherwise) -->
+          <div class="relative flex flex-col items-center justify-center">
+            <div class="relative w-full max-w-[360px] aspect-[5/6]">
+              <canvas
+                id="about-portrait-canvas"
+                role="img"
+                aria-label={portraitSrc ? 'Interactive halftone particle portrait of Mohammed Shibili Basheer' : 'Interactive halftone MS security emblem'}
+                class="h-full w-full cursor-crosshair touch-pan-y"
+              ></canvas>
+              <span
+                aria-hidden="true"
+                class="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400"
+              >
+                Interactive halftone field
+              </span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- CHAPTER 02 — SKILLS -->
+      <article
+        id="skills"
+        data-chapter-panel="1"
+        data-chapter-anchor="skills"
+        class="about-chapter"
+        aria-labelledby="skills-heading"
+      >
+        <div class="wrap flex h-full flex-col justify-center py-14 lg:py-0">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <div class="overflow-hidden pt-5 pb-2 -mt-5 -mb-2">
+                <span aria-hidden="true" class="note-script about-eyebrow relative z-20 -mb-2 inline-block pr-6 text-[2.25rem] sm:text-[3.1rem]">
+                  Technical Stack
+                </span>
+              </div>
+              <h2
+                id="skills-heading"
+                class="font-display text-[clamp(2.3rem,5vw,4.2rem)] font-extrabold leading-[0.98] tracking-[-0.045em] text-[#0F172A] dark:text-[#F8FAFC]"
+              >
+                Skills<span class="about-accent-dot">.</span>
+              </h2>
+            </div>
+
+            <!-- Interactive Technology Logo Strip -->
+            <div class="flex flex-wrap gap-1.5 sm:gap-2" aria-label="Core technology filters">
+              {
+                techBadges.map((tech) => (
+                  <span class="about-tech-pill inline-flex items-center gap-1.5 rounded-full border border-slate-300/80 bg-white/90 px-2.5 py-1 font-mono text-[11px] font-semibold text-[#0F172A] transition-transform duration-200 hover:-translate-y-0.5 dark:border-slate-700/80 dark:bg-[#0F172A]/90 dark:text-[#F8FAFC]">
+                    <span class="about-dot-indicator h-1.5 w-1.5 rounded-full" aria-hidden="true"></span>
+                    <span>{tech.name}</span>
+                  </span>
+                ))
+              }
+            </div>
+          </div>
+
+          <div class="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {
+              skillGroups.map((group, idx) => (
+                <section
+                  aria-label={group.title}
+                  class:list={[
+                    'about-card group rounded-2xl border border-slate-200/90 bg-white/92 p-4 backdrop-blur-xs transition-all duration-300 hover:-translate-y-0.5 dark:border-slate-800/90 dark:bg-[#0F172A]/88',
+                    idx === 1 && 'xl:row-span-1',
+                    idx === 4 && 'md:col-span-2 xl:col-span-2',
+                  ]}
+                >
+                  <div class="flex items-center justify-between gap-2 border-b border-slate-200/80 pb-2 dark:border-slate-800/80">
+                    <h3 class="text-sm font-bold tracking-tight text-[#0F172A] sm:text-base dark:text-[#F8FAFC]">
+                      {group.title}
+                    </h3>
+                    <span class="about-badge rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold">
+                      {group.scopeBadge}
+                    </span>
+                  </div>
+
+                  <ul
+                    class:list={[
+                      'mt-2.5 grid gap-1.5 text-xs leading-relaxed text-[#334155] sm:text-[13px] dark:text-[#CBD5E1]',
+                      idx === 4 ? 'sm:grid-cols-2' : 'grid-cols-1',
+                    ]}
+                  >
+                    {group.items.map((item) => (
+                      <li class="flex items-start gap-2">
+                        <span class="about-dot-indicator mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full" aria-hidden="true"></span>
+                        <span>
+                          {item.kind !== 'Hands-on' && (
+                            <span class="mr-1.5 inline-block rounded border border-slate-300/80 bg-slate-100 px-1.5 py-0.2 font-mono text-[10px] font-semibold text-[#334155] dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300">
+                              {item.kind}
+                            </span>
+                          )}
+                          {item.text}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))
+            }
+          </div>
+        </div>
+      </article>
+
+      <!-- CHAPTER 03 — EDUCATION -->
+      <article
+        id="education"
+        data-chapter-panel="2"
+        data-chapter-anchor="education"
+        class="about-chapter"
+        aria-labelledby="education-heading"
+      >
+        <div class="wrap grid h-full grid-cols-1 items-center gap-8 py-14 lg:grid-cols-[0.95fr_1.05fr] lg:gap-14 lg:py-0">
+          <!-- Left: Academic Visual Motif -->
+          <div class="order-2 flex items-center justify-center lg:order-1">
+            <div class="about-card w-full max-w-md rounded-3xl border border-slate-200/90 bg-white/92 p-7 backdrop-blur-xs dark:border-slate-800/90 dark:bg-[#0F172A]/88">
+              <div class="flex items-center justify-between font-mono text-xs uppercase tracking-widest text-[#475569] dark:text-[#94A3B8]">
+                <span>Academic Milestone</span>
+                <span class="about-accent-text font-bold">2019–2023</span>
+              </div>
+
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 320 120"
+                fill="none"
+                class="my-5 w-full rounded-2xl border border-slate-200/75 bg-[#F8FAFC] dark:border-slate-800 dark:bg-[#080B10]"
+              >
+                <line x1="28" y1="60" x2="292" y2="60" class="stroke-slate-300 dark:stroke-slate-700" stroke-width="2" stroke-dasharray="4 4" />
+                <circle cx="52" cy="60" r="7" class="fill-[#4D7C0F] dark:fill-[#B8FF00]" />
+                <circle cx="132" cy="60" r="5" class="fill-slate-400 dark:fill-slate-500" />
+                <circle cx="212" cy="60" r="5" class="fill-slate-400 dark:fill-slate-500" />
+                <circle cx="272" cy="60" r="9" class="stroke-[#4D7C0F] dark:stroke-[#B8FF00]" stroke-width="2" />
+                <circle cx="272" cy="60" r="4" class="fill-[#4D7C0F] dark:fill-[#B8FF00]" />
+                <text x="42" y="92" class="fill-slate-500 font-mono text-[10px] dark:fill-slate-400">2019</text>
+                <text x="148" y="42" class="fill-slate-500 font-mono text-[10px] dark:fill-slate-400">B.Tech IT</text>
+                <text x="258" y="92" class="fill-[#4D7C0F] font-mono text-[10px] font-bold dark:fill-[#B8FF00]">2023</text>
+              </svg>
+
+              <p class="font-mono text-xs leading-relaxed text-[#475569] dark:text-[#94A3B8]">
+                Undergraduate engineering foundation across networking fundamentals, operating systems, cloud architecture, and software systems.
+              </p>
+            </div>
+          </div>
+
+          <!-- Right: Copy -->
+          <div class="order-1 min-w-0 lg:order-2">
+            <div class="relative pt-1">
+              <div class="overflow-hidden pt-5 pb-3 -mt-5 -mb-3">
+                <span aria-hidden="true" class="note-script about-eyebrow relative z-20 -mb-2.5 inline-block pr-6 text-[2.5rem] sm:-mb-3.5 sm:text-[3.6rem]">
+                  Academic Background
+                </span>
+              </div>
+              <h2
+                id="education-heading"
+                class="font-display text-[clamp(2.6rem,5.8vw,4.8rem)] font-extrabold leading-[0.98] tracking-[-0.045em] text-[#0F172A] dark:text-[#F8FAFC]"
+              >
+                Education<span class="about-accent-dot">.</span>
+              </h2>
+            </div>
+
+            <ol class="relative mt-8 space-y-5 pl-7">
+              <div
+                aria-hidden="true"
+                class="about-timeline-line absolute bottom-3 left-2 top-2 w-px"
+              ></div>
+
+              <li class="about-card relative rounded-3xl border border-slate-200/90 bg-white/92 p-6 backdrop-blur-xs sm:p-7 dark:border-slate-800/90 dark:bg-[#0F172A]/88">
+                <span
+                  aria-hidden="true"
+                  class="about-timeline-node absolute -left-[25px] top-7 h-3.5 w-3.5 rounded-full border-2 border-[#F8FAFC] dark:border-[#080B10]"
+                ></span>
+
+                <span class="about-accent-text font-mono text-xs font-bold uppercase tracking-[0.14em]">
+                  2019–2023
+                </span>
+                <h3 class="mt-2 font-heading text-xl font-bold leading-snug text-[#0F172A] sm:text-2xl dark:text-[#F8FAFC]">
+                  Bachelor of Technology (B.Tech)
+                </h3>
+                <p class="mt-1 text-base font-semibold text-[#334155] dark:text-slate-200">
+                  Information Technology
+                </p>
+                <p class="mt-2.5 border-t border-slate-200/80 pt-3 text-sm font-medium text-[#475569] dark:border-slate-800 dark:text-[#94A3B8]">
+                  APJ Abdul Kalam Technological University
+                </p>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </article>
+
+      <!-- CHAPTER 04 — CERTIFICATES -->
+      <article
+        id="certifications"
+        data-chapter-panel="3"
+        data-chapter-anchor="certifications"
+        class="about-chapter"
+        aria-labelledby="certifications-heading"
+      >
+        <div class="wrap flex h-full flex-col justify-center py-14 lg:py-0">
+          <div>
+            <div class="overflow-hidden pt-5 pb-2 -mt-5 -mb-2">
+              <span aria-hidden="true" class="note-script about-eyebrow relative z-20 -mb-2 inline-block pr-6 text-[2.4rem] sm:text-[3.3rem]">
+                Credentials Earned
+              </span>
+            </div>
+            <h2
+              id="certifications-heading"
+              class="font-display text-[clamp(2.5rem,5.4vw,4.5rem)] font-extrabold leading-[0.98] tracking-[-0.045em] text-[#0F172A] dark:text-[#F8FAFC]"
+            >
+              Certificates<span class="about-accent-dot">.</span>
+            </h2>
+          </div>
+
+          <div class="mt-7 grid grid-cols-1 gap-5 lg:grid-cols-3">
+            {
+              certifications.map((cert, idx) => (
+                <article class="about-card cert-card-3d group flex flex-col justify-between rounded-3xl border border-slate-200/90 bg-white/92 p-6 backdrop-blur-xs transition-all duration-300 hover:-translate-y-1.5 dark:border-slate-800/90 dark:bg-[#0F172A]/88">
+                  <div>
+                    <div class="flex items-start justify-between gap-4">
+                      <div class="cert-medallion flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-white p-1.5 shadow-2xs dark:border-slate-700/80 dark:bg-[#080B10]">
+                        <img
+                          src={`${basePath}${cert.badgeImage}`}
+                          alt={cert.badgeAlt}
+                          width="56"
+                          height="56"
+                          loading="lazy"
+                          decoding="async"
+                          class="h-full w-full object-contain"
+                        />
+                      </div>
+                      <div class="text-right">
+                        <span class="font-mono text-[11px] font-semibold text-slate-400 dark:text-slate-500">
+                          0{idx + 1}
+                        </span>
+                        <span class="about-badge mt-1 block rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold">
+                          {cert.badge}
+                        </span>
+                      </div>
+                    </div>
+
+                    <h3 class="mt-5 font-heading text-lg font-bold leading-snug text-[#0F172A] sm:text-xl dark:text-[#F8FAFC]">
+                      {cert.title}
+                    </h3>
+                    <p class="mt-2.5 text-sm leading-relaxed text-[#475569] dark:text-[#94A3B8]">
+                      {cert.summary}
+                    </p>
+                  </div>
+
+                  <p class="mt-5 border-t border-slate-200/80 pt-3.5 font-mono text-xs font-medium text-[#334155] dark:border-slate-800 dark:text-slate-300">
+                    {cert.issuer} &middot; Credential earned
+                  </p>
+                </article>
+              ))
+            }
+          </div>
+        </div>
+      </article>
+
+      <!-- CHAPTER 05 — WORKSHOPS & LABS -->
+      <article
+        id="workshops"
+        data-chapter-panel="4"
+        data-chapter-anchor="workshops"
+        class="about-chapter"
+        aria-labelledby="workshops-heading"
+      >
+        <div class="wrap grid h-full grid-cols-1 items-center gap-8 py-14 lg:grid-cols-[0.95fr_1.05fr] lg:gap-14 lg:py-0">
+          <!-- Left Copy -->
+          <div class="min-w-0">
+            <div class="relative pt-1">
+              <div class="overflow-hidden pt-5 pb-3 -mt-5 -mb-3">
+                <span aria-hidden="true" class="note-script about-eyebrow relative z-20 -mb-2.5 inline-block pr-6 text-[2.45rem] sm:-mb-3.5 sm:text-[3.5rem]">
+                  Continuous Learning
+                </span>
+              </div>
+              <h2
+                id="workshops-heading"
+                class="font-display text-[clamp(2.5rem,5.4vw,4.5rem)] font-extrabold leading-[0.98] tracking-[-0.045em] text-[#0F172A] dark:text-[#F8FAFC]"
+              >
+                Workshops &amp; Labs<span class="about-accent-dot">.</span>
+              </h2>
+            </div>
+
+            <p class="mt-5 max-w-xl text-sm leading-relaxed text-[#475569] sm:text-base dark:text-[#94A3B8]">
+              Workshops, controlled home labs, and vendor Proof-of-Concept evaluations are kept strictly separate from live production infrastructure work.
+            </p>
+
+            <div class="mt-6 inline-flex items-center gap-2 rounded-full border border-slate-300/80 bg-white/90 px-4 py-2 font-mono text-xs font-semibold text-[#334155] dark:border-slate-700/80 dark:bg-[#0F172A]/88 dark:text-slate-300">
+              <span class="about-dot-indicator h-2 w-2 rounded-full" aria-hidden="true"></span>
+              <span>Non-production learning &amp; evaluation environments</span>
+            </div>
+          </div>
+
+          <!-- Right List -->
+          <div class="space-y-4">
+            {
+              workshops.map((item, idx) => (
+                <article class="about-card rounded-2xl border border-slate-200/90 bg-white/92 p-5 backdrop-blur-xs transition-all duration-300 hover:-translate-y-0.5 sm:p-6 dark:border-slate-800/90 dark:bg-[#0F172A]/88">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="about-accent-text font-mono text-xs font-bold">
+                      0{idx + 1}
+                    </span>
+                    <span class="about-badge rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold">
+                      {item.category}
+                    </span>
+                  </div>
+                  <h3 class="mt-2 font-heading text-lg font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                    {item.title}
+                  </h3>
+                  <p class="mt-1.5 text-sm leading-relaxed text-[#475569] dark:text-[#94A3B8]">
+                    {item.note}
+                  </p>
+                </article>
+              ))
+            }
+          </div>
+        </div>
+      </article>
+
+      <!-- CHAPTER 06 — PROJECTS & AUTOMATION -->
+      <article
+        id="projects-preview"
+        data-chapter-panel="5"
+        data-chapter-anchor="projects-preview"
+        class="about-chapter"
+        aria-labelledby="projects-preview-heading"
+      >
+        <div class="wrap flex h-full flex-col justify-center py-14 lg:py-0">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <div class="overflow-hidden pt-7 pb-3 -mt-7 -mb-3">
+                <span aria-hidden="true" class="note-script about-eyebrow relative z-20 -mb-2 inline-block pr-8 text-[2.35rem] sm:text-[3.2rem]">
+                  Selected Work
+                </span>
+              </div>
+              <h2
+                id="projects-preview-heading"
+                class="font-display text-[clamp(2.3rem,5vw,4.2rem)] font-extrabold leading-[0.98] tracking-[-0.045em] text-[#0F172A] dark:text-[#F8FAFC]"
+              >
+                Projects &amp; Automation<span class="about-accent-dot">.</span>
+              </h2>
+            </div>
+
+            <a
+              href={`${basePath}/research`}
+              class="inline-flex min-h-11 items-center gap-2 rounded-full border border-slate-300/85 bg-white/90 px-4 py-2 font-mono text-xs font-semibold text-[#0F172A] transition-colors hover:border-[#4D7C0F] hover:text-[#4D7C0F] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#4D7C0F] dark:border-slate-700/85 dark:bg-[#0F172A]/90 dark:text-[#F8FAFC] dark:hover:border-[#B8FF00] dark:hover:text-[#B8FF00] dark:focus-visible:ring-[#B8FF00]"
+            >
+              <span>Architecture Research</span>
+              <span aria-hidden="true">&nearr;</span>
+            </a>
+          </div>
+
+          <div class="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+            {
+              chapterProjects.map((proj, idx) => (
+                <a
+                  href={`/?project=${proj.slug}#projects`}
+                  data-project-link={proj.slug}
+                  class:list={[
+                    'about-card group flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white/92 p-5 backdrop-blur-xs transition-all duration-300 hover:-translate-y-1 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#4D7C0F] dark:border-slate-800/90 dark:bg-[#0F172A]/88 dark:focus-visible:ring-[#B8FF00]',
+                    idx === 4 && 'sm:col-span-2 lg:col-span-2',
+                  ]}
+                >
+                  <div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="about-accent-text font-mono text-[11px] font-bold">
+                        0{idx + 1} · {proj.domain}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        class="font-mono text-xs text-slate-400 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#4D7C0F] dark:group-hover:text-[#B8FF00]"
+                      >
+                        &nearr;
+                      </span>
+                    </div>
+                    <h3 class="mt-2 font-heading text-base font-bold text-[#0F172A] sm:text-lg dark:text-[#F8FAFC]">
+                      {proj.title}
+                    </h3>
+                    <p class="mt-1.5 text-xs leading-relaxed text-[#475569] sm:text-sm dark:text-[#94A3B8]">
+                      {proj.summary}
+                    </p>
+                  </div>
+
+                  <span class="mt-3.5 inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[#334155] dark:text-slate-300">
+                    Open in Projects carousel &rarr;
+                  </span>
+                </a>
+              ))
+            }
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- Bottom Sticky Chapter Bar (Desktop Interactive Mode) -->
+    <div class="about-bottom-bar relative z-20 hidden border-t border-slate-200/70 bg-[#F8FAFC]/88 py-3.5 backdrop-blur-md dark:border-slate-800/75 dark:bg-[#080B10]/85">
+      <div class="wrap grid grid-cols-[auto_1fr_auto] items-center gap-4">
+        <!-- Left Counter -->
+        <p id="about-chapter-counter" class="font-mono text-xs font-bold tabular-nums tracking-wider text-[#0F172A] dark:text-[#F8FAFC]">
+          <span class="about-accent-text" data-about-num>01</span>
+          <span class="text-slate-400 dark:text-slate-500"> / 06</span>
+        </p>
+
+        <!-- Center Clickable 6-Node Progress Stepper -->
+        <nav aria-label="About section chapters" class="relative mx-auto flex w-full max-w-2xl items-center justify-between px-2">
+          <div aria-hidden="true" class="absolute left-6 right-6 top-2.5 h-px bg-slate-300 dark:bg-slate-700/80">
+            <div id="about-stepper-fill" class="h-full w-full origin-left scale-x-0 transition-transform duration-150"></div>
+          </div>
+
+          {
+            chapters.map((ch) => (
+              <button
+                type="button"
+                data-chapter-jump={ch.index}
+                aria-label={`Chapter ${ch.num}: ${ch.label}`}
+                aria-current={ch.index === 0 ? 'step' : 'false'}
+                class="about-step-node group relative z-10 flex cursor-pointer flex-col items-center gap-1.5 rounded-lg px-1.5 py-0.5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#4D7C0F] dark:focus-visible:ring-[#B8FF00]"
+              >
+                <span class="about-node-dot h-2.5 w-2.5 rounded-full border border-slate-400 bg-[#F8FAFC] transition-all duration-200 dark:border-slate-600 dark:bg-[#080B10]"></span>
+                <span class="font-mono text-[10px] font-semibold tracking-tight text-slate-500 transition-colors group-hover:text-[#0F172A] dark:text-slate-400 dark:group-hover:text-[#F8FAFC]">
+                  {ch.shortLabel}
+                </span>
+              </button>
+            ))
+          }
+        </nav>
+
+        <!-- Right Scroll Cue (disappears cleanly on final chapter 06) -->
         <button
+          id="about-scroll-next"
           type="button"
-          data-ping-open
-          class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2 font-mono text-xs font-semibold text-[#0F172A] transition-colors hover:border-[#2563EB] hover:text-[#2563EB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-slate-700 dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:hover:border-[#38BDF8] dark:hover:text-[#38BDF8] dark:focus-visible:ring-[#38BDF8]"
+          class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 font-mono text-xs font-semibold text-[#334155] transition-opacity duration-200 hover:text-[#4D7C0F] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#4D7C0F] dark:text-slate-300 dark:hover:text-[#B8FF00] dark:focus-visible:ring-[#B8FF00]"
         >
-          <span>Ask Ping</span>
-          <span aria-hidden="true">&nearr;</span>
+          <span>Scroll</span>
+          <span aria-hidden="true">&darr;</span>
         </button>
       </div>
     </div>
-
-    <!-- Right Column: Scannable Focus Areas -->
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
-      {
-        focusAreas.map((area) => (
-          <article
-            data-reveal
-            data-tilt
-            class="spotlight-card rounded-2xl p-5 shadow-2xs sm:p-6 dark:shadow-none"
-          >
-            <div class="flex items-start gap-4">
-              <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-blue-200/80 bg-blue-50/90 font-mono text-xs font-bold text-[#2563EB] dark:border-sky-400/25 dark:bg-sky-400/10 dark:text-[#38BDF8]">
-                {area.index}
-              </span>
-              <div class="min-w-0">
-                <h3 class="text-base font-bold tracking-tight text-[#0F172A] sm:text-lg dark:text-[#F8FAFC]">
-                  {area.title}
-                </h3>
-                <p class="mt-1 text-sm leading-relaxed text-[#475569] dark:text-[#CBD5E1]">
-                  {area.summary}
-                </p>
-              </div>
-            </div>
-          </article>
-        ))
-      }
-    </div>
   </div>
 </section>
+
+<style>
+  .about-eyebrow,
+  .about-accent-dot,
+  .about-accent-text {
+    color: #4d7c0f;
+  }
+
+  .dark .about-eyebrow,
+  .dark .about-accent-dot,
+  .dark .about-accent-text {
+    color: #b8ff00;
+  }
+
+  .about-cta {
+    background-color: #4d7c0f;
+    color: #ffffff;
+  }
+
+  .about-cta:hover {
+    background-color: #3f6212;
+  }
+
+  .dark .about-cta {
+    background-color: #b8ff00;
+    color: #080b10;
+  }
+
+  .dark .about-cta:hover {
+    background-color: #a3e635;
+  }
+
+  .about-dot-indicator,
+  .about-timeline-node,
+  #about-stepper-fill {
+    background-color: #4d7c0f;
+  }
+
+  .dark .about-dot-indicator,
+  .dark .about-timeline-node,
+  .dark #about-stepper-fill {
+    background-color: #b8ff00;
+  }
+
+  .about-timeline-line {
+    background: linear-gradient(to bottom, #4d7c0f, rgba(148, 163, 184, 0.35), transparent);
+  }
+
+  .dark .about-timeline-line {
+    background: linear-gradient(to bottom, #b8ff00, rgba(148, 163, 184, 0.25), transparent);
+  }
+
+  .about-badge {
+    border: 1px solid rgba(77, 124, 15, 0.3);
+    background-color: rgba(163, 230, 53, 0.14);
+    color: #3f6212;
+  }
+
+  .dark .about-badge {
+    border-color: rgba(184, 255, 0, 0.32);
+    background-color: rgba(184, 255, 0, 0.1);
+    color: #b8ff00;
+  }
+
+  .about-step-node.is-active .about-node-dot {
+    transform: scale(1.35);
+    border-color: #4d7c0f;
+    background-color: #4d7c0f;
+    box-shadow: 0 0 0 4px rgba(101, 163, 13, 0.2);
+  }
+
+  .dark .about-step-node.is-active .about-node-dot {
+    border-color: #b8ff00;
+    background-color: #b8ff00;
+    box-shadow: 0 0 0 4px rgba(184, 255, 0, 0.2);
+  }
+
+  .about-step-node.is-active span:last-child {
+    color: #3f6212;
+  }
+
+  .dark .about-step-node.is-active span:last-child {
+    color: #b8ff00;
+  }
+
+  /* 3D subtle hover medallion preserved for Chapter 04 */
+  .about-card:hover {
+    border-color: rgba(77, 124, 15, 0.45);
+  }
+
+  .dark .about-card:hover {
+    border-color: rgba(184, 255, 0, 0.45);
+  }
+
+  /* Desktop Pinned State (enabled only via JS on >=1024px & height >=660px & non-reduced-motion; default is visible vertical stack) */
+  .about-runway.is-pinned {
+    height: 600vh;
+  }
+
+  .about-runway.is-pinned .about-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    padding-top: 72px;
+  }
+
+  .about-runway.is-pinned .about-bottom-bar {
+    display: block;
+  }
+
+  .about-runway.is-pinned .about-chapters-viewport {
+    position: relative;
+    min-height: 0;
+  }
+
+  .about-runway.is-pinned .about-chapter {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate3d(0, 26px, 0) scale(0.985);
+    transition:
+      opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 0.42s;
+  }
+
+  .about-runway.is-pinned .about-chapter.is-active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition:
+      opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 0s;
+  }
+
+  /* Stacked mode dividers cleanly separate chapters on mobile / reduced-motion / short viewports */
+  .about-runway:not(.is-pinned) .about-chapter + .about-chapter {
+    border-top: 1px solid var(--line);
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { initAboutPortraitCanvas, initAboutTerrainCanvas } from '../scripts/aboutCanvases';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const aboutEl = document.querySelector<HTMLElement>('[data-about-section]');
+  const terrainCanvas = document.getElementById('about-terrain-canvas') as HTMLCanvasElement | null;
+  const portraitCanvas = document.getElementById('about-portrait-canvas') as HTMLCanvasElement | null;
+
+  if (aboutEl) {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const panels = Array.from(aboutEl.querySelectorAll<HTMLElement>('[data-chapter-panel]'));
+    const navNodes = Array.from(aboutEl.querySelectorAll<HTMLButtonElement>('.about-step-node'));
+    const jumpBtns = Array.from(aboutEl.querySelectorAll<HTMLElement>('[data-chapter-jump]'));
+    const counterNum = aboutEl.querySelector<HTMLElement>('[data-about-num]');
+    const stepperFill = document.getElementById('about-stepper-fill');
+    const scrollNextBtn = document.getElementById('about-scroll-next') as HTMLButtonElement | null;
+
+    const total = panels.length; // 6 chapters
+    let currentChapter = 0;
+    let aboutTrigger: ScrollTrigger | null = null;
+
+    const portraitSrc = aboutEl.dataset.portraitSrc || '';
+    const terrainCtrl = terrainCanvas ? initAboutTerrainCanvas(terrainCanvas, prefersReducedMotion) : null;
+    const portraitCtrl = portraitCanvas
+      ? initAboutPortraitCanvas(portraitCanvas, portraitSrc, prefersReducedMotion)
+      : null;
+
+    const chapterAnchorMap: Record<string, number> = {
+      about: 0,
+      'chapter-about': 0,
+      skills: 1,
+      education: 2,
+      certifications: 3,
+      workshops: 4,
+      'projects-preview': 5,
+    };
+
+    const isEligibleForPinned = () =>
+      !prefersReducedMotion && window.innerWidth >= 1024 && window.innerHeight >= 660;
+
+    const applyActiveChapter = (idx: number) => {
+      const clamped = Math.max(0, Math.min(total - 1, idx));
+      currentChapter = clamped;
+
+      panels.forEach((panel, i) => {
+        const active = i === clamped;
+        panel.classList.toggle('is-active', active);
+        if (aboutEl.classList.contains('is-pinned')) {
+          panel.setAttribute('aria-hidden', String(!active));
+        } else {
+          panel.removeAttribute('aria-hidden');
+        }
+      });
+
+      navNodes.forEach((btn, i) => {
+        const active = i === clamped;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-current', active ? 'step' : 'false');
+      });
+
+      if (counterNum) {
+        counterNum.textContent = String(clamped + 1).padStart(2, '0');
+      }
+
+      if (stepperFill) {
+        stepperFill.style.transform = `scaleX(${clamped / Math.max(1, total - 1)})`;
+      }
+
+      if (scrollNextBtn) {
+        const atEnd = clamped >= total - 1;
+        scrollNextBtn.style.opacity = atEnd ? '0' : '1';
+        scrollNextBtn.style.pointerEvents = atEnd ? 'none' : 'auto';
+        scrollNextBtn.setAttribute('aria-hidden', String(atEnd));
+        scrollNextBtn.tabIndex = atEnd ? -1 : 0;
+      }
+
+      portraitCtrl?.setActive(clamped === 0 || !aboutEl.classList.contains('is-pinned'));
+
+      const navMap = ['about', 'skills', 'about', 'certifications', 'about', 'about'];
+      if (aboutEl.classList.contains('is-pinned')) {
+        window.dispatchEvent(
+          new CustomEvent('portfolio-chapter-active', { detail: { navTarget: navMap[clamped] || 'about' } })
+        );
+      }
+    };
+
+    const getChapterScrollY = (idx: number) => {
+      const rect = aboutEl.getBoundingClientRect();
+      const aboutTop = rect.top + window.scrollY;
+      const scrollable = Math.max(0, aboutEl.offsetHeight - window.innerHeight);
+      const ratio = Math.max(0, Math.min(1, idx / Math.max(1, total - 1)));
+      return aboutTop + ratio * scrollable;
+    };
+
+    const scrollToChapter = (idx: number, immediate = false) => {
+      const clamped = Math.max(0, Math.min(total - 1, idx));
+
+      if (aboutEl.classList.contains('is-pinned')) {
+        const y = getChapterScrollY(clamped);
+        applyActiveChapter(clamped);
+        terrainCtrl?.setProgress(clamped / Math.max(1, total - 1));
+        window.dispatchEvent(
+          new CustomEvent('portfolio-scroll-y', { detail: { y, immediate } })
+        );
+      } else {
+        const target = panels[clamped];
+        if (target) {
+          const y = target.getBoundingClientRect().top + window.scrollY - 68;
+          window.dispatchEvent(
+            new CustomEvent('portfolio-scroll-y', { detail: { y, immediate } })
+          );
+        }
+      }
+    };
+
+    const setupPinning = () => {
+      if (aboutTrigger) {
+        aboutTrigger.kill();
+        aboutTrigger = null;
+      }
+
+      if (!isEligibleForPinned()) {
+        aboutEl.classList.remove('is-pinned');
+        panels.forEach((p) => {
+          p.classList.add('is-active');
+          p.removeAttribute('aria-hidden');
+        });
+        portraitCtrl?.setActive(true);
+        return;
+      }
+
+      aboutEl.classList.add('is-pinned');
+      applyActiveChapter(currentChapter);
+
+      aboutTrigger = ScrollTrigger.create({
+        trigger: aboutEl,
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: 0.45,
+        snap: {
+          snapTo: 1 / (total - 1),
+          duration: { min: 0.24, max: 0.52 },
+          delay: 0.12,
+          ease: 'power2.out',
+          directional: false,
+        },
+        onUpdate: (self) => {
+          const p = Math.min(1, Math.max(0, self.progress));
+          terrainCtrl?.setProgress(p);
+          if (stepperFill) stepperFill.style.transform = `scaleX(${p})`;
+          const nearest = Math.round(p * (total - 1));
+          if (nearest !== currentChapter) {
+            applyActiveChapter(nearest);
+          }
+        },
+      });
+    };
+
+    setupPinning();
+
+    let resizeTimer = 0;
+    const onResize = () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        setupPinning();
+        ScrollTrigger.refresh();
+      }, 140);
+    };
+    window.addEventListener('resize', onResize, { passive: true });
+
+    // Chapter click navigation
+    jumpBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.chapterJump || '0');
+        scrollToChapter(idx, false);
+      });
+    });
+
+    scrollNextBtn?.addEventListener('click', () => {
+      scrollToChapter(currentChapter + 1, false);
+    });
+
+    // Keyboard arrow support within chapter stepper nav
+    navNodes.forEach((btn, idx) => {
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          const next = (idx + 1) % total;
+          navNodes[next]?.focus();
+          scrollToChapter(next, false);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const prev = (idx - 1 + total) % total;
+          navNodes[prev]?.focus();
+          scrollToChapter(prev, false);
+        }
+      });
+    });
+
+    // Direct section link / hash navigation coordinator (`#skills`, `#education`, `#certifications`, `#workshops`)
+    const resolveHashToChapter = (immediate = false) => {
+      const hash = window.location.hash.replace(/^#/, '');
+      const chapterParam = new URLSearchParams(window.location.search).get('chapter');
+      const key = (chapterParam || hash).toLowerCase();
+      if (key && key in chapterAnchorMap) {
+        const idx = chapterAnchorMap[key];
+        // Slight delay ensures layout measurements settle after initial paint
+        window.requestAnimationFrame(() => scrollToChapter(idx, immediate));
+        return true;
+      }
+      return false;
+    };
+
+    if (window.location.hash || new URLSearchParams(window.location.search).has('chapter')) {
+      resolveHashToChapter(true);
+    }
+
+    window.addEventListener('hashchange', () => resolveHashToChapter(false));
+    window.addEventListener('portfolio-navigate-chapter', ((e: CustomEvent<{ anchor: string }>) => {
+      const anchor = (e.detail?.anchor || '').replace(/^#/, '').toLowerCase();
+      if (anchor in chapterAnchorMap) {
+        scrollToChapter(chapterAnchorMap[anchor], false);
+      }
+    }) as EventListener);
+
+    window.addEventListener('pagehide', () => {
+      aboutTrigger?.kill();
+      terrainCtrl?.destroy();
+      portraitCtrl?.destroy();
+    });
+  }
+</script>
