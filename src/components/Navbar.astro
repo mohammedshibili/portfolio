@@ -6,12 +6,9 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const isResearchRoute = currentPath === `${basePath}/research` || currentPath === '/research';
 
 const navLinks = [
-  { href: `${basePath}/#home`, label: 'Home', isPage: false },
   { href: `${basePath}/#projects`, label: 'Projects', isPage: false },
   { href: `${basePath}/#about`, label: 'About', isPage: false },
-  { href: `${basePath}/#skills`, label: 'Skills', isPage: false },
   { href: `${basePath}/#experience`, label: 'Experience', isPage: false },
-  { href: `${basePath}/#certifications`, label: 'Certs', isPage: false },
   { href: `${basePath}/research`, label: 'Research', isPage: true },
 ];
 ---
@@ -46,8 +43,8 @@ const navLinks = [
       class="hidden min-[1024px]:flex min-[1024px]:items-center min-[1024px]:justify-center min-[1024px]:gap-4 xl:gap-6"
     >
       {
-        navLinks.map((link, idx) => {
-          const isActiveLink = link.isPage ? isResearchRoute : !isResearchRoute && idx === 0;
+        navLinks.map((link) => {
+          const isActiveLink = link.isPage && isResearchRoute;
           return (
             <a
               href={link.href}
