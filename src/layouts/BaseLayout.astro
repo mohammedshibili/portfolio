@@ -490,10 +490,9 @@ const structuredData = {
         });
       }
 
-      // Unified smooth scroll coordinator for About chapter steps & anchor links
+      // Unified smooth scroll coordinator for Network Journey stages & anchor links
       const chapterAnchors = new Set([
-        '#about',
-        '#chapter-about',
+        '#network-journey',
         '#skills',
         '#education',
         '#certifications',
@@ -545,7 +544,7 @@ const structuredData = {
         if (!hashHref.startsWith('#') || hashHref === '#') return;
         if (!/^#[A-Za-z0-9_-]+$/.test(hashHref)) return;
 
-        if (onHome && chapterAnchors.has(hashHref) && document.querySelector('[data-about-section]')) {
+        if (onHome && chapterAnchors.has(hashHref) && document.querySelector('[data-network-journey]')) {
           e.preventDefault();
           window.dispatchEvent(new CustomEvent('portfolio-close-nav'));
           try {
