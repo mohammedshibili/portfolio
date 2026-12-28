@@ -66,8 +66,24 @@ const structuredData = {
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&family=Mrs+Saint+Delafield&family=Poppins:wght@700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
     />
     <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />
-    <script is:inline>
+    <script is:inline define:vars={{ basePath }}>
       (function () {
+        var legacyMap = {
+          'aws-managed-regional-egress': basePath + '/research#managed-regional-egress-aws-vpn',
+          'centralized-browser-governance': basePath + '/research#centralized-browser-governance-chrome-enterprise-core',
+        };
+        try {
+          var qProj = new URLSearchParams(window.location.search).get('project');
+          var hProj = window.location.hash.indexOf('#project=') === 0
+            ? decodeURIComponent(window.location.hash.slice('#project='.length))
+            : '';
+          var legacyTarget = legacyMap[qProj || hProj];
+          if (legacyTarget) {
+            window.location.replace(legacyTarget);
+            return;
+          }
+        } catch (e) {}
+
         try {
           var stored = localStorage.getItem('theme');
           var theme = stored === 'light' || stored === 'dark' ? stored : 'dark';
@@ -132,6 +148,32 @@ const structuredData = {
         .map((id) => document.getElementById(id))
         .filter((el): el is HTMLElement => Boolean(el));
 
+      let targetProgressRatio = 0;
+      let currentProgressRatio = 0;
+      let progressRafId = 0;
+      let progressLastTime = 0;
+
+      const stepProgressBar = (now: number) => {
+        progressRafId = 0;
+        if (!progressBar) return;
+
+        const dt = progressLastTime ? Math.min(0.05, Math.max(0.001, (now - progressLastTime) / 1000)) : 1 / 60;
+        progressLastTime = now;
+
+        const alpha = 1 - Math.exp(-12 * dt);
+        currentProgressRatio += (targetProgressRatio - currentProgressRatio) * alpha;
+
+        if (Math.abs(targetProgressRatio - currentProgressRatio) <= 0.0005) {
+          currentProgressRatio = targetProgressRatio;
+          progressBar.style.transform = `scaleX(${currentProgressRatio})`;
+          progressLastTime = 0;
+          return;
+        }
+
+        progressBar.style.transform = `scaleX(${currentProgressRatio})`;
+        progressRafId = window.requestAnimationFrame(stepProgressBar);
+      };
+
       const updateScrollChrome = () => {
         const y = window.scrollY || window.pageYOffset;
         if (topbar) {
@@ -139,14 +181,37 @@ const structuredData = {
         }
         if (progressBar) {
           const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-          const ratio = scrollable > 0 ? Math.min(1, Math.max(0, y / scrollable)) : 0;
-          progressBar.style.transform = `scaleX(${ratio})`;
+          targetProgressRatio = scrollable > 0 ? Math.min(1, Math.max(0, y / scrollable)) : 0;
+          if (prefersReducedMotion) {
+            currentProgressRatio = targetProgressRatio;
+            progressBar.style.transform = `scaleX(${currentProgressRatio})`;
+          } else if (!progressRafId) {
+            progressLastTime = 0;
+            progressRafId = window.requestAnimationFrame(stepProgressBar);
+          }
         }
       };
 
       updateScrollChrome();
       window.addEventListener('scroll', updateScrollChrome, { passive: true });
       window.addEventListener('resize', updateScrollChrome, { passive: true });
+
+      const redirectLegacyResearchHash = () => {
+        const legacyRedirects: Record<string, string> = {
+          'aws-managed-regional-egress': '/research#managed-regional-egress-aws-vpn',
+          'centralized-browser-governance': '/research#centralized-browser-governance-chrome-enterprise-core',
+        };
+        const q = new URLSearchParams(window.location.search).get('project') || '';
+        const h = window.location.hash.startsWith('#project=')
+          ? decodeURIComponent(window.location.hash.slice('#project='.length))
+          : '';
+        const dest = legacyRedirects[q] || legacyRedirects[h];
+        if (dest) {
+          const base = document.querySelector<HTMLAnchorElement>('header a[href$="/#home"]')?.getAttribute('href')?.replace(/\/#home$/, '') ?? '';
+          window.location.replace(`${base}${dest}`);
+        }
+      };
+      window.addEventListener('hashchange', redirectLegacyResearchHash);
 
       // Active section dot tracking (supports both /#hash and pinned #about chapters)
       const setActiveNavId = (activeId: string | null) => {

@@ -8,6 +8,9 @@ import {
   education,
   socials,
 } from '../data/portfolio';
+import { researchCaseStudies } from '../data/research';
+
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 // Serialize ONLY approved public fields into client-side Ping knowledge index
 const safeProjects = projects.map((p) => ({
@@ -18,11 +21,19 @@ const safeProjects = projects.map((p) => ({
   description: p.description,
   tags: p.tags,
   aliases: p.aliases,
-  highlights: p.detailSections
-    ? p.detailSections.flatMap((s) => s.bullets)
-    : p.caseStudy
-      ? [p.caseStudy.problem, ...p.caseStudy.architecture, p.caseStudy.estimatedCost]
-      : [],
+  highlights: p.detailSections ? p.detailSections.flatMap((s) => s.bullets) : [],
+}));
+
+const safeResearch = researchCaseStudies.map((r) => ({
+  slug: r.slug,
+  href: `${basePath}/research#${r.slug}`,
+  title: r.title,
+  shortTitle: r.shortTitle,
+  domain: r.domain,
+  classification: r.classification,
+  overview: r.executiveOverview,
+  costSummary: r.estimatedCosts.summary,
+  tags: r.technologyStack,
 }));
 
 const knowledgePayload = JSON.stringify({
@@ -33,6 +44,7 @@ const knowledgePayload = JSON.stringify({
     bio: profile.bio,
   },
   projects: safeProjects,
+  research: safeResearch,
   experience,
   skills,
   certifications: certifications.map(({ id, title, issuer, badge, status, summary }) => ({
@@ -164,6 +176,18 @@ const quickChips = [
     highlights: string[];
   }
 
+  interface PingResearch {
+    slug: string;
+    href: string;
+    title: string;
+    shortTitle: string;
+    domain: string;
+    classification: string;
+    overview: string;
+    costSummary: string;
+    tags: string[];
+  }
+
   interface PingKnowledge {
     profile: {
       name: string;
@@ -172,6 +196,7 @@ const quickChips = [
       bio: string;
     };
     projects: PingProject[];
+    research: PingResearch[];
     experience: Array<{ period: string; role: string; organization: string; summary: string }>;
     skills: Array<{ category: string; items: string[] }>;
     certifications: Array<{
@@ -288,6 +313,8 @@ const quickChips = [
       text: string;
       projectSlug?: string;
       projectLabel?: string;
+      href?: string;
+      linkLabel?: string;
     }
 
     const appendExchange = (queryLabel: string, heading: string, items: ReplyItem[]) => {
@@ -314,7 +341,14 @@ const quickChips = [
         span.textContent = item.text;
         li.appendChild(span);
 
-        if (item.projectSlug) {
+        if (item.href) {
+          const researchLink = document.createElement('a');
+          researchLink.href = item.href;
+          researchLink.className =
+            'inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#2563EB] underline-offset-2 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:text-[#38BDF8] dark:focus-visible:ring-[#38BDF8]';
+          researchLink.textContent = item.linkLabel ?? 'Open on Research page ->';
+          li.appendChild(researchLink);
+        } else if (item.projectSlug) {
           const link = document.createElement('a');
           link.href = `?project=${encodeURIComponent(item.projectSlug)}#projects`;
           link.dataset.projectLink = item.projectSlug;
@@ -395,28 +429,15 @@ const quickChips = [
             : []),
         ]);
       } else if (chip === 'Research & Architecture') {
-        const awsResearch = findProject('aws-managed-regional-egress');
-        const chromeResearch = findProject('centralized-browser-governance');
-        appendExchange(chip, '[RESEARCH · NOT DEPLOYED] Proposed Architectures', [
-          ...(awsResearch
-            ? [
-                {
-                  text: `[Research · Not deployed] ${awsResearch.title}: ${awsResearch.description} Baseline ~$153.30/mo illustrative Ohio estimate (excludes traffic/tax; no realized savings claimed).`,
-                  projectSlug: awsResearch.slug,
-                  projectLabel: `Inspect AWS Egress study ->`,
-                },
-              ]
-            : []),
-          ...(chromeResearch
-            ? [
-                {
-                  text: `[Research · Not deployed] ${chromeResearch.title}: ${chromeResearch.description} $0 additional Core license cost (MDM/support separate).`,
-                  projectSlug: chromeResearch.slug,
-                  projectLabel: `Inspect Browser Governance study ->`,
-                },
-              ]
-            : []),
-        ]);
+        appendExchange(
+          chip,
+          '[RESEARCH · NOT DEPLOYED] Proposed Architectures',
+          knowledge.research.map((study) => ({
+            text: `[Research · Not deployed] ${study.title}: ${study.overview} (${study.costSummary})`,
+            href: study.href,
+            linkLabel: `Open ${study.shortTitle} ->`,
+          }))
+        );
       } else if (chip === 'Certifications') {
         appendExchange(
           chip,
@@ -481,16 +502,32 @@ const quickChips = [
           (titleHits + tagHits + aliasHits + detailHits > 0 ? descHits * 2 : 0);
 
         if (totalScore >= 14) {
-          const isResearch = proj.classification.startsWith('Research');
-          const prefix = isResearch ? '[Research · Not deployed]' : '[Hands-on Experience]';
           const matchedHighlight =
             proj.highlights.find((h) => countPhraseOrTokenHits(h) > 0) ?? proj.description;
           hits.push({
             score: totalScore,
             item: {
-              text: `${prefix} ${proj.title} — ${matchedHighlight}`,
+              text: `[Hands-on Experience] ${proj.title} — ${matchedHighlight}`,
               projectSlug: proj.slug,
               projectLabel: `Open "${proj.title}" card ->`,
+            },
+          });
+        }
+      });
+
+      // 1b. Rank Dedicated Research Case Studies (linking directly to /research#...)
+      knowledge.research.forEach((study) => {
+        const titleHits = countPhraseOrTokenHits(`${study.title} ${study.shortTitle} ${study.domain} research architecture`);
+        const tagHits = study.tags.reduce((acc, tag) => acc + (countPhraseOrTokenHits(tag) > 0 ? 1 : 0), 0);
+        const bodyHits = countPhraseOrTokenHits(`${study.overview} ${study.costSummary}`);
+        const score = titleHits * 24 + tagHits * 20 + (titleHits + tagHits > 0 ? bodyHits * 3 : 0);
+        if (score >= 14) {
+          hits.push({
+            score,
+            item: {
+              text: `[Research · Not deployed] ${study.title} — ${study.overview}`,
+              href: study.href,
+              linkLabel: `Open ${study.shortTitle} on Research ->`,
             },
           });
         }
