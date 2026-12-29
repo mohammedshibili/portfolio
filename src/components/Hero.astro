@@ -169,7 +169,7 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
       <div id="hero-stage-shell" class="hero-stage-shell relative z-20 mx-auto">
       <div
         id="hero-selection-box"
-        class="hero-selection-box relative mx-auto flex w-full flex-col justify-start px-[5.4cqw] pt-[5cqw] pb-[11cqw] sm:justify-between sm:px-[5.2cqw] sm:pt-[3.6cqw] sm:pb-[3.9cqw]"
+        class="hero-selection-box relative mx-auto flex w-full flex-col justify-start px-[9cqw] pt-[4.5cqw] pb-[13cqw] sm:justify-between sm:px-[5.2cqw] sm:pt-[3.6cqw] sm:pb-[3.9cqw]"
       >
         <!-- Decorative selection frame, 7 static edge/corner handles, and interactive bottom-right "Drag me" slider handle -->
         <div
@@ -229,12 +229,12 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
             </span>
           </div>
 
-          <!-- Display Wordmark: Left-aligned 2-line "Port / folio" on <640px mobile, single-line "Portfolio" on >=640px -->
-          <div id="hero-wordmark-stage" class="hero-wordmark-fade hero-wordmark-settled relative mt-[2.2cqw] sm:mt-[0.5cqw]">
+          <!-- Display Wordmark: Left-aligned 2-line "Port / folio" paired tightly with enlarged right portrait on <640px mobile, single-line "Portfolio" on >=640px -->
+          <div id="hero-wordmark-stage" class="hero-wordmark-fade hero-wordmark-settled relative mt-[2.6cqw] sm:mt-[0.5cqw]">
             <h1
               id="hero-heading"
               aria-label={`${profile.name} — ${profile.title} Portfolio`}
-              class="select-none whitespace-nowrap text-left font-display text-[19.8cqw] font-extrabold leading-[0.86] tracking-[-0.045em] text-[#0F172A] sm:text-center sm:text-[19.4cqw] sm:leading-[0.9] sm:tracking-[-0.04em] dark:text-[#F8FAFC]"
+              class="select-none whitespace-nowrap text-left font-display text-[21.6cqw] font-extrabold leading-[0.86] tracking-[-0.045em] text-[#0F172A] sm:text-center sm:text-[19.4cqw] sm:leading-[0.9] sm:tracking-[-0.04em] dark:text-[#F8FAFC]"
             >
               <span id="hero-wordmark-inner" aria-hidden="true" class="relative inline-block whitespace-nowrap text-left">
                 <span data-hero-word="top" class="block text-left sm:hidden">Port</span><span data-hero-word="left" class="sm:hidden">f</span><span data-hero-word="desktop-left" class="hidden sm:inline">Portf</span><canvas
@@ -331,10 +331,10 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
       </div>
     </div>
 
-    <!-- Portrait (z-30 in foreground) + Signed Signature (z-40): ~50% larger right-aligned portrait overlapping rightmost 'o' edge lightly, lower edge aligned with bottom of final 'o' on <640px mobile; Desktop/Tablet untouched -->
+    <!-- Portrait (z-30 in foreground) + Signature (z-40): +13% larger right-aligned portrait seated below "Cloud & Network Security Engineer" aligned with both lines of Port/folio & subtle overlap on rightmost 'o' (<640px mobile only); Tablet/Desktop untouched -->
     <div
       id="hero-portrait-slot"
-      class="pointer-events-none absolute -top-1 right-[7.5%] flex w-[clamp(146px,46vw,196px)] items-start select-none min-[360px]:right-[9%] sm:-top-2 sm:right-0 sm:w-[clamp(206px,29vw,236px)] lg:inset-y-0 lg:top-auto lg:-right-5 lg:w-[clamp(305px,29.5vw,365px)] lg:items-center xl:right-[max(-18px,calc(50%-746px))] xl:w-[clamp(395px,33.8vw,496px)]"
+      class="pointer-events-none absolute top-[12.5vw] right-[4.5%] flex w-[clamp(166px,52vw,224px)] items-start select-none sm:-top-2 sm:right-0 sm:w-[clamp(206px,29vw,236px)] lg:inset-y-0 lg:top-auto lg:-right-5 lg:w-[clamp(305px,29.5vw,365px)] lg:items-center xl:right-[max(-18px,calc(50%-746px))] xl:w-[clamp(395px,33.8vw,496px)]"
     >
       <div class="relative w-full lg:-mt-[9%] xl:-mt-[6%]">
         <div
@@ -377,7 +377,7 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
         </div>
 
         <!-- Layer 3 (z-40): Signature anchored cleanly at its exact spot directly beneath "folio" inside the dashed box on <640px mobile, unchanged font/size/animation; on >=640px over crossed forearms -->
-        <div id="hero-signature-overlay" class="pointer-events-none absolute right-[15vw] bottom-[-33%] z-40 flex justify-center min-[360px]:right-[13.5vw] sm:left-[-20%] sm:right-[2%] sm:bottom-[23%] lg:inset-x-[-12%] lg:bottom-[23%] xl:bottom-[21%]">
+        <div id="hero-signature-overlay" class="pointer-events-none absolute right-[17vw] bottom-[4%] z-40 flex justify-center sm:left-[-20%] sm:right-[2%] sm:bottom-[23%] lg:inset-x-[-12%] lg:bottom-[23%] xl:bottom-[21%]">
           <button
             id="replay-signature"
             type="button"
