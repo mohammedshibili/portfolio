@@ -45,6 +45,13 @@ const structuredData = {
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href={`${basePath}/favicon.svg`} />
     <link rel="icon" href={`${basePath}/favicon.ico`} sizes="32x32" />
+    <link rel="icon" type="image/png" sizes="192x192" href={`${basePath}/icon-192.png`} />
+    <link rel="apple-touch-icon" sizes="180x180" href={`${basePath}/apple-touch-icon.png`} />
+    <link rel="manifest" href={`${basePath}/manifest.webmanifest`} />
+    <meta name="theme-color" content="#090D16" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F8FAFC" media="(prefers-color-scheme: light)" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="MS Portfolio" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
     {canonical && <link rel="canonical" href={canonical} />}
@@ -105,7 +112,7 @@ const structuredData = {
             document.documentElement.classList.add('intro-pending', 'intro-wordmark-lock', 'intro-sig-prep');
             window.setTimeout(function () {
               document.documentElement.classList.remove('intro-pending', 'intro-wordmark-lock', 'intro-sig-prep');
-            }, 2450);
+            }, 4000);
           }
         } catch (e) {
           document.documentElement.classList.remove('intro-pending', 'intro-wordmark-lock', 'intro-sig-prep');
@@ -138,7 +145,6 @@ const structuredData = {
       gsap.registerPlugin(ScrollTrigger);
 
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const supportsHoverFine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
       const topbar = document.getElementById('site-header');
       const progressBar = document.getElementById('scroll-progress-bar');
@@ -490,9 +496,10 @@ const structuredData = {
         });
       }
 
-      // Unified smooth scroll coordinator for Network Journey stages & anchor links
+      // Unified smooth scroll coordinator for About & 5-stage 3D journey anchors
       const chapterAnchors = new Set([
-        '#network-journey',
+        '#about',
+        '#chapter-about',
         '#skills',
         '#education',
         '#certifications',
@@ -544,7 +551,7 @@ const structuredData = {
         if (!hashHref.startsWith('#') || hashHref === '#') return;
         if (!/^#[A-Za-z0-9_-]+$/.test(hashHref)) return;
 
-        if (onHome && chapterAnchors.has(hashHref) && document.querySelector('[data-network-journey]')) {
+        if (onHome && chapterAnchors.has(hashHref) && document.querySelector('[data-about-section]')) {
           e.preventDefault();
           window.dispatchEvent(new CustomEvent('portfolio-close-nav'));
           try {
@@ -571,11 +578,21 @@ const structuredData = {
         }
       });
 
-      // Cursor spotlight, subtle 3D tilt, and magnetic hover physics
-      if (supportsHoverFine && !prefersReducedMotion) {
+      // Cursor & touch spotlight, subtle 3D tilt, and magnetic hover physics
+      if (!prefersReducedMotion) {
         let rafId = 0;
         let lastEvent: PointerEvent | null = null;
         let tiltedCard: HTMLElement | null = null;
+        let touchActiveCard: HTMLElement | null = null;
+        let touchCardTimer = 0;
+
+        const clearTouchCard = () => {
+          if (touchActiveCard) {
+            touchActiveCard.classList.remove('is-touch-active');
+            touchActiveCard.style.transform = '';
+            touchActiveCard = null;
+          }
+        };
 
         const updatePointerEffects = () => {
           rafId = 0;
@@ -598,6 +615,14 @@ const structuredData = {
           card.style.setProperty('--mx', `${x}px`);
           card.style.setProperty('--my', `${y}px`);
 
+          if (lastEvent.pointerType !== 'mouse') {
+            if (touchActiveCard && touchActiveCard !== card) {
+              touchActiveCard.classList.remove('is-touch-active');
+            }
+            card.classList.add('is-touch-active');
+            touchActiveCard = card;
+          }
+
           if (card.hasAttribute('data-tilt')) {
             const nx = x / Math.max(1, rect.width) - 0.5;
             const ny = y / Math.max(1, rect.height) - 0.5;
@@ -609,13 +634,33 @@ const structuredData = {
         };
 
         document.addEventListener(
-          'pointermove',
+          'pointerdown',
           (e) => {
+            if (e.pointerType === 'mouse') return;
+            window.clearTimeout(touchCardTimer);
             lastEvent = e;
             if (!rafId) rafId = window.requestAnimationFrame(updatePointerEffects);
           },
           { passive: true }
         );
+
+        document.addEventListener(
+          'pointermove',
+          (e) => {
+            if (e.pointerType !== 'mouse' && !touchActiveCard) return;
+            lastEvent = e;
+            if (!rafId) rafId = window.requestAnimationFrame(updatePointerEffects);
+          },
+          { passive: true }
+        );
+
+        const releaseTouchCard = (e: PointerEvent) => {
+          if (e.pointerType === 'mouse') return;
+          window.clearTimeout(touchCardTimer);
+          touchCardTimer = window.setTimeout(clearTouchCard, 420);
+        };
+        document.addEventListener('pointerup', releaseTouchCard, { passive: true });
+        document.addEventListener('pointercancel', clearTouchCard, { passive: true });
 
         document.querySelectorAll<HTMLElement>('.spotlight-card[data-tilt]').forEach((card) => {
           card.addEventListener('pointerleave', () => {
@@ -636,6 +681,14 @@ const structuredData = {
           );
 
           el.addEventListener('pointerleave', () => {
+            el.style.transform = '';
+          });
+          el.addEventListener('pointerup', () => {
+            window.setTimeout(() => {
+              el.style.transform = '';
+            }, 180);
+          });
+          el.addEventListener('pointercancel', () => {
             el.style.transform = '';
           });
         });

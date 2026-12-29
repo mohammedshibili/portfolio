@@ -57,8 +57,7 @@ export function initParticleText(
   const noop: ParticleTextHandle = { refresh: () => {}, dispose: () => {} };
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const supportsHoverFine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  if (prefersReducedMotion || !supportsHoverFine) {
+  if (prefersReducedMotion) {
     return noop;
   }
 
@@ -129,12 +128,12 @@ export function initParticleText(
 
     const cs = getComputedStyle(textEl);
     const fontSize = parseFloat(cs.fontSize) || 48;
-    const step = opts.stepPx ?? Math.max(2.2, Math.min(4.6, fontSize / 29));
+    const step = opts.stepPx ?? Math.max(fontSize < 30 ? 1.2 : 1.7, Math.min(4.4, fontSize / 28));
     activeRadius = opts.radiusPx ?? Math.round(Math.max(58, Math.min(138, boxH * 0.9)));
 
     fullW = boxW + pad * 2;
     fullH = boxH + pad * 2;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.5 : 2);
 
     canvas.width = Math.max(2, Math.round(fullW * dpr));
     canvas.height = Math.max(2, Math.round(fullH * dpr));
@@ -168,7 +167,7 @@ export function initParticleText(
 
     const img = octx.getImageData(0, 0, fullW, fullH).data;
     const nextParticles: Particle[] = [];
-    const dotSize = Math.max(1.55, Math.min(3.15, step * 0.76));
+    const dotSize = Math.max(1.05, Math.min(3.0, step * 0.8));
 
     for (let y = pad - 4; y < fullH - pad + 4; y += step) {
       const sy = Math.round(y);
@@ -200,7 +199,7 @@ export function initParticleText(
     drawFrame(dpr);
   };
 
-  const drawFrame = (dpr = Math.min(window.devicePixelRatio || 1, 2)) => {
+  const drawFrame = (dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.5 : 2)) => {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, fullW, fullH);
 
@@ -243,7 +242,13 @@ export function initParticleText(
         ctx.fillStyle = baseHoverColor;
       }
 
-      ctx.fillRect(px - sz * 0.5, py - sz * 0.5, sz, sz);
+      if (sz < 1.65) {
+        ctx.beginPath();
+        ctx.arc(px, py, sz * 0.54, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillRect(px - sz * 0.5, py - sz * 0.5, sz, sz);
+      }
     }
   };
 
@@ -348,6 +353,8 @@ export function initParticleText(
     hasLastPointer = true;
   };
 
+  let touchBurstTimer = 0;
+
   const onPointerEnter = (e: PointerEvent) => {
     if (e.pointerType !== 'mouse') return;
     pointerInside = true;
@@ -356,11 +363,30 @@ export function initParticleText(
     ensureLoop();
   };
 
+  const onPointerDown = (e: PointerEvent) => {
+    if (e.pointerType === 'mouse') return;
+    window.clearTimeout(touchBurstTimer);
+    pointerInside = true;
+    hasLastPointer = false;
+    updatePointerCoords(e);
+    ensureLoop();
+  };
+
   const onPointerMove = (e: PointerEvent) => {
-    if (e.pointerType !== 'mouse') return;
+    if (e.pointerType !== 'mouse' && !pointerInside) return;
     pointerInside = true;
     updatePointerCoords(e);
     ensureLoop();
+  };
+
+  const onPointerUp = (e: PointerEvent) => {
+    if (e.pointerType === 'mouse') return;
+    window.clearTimeout(touchBurstTimer);
+    touchBurstTimer = window.setTimeout(() => {
+      pointerInside = false;
+      hasLastPointer = false;
+      ensureLoop();
+    }, 320);
   };
 
   const onPointerLeave = () => {
@@ -370,7 +396,10 @@ export function initParticleText(
   };
 
   hitEl.addEventListener('pointerenter', onPointerEnter, { passive: true });
+  hitEl.addEventListener('pointerdown', onPointerDown, { passive: true });
   hitEl.addEventListener('pointermove', onPointerMove, { passive: true });
+  hitEl.addEventListener('pointerup', onPointerUp, { passive: true });
+  hitEl.addEventListener('pointercancel', onPointerLeave, { passive: true });
   hitEl.addEventListener('pointerleave', onPointerLeave, { passive: true });
 
   const onThemeChange = () => {
@@ -418,8 +447,12 @@ export function initParticleText(
       disposed = true;
       stopLoop();
       if (resizeTimer) window.clearTimeout(resizeTimer);
+      window.clearTimeout(touchBurstTimer);
       hitEl.removeEventListener('pointerenter', onPointerEnter);
+      hitEl.removeEventListener('pointerdown', onPointerDown);
       hitEl.removeEventListener('pointermove', onPointerMove);
+      hitEl.removeEventListener('pointerup', onPointerUp);
+      hitEl.removeEventListener('pointercancel', onPointerLeave);
       hitEl.removeEventListener('pointerleave', onPointerLeave);
       mo.disconnect();
       window.removeEventListener('portfolio-theme-change', onThemeChange);

@@ -537,8 +537,8 @@ export const certifications: Certification[] = [
     title: 'Cisco Certified Network Associate (CCNA)',
     issuer: 'Cisco',
     badge: 'CCNA',
-    badgeImage: '/badges/ccna.svg',
-    badgeAlt: 'Cisco CCNA certification badge',
+    badgeImage: '/certifications/ccna.png',
+    badgeAlt: 'Cisco Certified Network Associate (CCNA) official badge',
     status: 'Earned credential',
     summary:
       'Validates enterprise routing, switching, VLAN segmentation, IPsec/VPN connectivity, and foundational network security operations.',
@@ -548,8 +548,8 @@ export const certifications: Certification[] = [
     title: 'Microsoft 365 Certified: Endpoint Administrator Associate (MD-102)',
     issuer: 'Microsoft',
     badge: 'MD-102 / M365',
-    badgeImage: '/badges/md-102.svg',
-    badgeAlt: 'Microsoft 365 Endpoint Administrator Associate certification badge',
+    badgeImage: '/certifications/md-102.png',
+    badgeAlt: 'Microsoft 365 Certified: Endpoint Administrator Associate (MD-102) official badge',
     status: 'Earned credential',
     summary:
       'Demonstrates Microsoft Intune device enrollment, compliance policies, Conditional Access enforcement, and Windows 365 endpoint security.',
@@ -559,8 +559,8 @@ export const certifications: Certification[] = [
     title: 'Microsoft Certified: Azure Administrator Associate (AZ-104)',
     issuer: 'Microsoft',
     badge: 'AZ-104 / Azure',
-    badgeImage: '/badges/az-104.svg',
-    badgeAlt: 'Microsoft Azure Administrator Associate certification badge',
+    badgeImage: '/certifications/az-104.jpg',
+    badgeAlt: 'Microsoft Certified: Azure Administrator Associate (AZ-104) official badge',
     status: 'Earned credential',
     summary:
       'Covers Azure virtual networks, NSGs, compute governance, Microsoft Entra ID administration, and cloud infrastructure operations.',

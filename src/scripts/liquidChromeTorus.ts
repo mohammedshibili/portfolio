@@ -379,14 +379,17 @@ export function initLiquidChromeTorus({
     return noopHandle;
   }
 
+  const getMaxDpr = () => (window.innerWidth < 768 ? 1.5 : 2);
+  const isCompactGpu = window.innerWidth < 768;
+
   renderer.setClearColor(0x000000, 0);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, getMaxDpr()));
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 20);
   camera.position.set(0, 0, 5.45);
 
-  const geometry = createMobiusPinchedTorusGeometry(192, 96);
+  const geometry = createMobiusPinchedTorusGeometry(isCompactGpu ? 104 : 192, isCompactGpu ? 52 : 96);
 
   const accentColor = new THREE.Color('#38bdf8');
   const uniforms = {
@@ -470,7 +473,7 @@ export function initLiquidChromeTorus({
     canvasRect = canvas.getBoundingClientRect();
     const size = Math.max(24, Math.round(Math.max(canvasRect.width, canvasRect.height) || 64));
     uniforms.uCanvasSizePx.value = size;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, getMaxDpr()));
     renderer.setSize(size, size, false);
     camera.aspect = 1;
     camera.updateProjectionMatrix();

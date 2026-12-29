@@ -1,137 +1,824 @@
 ---
-import fs from 'node:fs';
-import path from 'node:path';
+import { certifications } from '../data/portfolio';
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+const portraitSrc = `${basePath}/portrait.png`;
 
-const candidatePortraits = ['profile.jpg', 'profile.jpeg', 'profile.png', 'profile.webp', 'portrait.jpg', 'portrait.png'];
-let portraitSrc = '';
-for (const filename of candidatePortraits) {
-  const fullPath = path.join(process.cwd(), 'public', 'images', filename);
-  if (fs.existsSync(fullPath)) {
-    portraitSrc = `${basePath}/images/${filename}`;
-    break;
-  }
-}
+const stages = [
+  {
+    index: 0,
+    num: '01',
+    id: 'chapter-about',
+    label: 'About me',
+    shortLabel: 'About me',
+    eyebrow: 'Hello!',
+    side: 'left',
+  },
+  {
+    index: 1,
+    num: '02',
+    id: 'skills',
+    label: 'Skills',
+    shortLabel: 'Skills',
+    eyebrow: 'Technical Stack',
+    side: 'right',
+  },
+  {
+    index: 2,
+    num: '03',
+    id: 'education',
+    label: 'Education',
+    shortLabel: 'Education',
+    eyebrow: 'Academic Background',
+    side: 'left',
+  },
+  {
+    index: 3,
+    num: '04',
+    id: 'certifications',
+    label: 'Certificates',
+    shortLabel: 'Certificates',
+    eyebrow: 'Credentials Earned',
+    side: 'right',
+  },
+  {
+    index: 4,
+    num: '05',
+    id: 'workshops',
+    label: 'Workshops & Labs',
+    shortLabel: 'Workshops',
+    eyebrow: 'Continuous Learning',
+    side: 'left',
+  },
+];
+
+const skillGroups = [
+  {
+    title: 'Network Security',
+    scopeBadge: 'Hands-on · Fundamentals',
+    summary:
+      'Fortinet FortiGate, Sophos and Cisco networking; SD-WAN, SSL/IPsec VPN, UTM, traffic shaping and network segmentation; FortiAP, Sophos AP and centralized management; Palo Alto fundamentals.',
+  },
+  {
+    title: 'Cloud Infrastructure',
+    scopeBadge: 'Hands-on · Familiarity',
+    summary:
+      'Microsoft Azure and AWS across VNets, VPCs, NAT Gateways, NSGs and security groups; Hybrid Site-to-Site VPN connectivity, Azure Storage, Log Analytics and VPC Flow Logs; Azure Virtual Desktop, Windows 365, EC2 and Amazon WorkSpaces; Oracle Cloud familiarity.',
+  },
+  {
+    title: 'Microsoft 365 & Identity',
+    scopeBadge: 'Hands-on',
+    summary:
+      'Microsoft Entra ID, Conditional Access, MFA, RBAC and SSO; Exchange Online, SharePoint and Microsoft 365 administration.',
+  },
+  {
+    title: 'Endpoint Security & MDM',
+    scopeBadge: 'Hands-on · Product PoCs',
+    summary:
+      'Microsoft Defender for Endpoint, Seqrite EPS and Microsoft Intune; Windows Autopilot, application deployment and device policies. Product PoCs: SentinelOne, Kaspersky, Bitdefender, SOTI MobiControl and Scalefusion.',
+  },
+  {
+    title: 'Automation & Administration',
+    scopeBadge: 'Hands-on',
+    summary:
+      'PowerShell, Linux, centralized syslog and scheduled automation; Power Apps, Power Automate, Teams, Outlook, Excel and PowerPoint.',
+  },
+];
+
+const workshops = [
+  {
+    title: 'Ethical Hacking Workshop — IIT Madras',
+    category: 'Workshop',
+    note: 'Structured workshop focused on reconnaissance methodologies, threat vectors, and defensive security fundamentals.',
+  },
+  {
+    title: 'Multi-vendor network security labs',
+    category: 'Hands-on Lab',
+    note: 'Isolated sandbox topologies testing firewall segmentation, routing policies, VPN failover, and packet diagnostics.',
+  },
+  {
+    title: 'Endpoint security and MDM product evaluations',
+    category: 'Product PoC · Non-production',
+    note: 'Comparative Proof-of-Concept evaluations across SentinelOne, Kaspersky, Bitdefender, SOTI MobiControl, and Scalefusion outside live production.',
+  },
+];
 ---
 
 <section
   id="about"
-  aria-labelledby="about-heading"
+  aria-label="Five-stage 3D journey: About me, Skills, Education, Certificates, and Workshops & Labs"
   data-about-section
   data-portrait-src={portraitSrc}
-  class="relative overflow-x-clip border-t border-slate-200/80 bg-[#F8FAFC] py-20 sm:py-28 dark:border-slate-800/80 dark:bg-[#090D16]"
+  class="journey-runway relative overflow-x-clip border-t border-slate-200/80 bg-[#F8FAFC] dark:border-slate-800/80 dark:bg-[#080B10]"
 >
-  <div
-    aria-hidden="true"
-    class="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_55%_at_76%_50%,rgba(37,99,235,0.08),transparent_70%)] dark:bg-[radial-gradient(60%_55%_at_76%_50%,rgba(56,189,248,0.10),transparent_70%)]"
-  ></div>
-
-  <div class="wrap relative z-10 grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-12">
-    <!-- Left Column: Standalone Editorial Introduction & Text Reveals -->
-    <div data-seq-group class="max-w-2xl">
-      <div data-mask-group class="relative pt-2">
-        <div class="editorial-mask">
-          <span
-            data-editorial-line
-            aria-hidden="true"
-            class="note-script editorial-line relative z-20 -mb-3 inline-block pr-6 text-[2.6rem] text-[#2563EB] sm:-mb-4 sm:text-[3.75rem] dark:text-[#38BDF8]"
-          >
-            Hello!
-          </span>
-        </div>
-        <div class="editorial-mask">
-          <h2
-            id="about-heading"
-            data-editorial-line
-            class="editorial-line font-display text-[clamp(2.85rem,6.4vw,5.4rem)] font-extrabold leading-[0.98] tracking-[-0.045em] text-[#0F172A] dark:text-[#F8FAFC]"
-          >
-            About me<span class="text-[#2563EB] dark:text-[#38BDF8]">.</span>
-          </h2>
-        </div>
-      </div>
-
-      <div class="mt-7 space-y-5">
-        <p
-          data-seq-step
-          class="font-heading text-[clamp(1.28rem,2.1vw,1.9rem)] font-semibold leading-[1.38] tracking-[-0.028em] text-[#0F172A] dark:text-[#F8FAFC]"
-        >
-          I&rsquo;m Mohammed Shibili Basheer, a{' '}
-          <span class="font-bold text-[#2563EB] dark:text-[#38BDF8]">Cloud &amp; Network Security Engineer</span>{' '}
-          with a background in{' '}
-          <span class="font-bold text-[#2563EB] dark:text-[#38BDF8]">Information Technology Engineering</span>.
-        </p>
-
-        <p
-          data-seq-step
-          class="text-sm leading-[1.72] text-[#334155] sm:text-[17px] dark:text-[#CBD5E1]"
-        >
-          I design, manage and secure enterprise networks and cloud infrastructure across{' '}
-          <span class="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">AWS and Microsoft Azure</span>, with
-          hands-on experience in firewalls, cybersecurity and IT automation.
-        </p>
-
-        <p
-          data-seq-step
-          class="text-sm leading-[1.72] text-[#475569] sm:text-[17px] dark:text-[#94A3B8]"
-        >
-          Beyond my professional work, I enjoy researching emerging technologies, exploring{' '}
-          <span class="font-semibold text-[#2563EB] dark:text-[#38BDF8]">AI-powered automation</span>{' '}
-          and designing smarter, more secure and efficient IT solutions.
-        </p>
-      </div>
-
-      <div data-seq-step class="mt-8">
-        <a
-          href={`${basePath}/cv.pdf`}
-          download
-          class="inline-flex min-h-11 items-center gap-2.5 rounded-full bg-[#2563EB] px-6 py-2.5 text-sm font-bold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1D4ED8] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F8FAFC] dark:bg-[#38BDF8] dark:text-[#090D16] dark:hover:bg-[#7DD3FC] dark:focus-visible:ring-[#38BDF8] dark:focus-visible:ring-offset-[#090D16]"
-        >
-          <span>Download CV</span>
-          <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-            <path d="M10.75 2.75a.75.75 0 0 0-1.5 0v8.614L6.295 8.235a.75.75 0 1 0-1.09 1.03l4.25 4.5a.75.75 0 0 0 1.09 0l4.25-4.5a.75.75 0 0 0-1.09-1.03l-2.955 3.129V2.75Z" />
-            <path d="M3.5 12.75a.75.75 0 0 0-1.5 0v2.5A2.75 2.75 0 0 0 4.75 18h10.5A2.75 2.75 0 0 0 18 15.25v-2.5a.75.75 0 0 0-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5Z" />
-          </svg>
-        </a>
-      </div>
+  <div class="journey-stage relative flex flex-col justify-between">
+    <!-- Single Shared Three.js WebGL Canvas: 3D Network Route + Custom Shader Halftone Portrait -->
+    <div class="journey-terrain-backdrop pointer-events-none z-0">
+      <canvas
+        id="about-terrain-canvas"
+        role="img"
+        aria-label="Interactive 3D halftone portrait of Mohammed Shibili Basheer and cyberspace fibre-optic network journey"
+        class="h-full w-full"
+      ></canvas>
     </div>
 
-    <!-- Right Column: Interactive Halftone Visual (Retained Standalone) -->
-    <div class="relative mx-auto flex w-full max-w-[440px] items-center justify-center lg:max-w-none">
-      <div class="about-halftone-frame relative h-[320px] w-full max-w-[380px] sm:h-[390px] sm:max-w-[430px] lg:h-[460px] lg:max-w-[470px]">
-        <canvas
-          id="about-portrait-canvas"
-          role="img"
-          aria-label={portraitSrc ? 'Interactive 3D halftone particle portrait of Mohammed Shibili Basheer' : 'Interactive 3D halftone MS security emblem'}
-          class="h-full w-full cursor-crosshair touch-pan-y"
-        ></canvas>
+    <!-- Subtle Upcoming Router Beacon Pill (hidden well before stage text approaches) -->
+    <div id="journey-waypoint-labels" aria-hidden="true" class="pointer-events-none absolute inset-0 z-[3]">
+      {
+        stages.map((st) => (
+          <div
+            data-waypoint-label={st.index}
+            class="journey-waypoint-pill absolute left-0 top-0 rounded-full border border-slate-300/70 bg-white/80 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#0F172A] opacity-0 backdrop-blur-md dark:border-slate-700/80 dark:bg-[#090D16]/78 dark:text-[#F8FAFC]"
+          >
+            <span class="journey-accent-text mr-1.5 font-bold">{st.num}</span>
+            <span>&mdash; {st.label}</span>
+          </div>
+        ))
+      }
+    </div>
+
+    <!-- Subtle Vignette for Clean Legibility -->
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-[#F8FAFC]/68 via-transparent to-[#F8FAFC]/76 dark:from-[#080B10]/66 dark:via-transparent dark:to-[#080B10]/76"
+    ></div>
+
+    <!-- Five Scroll-Synchronized Stages -->
+    <div class="journey-chapters-viewport relative z-10 flex-1">
+      {
+        stages.map((st) => (
+          <article
+            id={st.id}
+            data-journey-panel={st.index}
+            class="journey-stage-panel"
+            aria-labelledby={`journey-heading-${st.index}`}
+          >
+            <div
+              class:list={[
+                'journey-stage-inner wrap flex h-full w-full py-4 sm:py-6 lg:items-center lg:py-0',
+                st.index === 0 ? 'items-end pb-4 sm:pb-8' : 'items-center',
+              ]}
+            >
+              <div
+                class:list={[
+                  'journey-copy-wrap flex w-full justify-center',
+                  st.side === 'left' ? 'lg:justify-start' : 'lg:justify-end',
+                ]}
+              >
+                <div
+                  class:list={[
+                    'journey-copy relative w-full max-w-[38rem]',
+                    st.index === 0 ? 'journey-copy--intro lg:w-[50%]' : 'lg:w-[56%]',
+                  ]}
+                >
+                  {/* Reduced-Motion Static Portrait Fallback (shown ONLY when unpinned) */}
+                  {st.index === 0 && (
+                    <div class="about-static-portrait mb-5 hidden justify-center lg:justify-start">
+                      <img
+                        src={portraitSrc}
+                        alt="Portrait of Mohammed Shibili Basheer"
+                        width="320"
+                        height="240"
+                        loading="lazy"
+                        decoding="async"
+                        class="h-44 w-auto rounded-2xl border border-slate-200/80 bg-white object-contain p-2 shadow-sm dark:border-slate-700/80 dark:bg-[#0F172A]"
+                      />
+                    </div>
+                  )}
+
+                  <div class="relative pt-0.5 sm:pt-1">
+                    <span
+                      aria-hidden="true"
+                      class="note-script journey-eyebrow relative z-20 -mb-2 inline-block pr-6 text-[1.8rem] sm:-mb-2.5 sm:text-[2.55rem] lg:-mb-3 lg:text-[3.15rem]"
+                    >
+                      {st.eyebrow}
+                    </span>
+                    <h2
+                      id={`journey-heading-${st.index}`}
+                      class="font-display text-[clamp(2rem,min(8.2vw,5.4svh),4.55rem)] font-extrabold leading-[0.98] tracking-[-0.045em] text-[#0F172A] dark:text-[#F8FAFC]"
+                    >
+                      {st.label}<span class="journey-accent-dot">.</span>
+                    </h2>
+                  </div>
+
+                  {/* 01 — ABOUT ME */}
+                  {st.index === 0 && (
+                    <div class="journey-about-body mt-3.5 space-y-2.5 sm:mt-5 sm:space-y-4">
+                      <p class="font-heading text-[clamp(1.02rem,min(4.2vw,2.5svh),1.75rem)] font-semibold leading-[1.35] tracking-[-0.025em] text-[#0F172A] dark:text-[#F8FAFC]">
+                        I&rsquo;m Mohammed Shibili Basheer, a{' '}
+                        <span class="font-bold text-[#2563EB] dark:text-[#38BDF8]">Cloud &amp; Network Security Engineer</span>{' '}
+                        with a background in{' '}
+                        <span class="font-bold text-[#2563EB] dark:text-[#38BDF8]">Information Technology Engineering</span>.
+                      </p>
+
+                      <p class="text-xs leading-[1.58] text-[#334155] sm:text-sm sm:leading-[1.68] lg:text-[16px] dark:text-[#CBD5E1]">
+                        I design, manage and secure enterprise networks and cloud infrastructure across{' '}
+                        <span class="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">AWS and Microsoft Azure</span>, with
+                        hands-on experience in firewalls, cybersecurity and IT automation.
+                      </p>
+
+                      <p class="text-xs leading-[1.58] text-[#475569] sm:text-sm sm:leading-[1.68] lg:text-[16px] dark:text-[#94A3B8]">
+                        Beyond my professional work, I enjoy researching emerging technologies, exploring{' '}
+                        <span class="font-semibold text-[#2563EB] dark:text-[#38BDF8]">AI-powered automation</span>{' '}
+                        and designing smarter, more secure and efficient IT solutions.
+                      </p>
+
+                      <div class="pt-1.5 sm:pt-2">
+                        <a
+                          href={`${basePath}/cv.pdf`}
+                          download
+                          class="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#2563EB] px-5 py-2 text-xs font-bold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1D4ED8] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F8FAFC] sm:px-6 sm:py-2.5 sm:text-sm dark:bg-[#38BDF8] dark:text-[#090D16] dark:hover:bg-[#7DD3FC] dark:focus-visible:ring-[#38BDF8] dark:focus-visible:ring-offset-[#090D16]"
+                        >
+                          <span>Download CV</span>
+                          <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M10.75 2.75a.75.75 0 0 0-1.5 0v8.614L6.295 8.235a.75.75 0 1 0-1.09 1.03l4.25 4.5a.75.75 0 0 0 1.09 0l4.25-4.5a.75.75 0 0 0-1.09-1.03l-2.955 3.129V2.75Z" />
+                            <path d="M3.5 12.75a.75.75 0 0 0-1.5 0v2.5A2.75 2.75 0 0 0 4.75 18h10.5A2.75 2.75 0 0 0 18 15.25v-2.5a.75.75 0 0 0-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5Z" />
+                          </svg>
+                        </a>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* 02 — SKILLS */}
+                  {st.index === 1 && (
+                    <dl class="journey-skills-dl mt-3 space-y-2 sm:mt-4 sm:space-y-2.5 lg:space-y-2.5">
+                      {skillGroups.map((group) => (
+                        <div class="journey-row border-b border-slate-200/75 pb-2 last:border-b-0 last:pb-0 dark:border-slate-800/80">
+                          <dt class="flex flex-wrap items-baseline justify-between gap-1.5">
+                            <span class="font-heading text-sm font-bold tracking-[-0.02em] text-[#0F172A] sm:text-base lg:text-[17px] dark:text-[#F8FAFC]">
+                              {group.title}
+                            </span>
+                            <span class="font-mono text-[9.5px] font-semibold uppercase tracking-[0.11em] text-[#2563EB] sm:text-[10px] dark:text-[#38BDF8]">
+                              {group.scopeBadge}
+                            </span>
+                          </dt>
+                          <dd class="mt-0.5 text-[11.5px] leading-[1.42] text-[#334155] sm:text-[13px] sm:leading-[1.5] dark:text-[#CBD5E1]">
+                            {group.summary}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+
+                  {/* 03 — EDUCATION */}
+                  {st.index === 2 && (
+                    <dl class="mt-6 space-y-4">
+                      <div class="journey-row border-b border-slate-200/75 pb-3.5 dark:border-slate-800/80">
+                        <dt class="font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#2563EB] dark:text-[#38BDF8]">
+                          2019–2023 &middot; CGPA: 7.0 / 10
+                        </dt>
+                        <dd class="mt-1.5 font-heading text-xl font-bold leading-snug tracking-[-0.02em] text-[#0F172A] sm:text-2xl dark:text-[#F8FAFC]">
+                          Bachelor of Technology (B.Tech) &mdash; Information Technology
+                        </dd>
+                        <dd class="mt-1 text-sm font-medium text-[#475569] sm:text-base dark:text-[#94A3B8]">
+                          APJ Abdul Kalam Technological University
+                        </dd>
+                      </div>
+
+                      <div>
+                        <dt class="font-heading text-sm font-semibold text-[#0F172A] sm:text-base dark:text-[#F8FAFC]">
+                          Academic Focus
+                        </dt>
+                        <dd class="mt-1 text-sm leading-[1.6] text-[#334155] sm:text-[15px] dark:text-[#CBD5E1]">
+                          Undergraduate engineering foundation across networking fundamentals, operating systems, cloud architecture, and software systems.
+                        </dd>
+                      </div>
+                    </dl>
+                  )}
+
+                  {/* 04 — CERTIFICATES */}
+                  {st.index === 3 && (
+                    <dl class="mt-5 space-y-3.5">
+                      {certifications.map((cert) => (
+                        <div class="group/cert flex items-start gap-3.5 border-b border-slate-200/75 pb-3 last:border-b-0 last:pb-0 dark:border-slate-800/80">
+                          <div class="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200/90 bg-white p-1 shadow-2xs transition-transform duration-200 group-hover/cert:scale-[1.04] motion-reduce:transform-none sm:h-12 sm:w-12 dark:border-slate-700/80 dark:bg-white/95">
+                            <img
+                              src={`${basePath}${cert.badgeImage}`}
+                              alt={cert.badgeAlt}
+                              width="48"
+                              height="48"
+                              loading="lazy"
+                              decoding="async"
+                              class="h-full w-full object-contain"
+                            />
+                          </div>
+                          <div class="min-w-0 flex-1">
+                            <dt class="flex flex-wrap items-baseline justify-between gap-2">
+                              {cert.verifyUrl ? (
+                                <a
+                                  href={cert.verifyUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  class="group/link inline-flex items-baseline gap-1.5 rounded-sm font-heading text-sm font-bold leading-snug text-[#0F172A] transition-colors duration-200 hover:text-[#2563EB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F8FAFC] motion-reduce:transition-none sm:text-base dark:text-[#F8FAFC] dark:hover:text-[#38BDF8] dark:focus-visible:ring-[#38BDF8] dark:focus-visible:ring-offset-[#090D16]"
+                                >
+                                  <span class="bg-gradient-to-r from-[#2563EB] to-[#2563EB] bg-[length:0%_1.5px] bg-left-bottom bg-no-repeat pb-0.5 transition-[background-size] duration-250 group-hover/link:bg-[length:100%_1.5px] group-focus-visible/link:bg-[length:100%_1.5px] motion-reduce:transition-none dark:from-[#38BDF8] dark:to-[#38BDF8]">
+                                    {cert.title}
+                                  </span>
+                                  <svg
+                                    aria-hidden="true"
+                                    class="inline-block h-3.5 w-3.5 shrink-0 translate-y-0.5 text-[#2563EB]/80 transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 group-hover/link:text-[#2563EB] group-focus-visible/link:translate-x-0.5 group-focus-visible/link:-translate-y-0.5 motion-reduce:transform-none motion-reduce:transition-none dark:text-[#38BDF8]/80 dark:group-hover/link:text-[#38BDF8]"
+                                    viewBox="0 0 20 20"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                  >
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 13 15 5m0 0h-5m5 0v5M14 11.5v3a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 4 14.5v-7A1.5 1.5 0 0 1 5.5 6h3" />
+                                  </svg>
+                                  <span class="sr-only"> (verify credential in new tab)</span>
+                                </a>
+                              ) : (
+                                <span class="font-heading text-sm font-bold leading-snug text-[#0F172A] sm:text-base dark:text-[#F8FAFC]">
+                                  {cert.title}
+                                </span>
+                              )}
+                              <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#2563EB] dark:text-[#38BDF8]">
+                                {cert.issuer} &middot; Earned
+                              </span>
+                            </dt>
+                            <dd class="mt-0.5 text-xs leading-[1.52] text-[#334155] sm:text-[13.5px] dark:text-[#CBD5E1]">
+                              {cert.summary}
+                            </dd>
+                          </div>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+
+                  {/* 05 — WORKSHOPS & LABS */}
+                  {st.index === 4 && (
+                    <div class="mt-5 space-y-3.5">
+                      <p class="text-xs leading-relaxed text-[#475569] sm:text-sm dark:text-[#94A3B8]">
+                        Workshops, controlled home labs, and vendor Proof-of-Concept evaluations kept strictly separate from live production infrastructure work.
+                      </p>
+                      <dl class="space-y-3">
+                        {workshops.map((item) => (
+                          <div class="border-b border-slate-200/75 pb-2.5 last:border-b-0 last:pb-0 dark:border-slate-800/80">
+                            <dt class="flex flex-wrap items-baseline justify-between gap-2">
+                              <span class="font-heading text-sm font-bold text-[#0F172A] sm:text-base dark:text-[#F8FAFC]">
+                                {item.title}
+                              </span>
+                              <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#2563EB] dark:text-[#38BDF8]">
+                                {item.category}
+                              </span>
+                            </dt>
+                            <dd class="mt-0.5 text-xs leading-[1.52] text-[#334155] sm:text-[13.5px] dark:text-[#CBD5E1]">
+                              {item.note}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+
+    <!-- Bottom Sticky Stage Stepper (01 / 05 .. 05 / 05) -->
+    <div class="journey-bottom-bar relative z-20 hidden border-t border-slate-200/70 bg-[#F8FAFC]/88 py-2.5 backdrop-blur-md sm:py-3.5 dark:border-slate-800/75 dark:bg-[#080B10]/85">
+      <div class="wrap grid grid-cols-[auto_1fr_auto] items-center gap-2 sm:gap-4">
+        <p id="journey-stage-counter" class="font-mono text-[11px] font-bold tabular-nums tracking-wider text-[#0F172A] sm:text-xs dark:text-[#F8FAFC]">
+          <span class="journey-accent-text" data-journey-num>01</span>
+          <span class="text-slate-400 dark:text-slate-500">/05</span>
+        </p>
+
+        <nav aria-label="About and 3D network journey stages" class="relative mx-auto flex w-full max-w-2xl items-center justify-between px-1 sm:px-2">
+          <div aria-hidden="true" class="absolute left-5 right-5 top-2 h-px bg-slate-300 sm:left-6 sm:right-6 sm:top-2.5 dark:bg-slate-700/80">
+            <div id="journey-stepper-fill" class="h-full w-full origin-left transition-transform duration-150" style="transform: scaleX(0);"></div>
+          </div>
+
+          {
+            stages.map((st) => (
+              <button
+                type="button"
+                data-journey-jump={st.index}
+                aria-label={`Stage ${st.num}: ${st.label}`}
+                aria-current={st.index === 0 ? 'step' : 'false'}
+                class="journey-step-node group relative z-10 flex cursor-pointer flex-col items-center gap-1 rounded-lg px-1 py-0.5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] sm:gap-1.5 sm:px-1.5 dark:focus-visible:ring-[#38BDF8]"
+              >
+                <span class="journey-node-dot h-2.5 w-2.5 rounded-full border border-slate-400 bg-[#F8FAFC] transition-all duration-200 dark:border-slate-600 dark:bg-[#080B10]"></span>
+                <span class="font-mono text-[9px] font-semibold tracking-tight text-slate-500 transition-colors group-hover:text-[#0F172A] sm:text-[10px] dark:text-slate-400 dark:group-hover:text-[#F8FAFC]">
+                  {st.shortLabel}
+                </span>
+              </button>
+            ))
+          }
+        </nav>
+
+        <button
+          id="journey-scroll-next"
+          type="button"
+          aria-label="Scroll to next stage"
+          class="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-full px-2 py-1 font-mono text-xs font-semibold text-[#334155] transition-opacity duration-200 hover:text-[#2563EB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] sm:gap-1.5 sm:px-3 dark:text-slate-300 dark:hover:text-[#38BDF8] dark:focus-visible:ring-[#38BDF8]"
+        >
+          <span class="hidden sm:inline">Scroll</span>
+          <span aria-hidden="true">&darr;</span>
+        </button>
       </div>
     </div>
   </div>
 </section>
 
 <style>
-  .about-halftone-frame {
-    -webkit-mask-image: linear-gradient(#000 79%, transparent 100%);
-    mask-image: linear-gradient(#000 79%, transparent 100%);
+  .journey-eyebrow,
+  .journey-accent-dot,
+  .journey-accent-text {
+    color: var(--accent);
+  }
+
+  #journey-stepper-fill {
+    background-color: var(--accent);
+  }
+
+  .journey-step-node.is-active .journey-node-dot {
+    transform: scale(1.35);
+    border-color: #2563eb;
+    background-color: #2563eb;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
+  }
+
+  :global(.dark) .journey-step-node.is-active .journey-node-dot {
+    border-color: #38bdf8;
+    background-color: #38bdf8;
+    box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.24);
+  }
+
+  .journey-step-node.is-active span:last-child {
+    color: #1d4ed8;
+  }
+
+  :global(.dark) .journey-step-node.is-active span:last-child {
+    color: #38bdf8;
+  }
+
+  /* Softly feathered radial scrim behind copy column for clean contrast over 3D router/portrait */
+  .journey-runway.is-pinned .journey-copy::before {
+    content: '';
+    position: absolute;
+    inset: -24% -28%;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(closest-side, rgba(248, 250, 252, 0.9) 18%, rgba(248, 250, 252, 0.58) 54%, rgba(248, 250, 252, 0) 96%);
+  }
+
+  :global(.dark) .journey-runway.is-pinned .journey-copy::before {
+    background: radial-gradient(closest-side, rgba(8, 11, 16, 0.9) 18%, rgba(8, 11, 16, 0.6) 54%, rgba(8, 11, 16, 0) 96%);
+  }
+
+  .journey-runway:not(.is-pinned) .about-static-portrait {
+    display: flex;
+  }
+
+  /* Responsive Five-Stage Pinned Runway */
+  .journey-terrain-backdrop {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    margin-bottom: -100svh;
+  }
+
+  .journey-runway.is-pinned {
+    height: 430vh;
+  }
+
+  @media (min-width: 1024px) {
+    .journey-runway.is-pinned {
+      height: 500vh;
+    }
+  }
+
+  .journey-runway.is-pinned .journey-terrain-backdrop {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    margin-bottom: 0;
+  }
+
+  .journey-runway.is-pinned .journey-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    padding-top: 68px;
+    overflow-x: clip;
+    overflow-y: hidden;
+  }
+
+  @media (min-width: 1024px) {
+    .journey-runway.is-pinned .journey-stage {
+      padding-top: 76px;
+    }
+  }
+
+  @media (max-height: 780px) {
+    .journey-runway.is-pinned .journey-stage {
+      padding-top: 84px;
+    }
+    .journey-runway.is-pinned .journey-stage-inner {
+      align-items: flex-start;
+      padding-top: 18px;
+      padding-bottom: 12px;
+    }
+    .journey-runway.is-pinned .journey-eyebrow {
+      font-size: 1.85rem;
+      margin-bottom: -0.3rem;
+    }
+    .journey-runway.is-pinned .journey-skills-dl {
+      margin-top: 0.45rem;
+    }
+    .journey-runway.is-pinned .journey-skills-dl > .journey-row {
+      margin-top: 0.32rem;
+      padding-bottom: 0.32rem;
+    }
+    .journey-runway.is-pinned .journey-skills-dl dd {
+      font-size: 12px;
+      line-height: 1.36;
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .journey-runway.is-pinned .journey-stage-inner.items-end {
+      padding-bottom: 1.5rem;
+    }
+  }
+
+  .journey-runway.is-pinned .journey-bottom-bar {
+    display: block;
+  }
+
+  .journey-runway.is-pinned .journey-chapters-viewport {
+    position: relative;
+    min-height: 0;
+  }
+
+  .journey-runway.is-pinned .journey-stage-panel {
+    position: absolute;
+    inset: 0;
+    will-change: transform, opacity;
+    transform-origin: 50% 47%;
+  }
+
+  .journey-runway:not(.is-pinned) .journey-stage-panel + .journey-stage-panel {
+    border-top: 1px solid var(--line);
   }
 </style>
 
 <script>
-  import { initHalftoneShield } from '../scripts/aboutCanvases';
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { initAboutExperience } from '../scripts/aboutCanvases';
 
-  const aboutSection = document.querySelector<HTMLElement>('[data-about-section]');
-  const portraitCanvas = document.getElementById('about-portrait-canvas') as HTMLCanvasElement | null;
+  gsap.registerPlugin(ScrollTrigger);
 
-  if (aboutSection && portraitCanvas) {
+  const aboutEl = document.querySelector<HTMLElement>('[data-about-section]');
+  const stageEl = aboutEl?.querySelector<HTMLElement>('.journey-stage') ?? null;
+  const terrainCanvas = document.getElementById('about-terrain-canvas') as HTMLCanvasElement | null;
+
+  if (aboutEl && stageEl && terrainCanvas) {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const portraitSrc = aboutSection.dataset.portraitSrc || '';
-    const ctrl = initHalftoneShield(aboutSection, portraitCanvas, portraitSrc, prefersReducedMotion);
+    const panels = Array.from(aboutEl.querySelectorAll<HTMLElement>('[data-journey-panel]'));
+    const navNodes = Array.from(aboutEl.querySelectorAll<HTMLButtonElement>('.journey-step-node'));
+    const jumpBtns = Array.from(aboutEl.querySelectorAll<HTMLElement>('[data-journey-jump]'));
+    const waypointLabelEls = Array.from(aboutEl.querySelectorAll<HTMLElement>('[data-waypoint-label]'));
+    const counterNum = aboutEl.querySelector<HTMLElement>('[data-journey-num]');
+    const stepperFill = document.getElementById('journey-stepper-fill');
+    const scrollNextBtn = document.getElementById('journey-scroll-next') as HTMLButtonElement | null;
+
+    const total = panels.length; // 5 stages: About me -> Skills -> Education -> Certificates -> Workshops
+    let currentStage = 0;
+    let entryTrigger: ScrollTrigger | null = null;
+    let journeyTrigger: ScrollTrigger | null = null;
+
+    const portraitSrc = aboutEl.dataset.portraitSrc || '';
+    const sceneCtrl = initAboutExperience({
+      sectionEl: aboutEl,
+      stageEl,
+      terrainCanvas,
+      chapterPanels: panels,
+      waypointLabelEls,
+      portraitSrc,
+      prefersReducedMotion,
+    });
+
+    const stageAnchorMap: Record<string, number> = {
+      about: 0,
+      'chapter-about': 0,
+      skills: 1,
+      education: 2,
+      certifications: 3,
+      workshops: 4,
+    };
+
+    const isEligibleForPinned = () => !prefersReducedMotion;
+
+    const applyActiveStage = (idx: number) => {
+      const clamped = Math.max(0, Math.min(total - 1, idx));
+      currentStage = clamped;
+      sceneCtrl.setActiveChapter(clamped);
+
+      navNodes.forEach((btn, i) => {
+        const active = i === clamped;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-current', active ? 'step' : 'false');
+      });
+
+      if (counterNum) {
+        counterNum.textContent = String(clamped + 1).padStart(2, '0');
+      }
+
+      if (stepperFill) {
+        stepperFill.style.transform = `scaleX(${clamped / Math.max(1, total - 1)})`;
+      }
+
+      if (scrollNextBtn) {
+        const atEnd = clamped >= total - 1;
+        scrollNextBtn.style.opacity = atEnd ? '0' : '1';
+        scrollNextBtn.style.pointerEvents = atEnd ? 'none' : 'auto';
+        scrollNextBtn.setAttribute('aria-hidden', String(atEnd));
+        scrollNextBtn.tabIndex = atEnd ? -1 : 0;
+      }
+
+      if (aboutEl.classList.contains('is-pinned')) {
+        window.dispatchEvent(
+          new CustomEvent('portfolio-chapter-active', { detail: { navTarget: 'about' } })
+        );
+      }
+    };
+
+    const getStageScrollY = (idx: number) => {
+      const rect = aboutEl.getBoundingClientRect();
+      const topY = rect.top + window.scrollY;
+      const scrollable = Math.max(0, aboutEl.offsetHeight - window.innerHeight);
+      const ratio = Math.max(0, Math.min(1, idx / Math.max(1, total - 1)));
+      return topY + ratio * scrollable;
+    };
+
+    const scrollToStage = (idx: number, immediate = false) => {
+      const clamped = Math.max(0, Math.min(total - 1, idx));
+
+      if (aboutEl.classList.contains('is-pinned')) {
+        const y = getStageScrollY(clamped);
+        const targetProg = clamped / Math.max(1, total - 1);
+        document.documentElement.classList.add('journey-bar-active');
+        sceneCtrl.setEntryProgress(1);
+        applyActiveStage(clamped);
+        sceneCtrl.setProgress(targetProg);
+        if (immediate) {
+          window.scrollTo({ top: y, behavior: 'auto' });
+        }
+        window.dispatchEvent(
+          new CustomEvent('portfolio-scroll-y', { detail: { y, immediate } })
+        );
+        if (immediate) {
+          window.requestAnimationFrame(() => ScrollTrigger.update());
+        }
+      } else {
+        const target = panels[clamped];
+        if (target) {
+          const y = target.getBoundingClientRect().top + window.scrollY - 68;
+          window.dispatchEvent(
+            new CustomEvent('portfolio-scroll-y', { detail: { y, immediate } })
+          );
+        }
+      }
+    };
+
+    const setupPinning = () => {
+      if (entryTrigger) {
+        entryTrigger.kill();
+        entryTrigger = null;
+      }
+      if (journeyTrigger) {
+        journeyTrigger.kill();
+        journeyTrigger = null;
+      }
+
+      if (!isEligibleForPinned()) {
+        aboutEl.classList.remove('is-pinned');
+        document.documentElement.classList.remove('journey-bar-active');
+        sceneCtrl.setPinnedMode(false);
+        sceneCtrl.setEntryProgress(1);
+        sceneCtrl.setProgress(0);
+        return;
+      }
+
+      aboutEl.classList.add('is-pinned');
+      sceneCtrl.setPinnedMode(true);
+      applyActiveStage(currentStage);
+
+      // Entry Trigger: far-to-near zoom + halftone scatter->assembly smoothly as About Me enters view
+      entryTrigger = ScrollTrigger.create({
+        trigger: aboutEl,
+        start: 'top 92%',
+        end: 'top top',
+        scrub: 0.3,
+        onUpdate: (self) => {
+          sceneCtrl.setEntryProgress(self.progress);
+        },
+      });
+
+      // Unified 5-Stage Pinned Journey Trigger: About me -> Skills -> Education -> Certificates -> Workshops
+      journeyTrigger = ScrollTrigger.create({
+        trigger: aboutEl,
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: 0.35,
+        onToggle: (self) => {
+          document.documentElement.classList.toggle('journey-bar-active', self.isActive);
+        },
+        snap: {
+          snapTo: 1 / (total - 1),
+          duration: { min: 0.22, max: 0.48 },
+          delay: 0.14,
+          ease: 'power2.out',
+          directional: false,
+        },
+        onUpdate: (self) => {
+          const p = Math.min(1, Math.max(0, self.progress));
+          if (self.isActive || p > 0) {
+            sceneCtrl.setEntryProgress(1);
+          }
+          sceneCtrl.setProgress(p);
+          if (stepperFill) stepperFill.style.transform = `scaleX(${p})`;
+          const nearest = Math.round(p * (total - 1));
+          if (nearest !== currentStage) {
+            applyActiveStage(nearest);
+          }
+        },
+      });
+
+      // Sync initial entry/pin state if loaded mid-page
+      const topRect = aboutEl.getBoundingClientRect().top;
+      if (topRect <= 2) {
+        sceneCtrl.setEntryProgress(1);
+      } else if (topRect < window.innerHeight * 0.92) {
+        const ratio = (window.innerHeight * 0.92 - topRect) / Math.max(1, window.innerHeight * 0.92);
+        sceneCtrl.setEntryProgress(Math.min(1, Math.max(0, ratio)));
+      }
+    };
+
+    setupPinning();
+
+    let resizeTimer = 0;
+    const onResize = () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        setupPinning();
+        ScrollTrigger.refresh();
+      }, 140);
+    };
+    window.addEventListener('resize', onResize, { passive: true });
+
+    jumpBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.journeyJump || '0');
+        scrollToStage(idx);
+      });
+    });
+
+    scrollNextBtn?.addEventListener('click', () => {
+      if (currentStage < total - 1) {
+        scrollToStage(currentStage + 1);
+      }
+    });
+
+    const handleHash = (rawHash: string, immediate = false) => {
+      const clean = rawHash.replace(/^#/, '');
+      if (clean in stageAnchorMap) {
+        window.requestAnimationFrame(() => {
+          scrollToStage(stageAnchorMap[clean], immediate);
+        });
+      }
+    };
+
+    window.addEventListener('portfolio-navigate-chapter', ((e: CustomEvent<{ anchor: string }>) => {
+      if (e.detail?.anchor) {
+        handleHash(e.detail.anchor, false);
+      }
+    }) as EventListener);
+
+    window.addEventListener('hashchange', () => handleHash(window.location.hash, false));
+
+    if (window.location.hash) {
+      const clean = window.location.hash.replace(/^#/, '');
+      if (clean in stageAnchorMap) {
+        window.setTimeout(() => {
+          ScrollTrigger.refresh();
+          handleHash(window.location.hash, true);
+        }, 180);
+      }
+    }
 
     window.addEventListener(
       'pagehide',
       () => {
-        ctrl.destroy();
+        document.documentElement.classList.remove('journey-bar-active');
+        if (entryTrigger) entryTrigger.kill();
+        if (journeyTrigger) journeyTrigger.kill();
+        sceneCtrl.destroy();
+        window.removeEventListener('resize', onResize);
       },
       { once: true }
     );

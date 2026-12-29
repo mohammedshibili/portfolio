@@ -152,8 +152,7 @@ export function initHeroTextLens({
   };
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const supportsHoverFine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  if (prefersReducedMotion || !supportsHoverFine) {
+  if (prefersReducedMotion) {
     return noop;
   }
 
@@ -190,8 +189,9 @@ export function initHeroTextLens({
     return noop;
   }
 
+  const getMaxDpr = () => (window.innerWidth < 768 ? 1.5 : 2);
   renderer.setClearColor(0x000000, 0);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, getMaxDpr()));
 
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(0, 100, 0, -100, -10, 10);
@@ -278,7 +278,7 @@ export function initHeroTextLens({
     const elH = elRect.height * invS;
 
     const cs = getComputedStyle(plane.el);
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, getMaxDpr());
 
     const quadW = elW + PAD * 2;
     const quadH = elH + PAD * 2;
@@ -351,7 +351,7 @@ export function initHeroTextLens({
     const canvasW = Math.max(100, Math.round(layoutW + PAD * 2));
     const canvasH = Math.max(40, Math.round(layoutH + PAD * 2));
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, getMaxDpr()));
     renderer.setSize(canvasW, canvasH, false);
 
     camera.left = 0;

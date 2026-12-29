@@ -184,24 +184,36 @@
   );
 }
 
-/* ~2s calligraphic loading intro -> Portfolio first -> shared-element signature glide -> gentle stagger */
+/* Reference-inspired calligraphic loading intro -> Portfolio ink-type reveal -> shared-element signature glide -> gentle stagger */
 .hero-intro-backdrop {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
   transition:
-    opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s linear 0.38s;
+    opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.52s;
 }
 
 .hero-chrome-fade {
-  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.08s,
+    filter 0.95s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.95s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Wordmark bottom-up ink-type reveal synced with reference timing */
 .hero-wordmark-fade {
+  clip-path: inset(0 -10% -14% -10%);
   transition:
-    opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.78s cubic-bezier(0.16, 1, 0.3, 1),
+    clip-path 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hero-wordmark-fade.hero-wordmark-settled {
+  clip-path: none;
+  filter: none;
 }
 
 html.intro-pending .hero-intro-backdrop {
@@ -212,13 +224,17 @@ html.intro-pending .hero-intro-backdrop {
 
 html.intro-wordmark-lock .hero-wordmark-fade {
   opacity: 0;
-  transform: translateY(10px);
+  transform: translateY(18%);
+  filter: blur(12px);
+  clip-path: inset(0 0 94% 0);
   pointer-events: none;
+  transition: none;
 }
 
 @media (max-width: 639px) {
   html.intro-wordmark-lock .hero-wordmark-fade {
-    transform: translateY(5px);
+    transform: translateY(12%);
+    filter: blur(8px);
   }
 }
 
@@ -230,19 +246,73 @@ html.intro-pending [data-hero-stagger] {
   pointer-events: none;
 }
 
-html.intro-pending .topbar,
-html.intro-pending #ping-trigger {
-  transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+html.intro-pending #hero-parallax-layer.hero-chrome-fade {
+  filter: blur(8px);
+  transform: scale(1.1);
 }
 
-/* Single calligraphic signature: positioned at center during intro, then glides smoothly into Hero spot */
-html.intro-sig-prep #hero-signature-stage {
+html.intro-pending [data-hero-stagger="1"],
+html.intro-pending [data-hero-stagger="2"] {
+  transform: translateY(16px);
+}
+
+[data-hero-stagger] {
+  transition:
+    opacity 0.72s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.72s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-hero-stagger="1"] {
+  transition-delay: 0.14s;
+}
+
+[data-hero-stagger="2"] {
+  transition-delay: 0.28s;
+}
+
+[data-hero-stagger="3"] {
+  transition-delay: 0.36s;
+}
+
+html.intro-pending .topbar,
+html.intro-pending #ping-trigger {
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.34s;
+}
+
+/* Single calligraphic signature & portrait: positioned at center during intro, then glide smoothly into Hero spots */
+html.intro-sig-prep #hero-signature-stage,
+html.intro-sig-prep #hero-portrait-stage {
   opacity: 0;
 }
 
-.hero-sig-stage {
+.hero-sig-stage,
+.hero-portrait-stage {
   transform-origin: center center;
   will-change: transform;
+}
+
+.hero-portrait-stage.is-positioned {
+  transform: translate3d(var(--p-start-x, 0px), var(--p-start-y, 0px), 0)
+    scale(var(--p-start-scale, 1));
+}
+
+.hero-portrait-stage.is-gliding {
+  transition: transform 0.86s cubic-bezier(0.7, 0, 0.14, 1);
+}
+
+.hero-portrait-mask {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
+}
+
+/* Keep Light Mode intro signature crisp over dark shirt until it glides beneath Portfolio */
+html:not(.dark) .hero-sig-stage.is-positioned #hero-signature-svg {
+  color: #7dd3fc;
+  filter: drop-shadow(0 2px 10px rgba(9, 13, 22, 0.85));
+}
+
+html:not(.dark) .hero-sig-stage.is-gliding #hero-signature-svg {
+  transition: color 0.65s cubic-bezier(0.22, 1, 0.36, 1), filter 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hero-sig-stage.is-positioned {
@@ -252,23 +322,34 @@ html.intro-sig-prep #hero-signature-stage {
 }
 
 .hero-sig-stage.is-gliding {
-  transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.86s cubic-bezier(0.7, 0, 0.14, 1);
 }
 
-/* Stroke-by-stroke pointed-pen calligraphy mask reveal */
+/* Stroke-by-stroke handwriting mask reveal + genuine vector underline stroke */
 @keyframes sig-draw-mask {
   from {
     stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  2% {
+    opacity: 1;
   }
   to {
     stroke-dashoffset: 0;
+    opacity: 1;
   }
 }
 
 .hero-sig-stage.is-signing .sig-mask-path {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  animation: sig-draw-mask var(--sig-dur, 0.25s) cubic-bezier(0.32, 0.04, 0.28, 1) var(--sig-delay, 0s) forwards;
+  animation: sig-draw-mask var(--sig-dur, 0.24s) linear var(--sig-delay, 0s) both;
+}
+
+.hero-sig-stage.is-signing .sig-underline-path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: sig-draw-mask var(--sig-dur, 0.26s) cubic-bezier(0.22, 1, 0.36, 1) var(--sig-delay, 0s) both;
 }
 
 .hero-sig-btn {
@@ -281,7 +362,7 @@ html.intro-sig-prep #hero-signature-stage {
   }
 }
 
-/* Reference-proportioned Hero selection stage + Drag handle */
+/* Reference-proportioned Hero selection stage + Drag handle (respects right-side Hero portrait column on lg+) */
 .hero-stage-shell {
   width: min(91vw, 410px);
   container-type: inline-size;
@@ -289,7 +370,13 @@ html.intro-sig-prep #hero-signature-stage {
 
 @media (min-width: 640px) {
   .hero-stage-shell {
-    width: min(77vw, 1140px, 139svh);
+    width: min(76vw, 680px);
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-stage-shell {
+    width: min(64vw, 940px, 128svh);
   }
 }
 
@@ -558,6 +645,27 @@ html.intro-sig-prep #hero-signature-stage {
   }
 }
 
+.spotlight-card.is-touch-active {
+  border-color: rgba(37, 99, 235, 0.42);
+  box-shadow: 0 22px 48px -20px rgba(15, 23, 42, 0.16);
+}
+
+.dark .spotlight-card.is-touch-active {
+  border-color: rgba(56, 189, 248, 0.44);
+  box-shadow: 0 24px 52px -20px rgba(0, 0, 0, 0.78);
+}
+
+.spotlight-card.is-touch-active::before {
+  opacity: 1;
+}
+
+/* Tuck bottom-right Ping FAB while 3D journey bottom bar is pinned so controls never overlap */
+html.journey-bar-active #ping-trigger[aria-expanded='false'] {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(12px);
+}
+
 /* Stacked rounded-top sheet system matching reference #experience / #research / #contact */
 .stack-sheet {
   border-top-left-radius: var(--card-radius);
@@ -646,6 +754,7 @@ html.intro-sig-prep #hero-signature-stage {
   .sig-stroke,
   .floating-page,
   .hero-sig-stage.is-signing .sig-mask-path,
+  .hero-sig-stage.is-signing .sig-underline-path,
   .hero-sound[aria-pressed='true'] .sound-bar {
     animation: none !important;
   }
@@ -658,29 +767,39 @@ html.intro-sig-prep #hero-signature-stage {
   html.intro-pending #site-header,
   html.intro-pending #ping-trigger,
   html.intro-pending .hero-chrome-fade,
+  html.intro-pending #hero-parallax-layer.hero-chrome-fade,
   html.intro-pending [data-hero-stagger],
   html.intro-wordmark-lock .hero-wordmark-fade,
-  html.intro-sig-prep #hero-signature-stage {
+  html.intro-sig-prep #hero-signature-stage,
+  html.intro-sig-prep #hero-portrait-stage {
     opacity: 1 !important;
     transform: none !important;
+    filter: none !important;
+    clip-path: none !important;
     pointer-events: auto !important;
   }
   html.intro-pending .hero-intro-backdrop {
     display: none !important;
   }
   .hero-sig-stage.is-positioned,
-  .hero-sig-stage.is-gliding {
+  .hero-sig-stage.is-gliding,
+  .hero-portrait-stage.is-positioned,
+  .hero-portrait-stage.is-gliding {
     transform: none !important;
     transition: none !important;
   }
-  .sig-stroke {
-    stroke-dashoffset: 0;
+  .sig-stroke,
+  .sig-mask-path,
+  .sig-underline-path {
+    stroke-dashoffset: 0 !important;
   }
   .spotlight-card,
   .magnetic-pill,
   .tech-logo-tile,
   .cert-medallion,
   .hero-wordmark-fade,
+  .hero-chrome-fade,
+  [data-hero-stagger],
   .ref-nav-link::after {
     transition: none !important;
   }

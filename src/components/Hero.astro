@@ -7,6 +7,8 @@ import CalligraphySignature from './CalligraphySignature.astro';
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 const hasCvPdf = fs.existsSync(path.join(process.cwd(), 'public', 'cv.pdf'));
 const cvHref = `${basePath}/cv.pdf`;
+const heroPortraitVideoSrc = `${basePath}/contact/contact-arms-fold-alpha.webm`;
+const heroPortraitPosterSrc = `${basePath}/contact/contact-poster.png`;
 
 const audioCandidates = ['ambient.mp3', 'ambient.ogg', 'ambient.wav', 'ambient.m4a'];
 const foundAudio = audioCandidates.find((file) =>
@@ -20,11 +22,11 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
   aria-labelledby="hero-heading"
   class="hero-surface relative grid min-h-[max(680px,100svh)] place-items-center overflow-hidden pt-20 pb-32 min-[1500px]:pb-24 sm:pt-24"
 >
-  <!-- Clean Active-Theme Loading Backdrop (~2s sequence: Calligraphy signature -> Portfolio -> Glide -> Gentle stagger) -->
+  <!-- Clean Active-Theme Loading Backdrop (~2.6s sequence: Arms-fold portrait + Mrs Saint Delafield signature -> Portfolio + Smooth glide -> Stagger) -->
   <div
     id="hero-intro-backdrop"
     aria-hidden="true"
-    class="hero-intro-backdrop fixed inset-0 z-[25] bg-[#F8FAFC] dark:bg-[#090D16]"
+    class="hero-intro-backdrop fixed inset-0 z-[24] bg-[#F8FAFC] dark:bg-[#090D16]"
   ></div>
 
   <!-- Ambient Wave-Contour Dot Mesh Canvas -->
@@ -37,7 +39,7 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
   <!-- Layered Floating Cloud, Security & M365 Logos with Cursor Parallax -->
   <div id="hero-parallax-layer" aria-hidden="true" class="hero-chrome-fade pointer-events-none absolute inset-0 overflow-hidden">
     <!-- Foreground Layer: Microsoft Azure (Top-Left) -->
-    <div data-parallax-item data-parallax-depth="28" class="absolute left-[6%] top-[16%] sm:left-[7.5%] sm:top-[17%]">
+    <div data-parallax-item data-parallax-depth="28" class="absolute left-[5.5%] top-[15%] sm:left-[6.5%] sm:top-[16%]">
       <div
         style="--ox: 8px; --oy: -12px; --or: 5deg; --period: 9s; --delay: 0s;"
         title="Microsoft Azure"
@@ -50,7 +52,7 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
     </div>
 
     <!-- Midground Layer: Amazon Web Services (Top-Right) -->
-    <div data-parallax-item data-parallax-depth="19" class="absolute right-[6%] top-[17%] sm:right-[7.5%] sm:top-[18%]">
+    <div data-parallax-item data-parallax-depth="19" class="absolute right-[5%] top-[15%] sm:right-[6%] sm:top-[15.5%]">
       <div
         style="--ox: -9px; --oy: 10px; --or: -4deg; --period: 10.5s; --delay: -2s;"
         title="AWS"
@@ -88,11 +90,11 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
       </div>
     </div>
 
-    <!-- Foreground Layer: Microsoft 365 (Top-Center on mobile, Mid-Right on desktop) -->
+    <!-- Foreground Layer: Microsoft 365 (Right side on mobile below AWS, upper-right edge beside Hero on desktop) -->
     <div
       data-parallax-item
       data-parallax-depth="32"
-      class="absolute left-[46%] top-[12.5%] -translate-x-1/2 sm:left-auto sm:right-[5.5%] sm:top-[50%] sm:translate-x-0"
+      class="absolute right-[5%] top-[28%] sm:left-auto sm:right-[3%] sm:top-[30%]"
     >
       <div
         style="--ox: -7px; --oy: -10px; --or: 4deg; --period: 9.5s; --delay: -1.5s;"
@@ -133,8 +135,8 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
       </div>
     </div>
 
-    <!-- Background Layer: Network Flow / Telemetry (Bottom-Right Desktop) -->
-    <div data-parallax-item data-parallax-depth="11" class="absolute bottom-[24%] right-[9.5%] hidden md:block">
+    <!-- Background Layer: Network Flow / Telemetry (Lower-Right beside CTAs, clear of portrait torso) -->
+    <div data-parallax-item data-parallax-depth="11" class="absolute bottom-[22%] right-[32%] hidden lg:block">
       <div
         style="--ox: -8px; --oy: -9px; --or: -4deg; --period: 10s; --delay: -5s;"
         class="hero-orbiter flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200/70 bg-white/60 text-slate-500 opacity-70 blur-[0.4px] backdrop-blur-md dark:border-slate-700/60 dark:bg-[#0F172A]/60 dark:text-slate-400"
@@ -158,10 +160,12 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
     </svg>
   </div>
 
-  <!-- Centered Hero Stage -->
-  <div class="relative z-30 flex w-full flex-col items-center px-3 py-6 text-center">
-    <!-- Reference-Proportioned Resizable Dashed Selection Frame -->
-    <div id="hero-stage-shell" class="hero-stage-shell mx-auto">
+  <!-- Responsive Two-Column Hero Grid (Left: Dashed Portfolio Stage + CTAs | Right: Crossed-Arms Portrait) -->
+  <div class="relative z-30 mx-auto flex w-[min(94vw,1380px)] flex-col items-center justify-center gap-3 px-2 py-4 text-center sm:gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_clamp(260px,24.5vw,365px)] lg:items-center lg:gap-6 lg:px-4">
+    <!-- Left Column: Selection Frame, Wordmark, Signature, and Magnetic CTAs (z-30 so signature sits IN FRONT of portrait z-[26] during intro) -->
+    <div class="relative z-30 flex w-full min-w-0 flex-col items-center lg:pb-8">
+      <!-- Reference-Proportioned Resizable Dashed Selection Frame -->
+      <div id="hero-stage-shell" class="hero-stage-shell relative z-30 mx-auto">
       <div
         id="hero-selection-box"
         class="hero-selection-box relative mx-auto flex w-full flex-col justify-between px-5 pt-6 pb-5 sm:px-[5.2cqw] sm:pt-[3.6cqw] sm:pb-[3.9cqw]"
@@ -225,7 +229,7 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
           </div>
 
           <!-- Display Wordmark: tight spacing around middle 3D chrome 'o' so "Portfolio" reads seamlessly -->
-          <div id="hero-wordmark-stage" class="hero-wordmark-fade relative mt-1 sm:mt-[0.5cqw]">
+          <div id="hero-wordmark-stage" class="hero-wordmark-fade hero-wordmark-settled relative mt-1 sm:mt-[0.5cqw]">
             <h1
               id="hero-heading"
               aria-label={`${profile.name} — ${profile.title} Portfolio`}
@@ -293,7 +297,7 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
           >
             <CalligraphySignature
               id="hero-signature-svg"
-              class="h-auto w-[244px] drop-shadow-[0_1px_5px_rgba(248,250,252,0.85)] sm:w-[33cqw] dark:drop-shadow-[0_2px_10px_rgba(9,13,22,0.9)]"
+              class="h-auto w-[274px] drop-shadow-[0_1px_5px_rgba(248,250,252,0.85)] sm:w-[clamp(250px,36cqw,410px)] dark:drop-shadow-[0_2px_10px_rgba(9,13,22,0.9)]"
             />
           </span>
         </button>
@@ -344,6 +348,40 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
           </a>
         )
       }
+      </div>
+    </div>
+
+    <!-- Right Column (Top Centered on Mobile/Tablet): Loading Intro Portrait -> Settled Crossed-Arms Hero Portrait -> Scroll-Scrubbed Exit -->
+    <div
+      id="hero-portrait-stage"
+      aria-hidden="true"
+      class="hero-portrait-stage pointer-events-none relative z-[26] order-first mx-auto w-[min(45vw,172px)] shrink-0 select-none sm:w-[216px] lg:order-last lg:mx-0 lg:w-full lg:pb-8"
+    >
+      <div id="hero-portrait-exit-wrap" class="hero-portrait-mask relative aspect-[768/720] w-full will-change-transform">
+        <img
+          id="hero-portrait-poster"
+          src={heroPortraitPosterSrc}
+          alt=""
+          width="768"
+          height="720"
+          decoding="async"
+          fetchpriority="high"
+          class="relative z-10 block h-full w-full object-contain object-bottom drop-shadow-[0_12px_28px_rgba(15,23,42,0.14)] dark:drop-shadow-[0_16px_34px_rgba(2,6,23,0.72)]"
+        />
+
+        <video
+          id="hero-portrait-video"
+          muted
+          playsinline
+          preload="auto"
+          poster={heroPortraitPosterSrc}
+          disablepictureinpicture
+          class="absolute inset-0 z-20 hidden h-full w-full object-contain object-bottom opacity-0 transition-opacity duration-150 drop-shadow-[0_12px_28px_rgba(15,23,42,0.14)] dark:drop-shadow-[0_16px_34px_rgba(2,6,23,0.72)]"
+        >
+          <source src={heroPortraitVideoSrc} type="video/webm; codecs=vp9" />
+          <source src={heroPortraitVideoSrc} type="video/webm" />
+        </video>
+      </div>
     </div>
   </div>
 
@@ -443,17 +481,218 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
 </section>
 
 <script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
   import { initLiquidChromeTorus } from '../scripts/liquidChromeTorus';
   import { initHeroTextLens } from '../scripts/heroTextLens';
+
+  gsap.registerPlugin(ScrollTrigger);
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const supportsHoverFine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-  // 0. ~2s Calligraphic Loading Intro:
-  //    Signature draws stroke-by-stroke on clean theme backdrop -> Portfolio reveals first ->
-  //    Same completed signature glides & resizes beneath Portfolio -> gentle stagger of remaining details
+  // 0. Synchronized Portrait + Signature Intro -> Hero Transition -> Scroll-Driven Reverse Exit:
+  //    - Centered alpha WebM folds arms cleanly as Mrs Saint Delafield signature draws across lower torso (~1.75s)
+  //    - Portfolio reveals via ink-type while completed portrait & completed signature glide smoothly into Hero spots (~0.86s)
+  //    - Holds final crossed-arms pose while Hero is visible (NO head tracking)
+  //    - Scrolling toward #projects reverses the original video (unfolding & lowering arms) + fades portrait out cleanly
+  const heroHomeEl = document.getElementById('home');
   const sigStage = document.getElementById('hero-signature-stage');
   const sigBtn = document.getElementById('replay-signature') as HTMLButtonElement | null;
+  const wordmarkStage = document.getElementById('hero-wordmark-stage');
+  const portraitStage = document.getElementById('hero-portrait-stage');
+  const portraitExitWrap = document.getElementById('hero-portrait-exit-wrap');
+  const portraitPoster = document.getElementById('hero-portrait-poster') as HTMLImageElement | null;
+  const portraitVideo = document.getElementById('hero-portrait-video') as HTMLVideoElement | null;
+
+  const isAppleWebKitOnly =
+    typeof navigator !== 'undefined' &&
+    /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
+  const canPlayVp9 = portraitVideo?.canPlayType('video/webm; codecs="vp9"') ?? '';
+  const canPlayWebm = portraitVideo?.canPlayType('video/webm') ?? '';
+  const supportsAlphaWebm = Boolean(portraitVideo && (canPlayVp9 || canPlayWebm) && !isAppleWebKitOnly && !prefersReducedMotion);
+
+  let videoDuration = 0;
+  let videoReady = false;
+  let videoFailed = !supportsAlphaWebm;
+  let introCompleted = false;
+  let exitTrigger: ScrollTrigger | null = null;
+  let exitProgress = 0;
+  let scrubTargetTime = 0;
+  let scrubCurTime = 0;
+  let scrubRafId = 0;
+  let scrubLastTs = 0;
+
+  const getMaxHoldTime = () => Math.max(0.02, (videoDuration || 4) - 0.04);
+
+  const showPosterOnly = () => {
+    videoFailed = true;
+    videoReady = false;
+    if (portraitVideo) {
+      portraitVideo.pause();
+      portraitVideo.classList.add('hidden');
+      portraitVideo.style.opacity = '0';
+    }
+    if (portraitPoster) {
+      portraitPoster.classList.remove('hidden');
+      portraitPoster.style.opacity = '1';
+    }
+  };
+
+  const showVideoSurface = () => {
+    if (videoFailed || !portraitVideo || !videoReady || portraitVideo.videoWidth <= 0) return;
+    portraitVideo.classList.remove('hidden');
+    portraitVideo.style.opacity = '1';
+    if (portraitPoster) {
+      portraitPoster.style.opacity = '0';
+    }
+  };
+
+  const waitForScriptFont = () => {
+    if (!('fonts' in document) || !document.fonts?.load) return Promise.resolve();
+    return Promise.race([
+      document.fonts.load('400 76px "Mrs Saint Delafield"').then(() => document.fonts.ready),
+      new Promise<void>((resolve) => window.setTimeout(resolve, 580)),
+    ]);
+  };
+
+  const waitForPortraitVideoMeta = () => {
+    if (!portraitVideo || videoFailed) return Promise.resolve();
+    if (portraitVideo.readyState >= 1 && Number.isFinite(portraitVideo.duration) && portraitVideo.duration > 0.05) {
+      videoDuration = portraitVideo.duration;
+      videoReady = true;
+      return Promise.resolve();
+    }
+    return new Promise<void>((resolve) => {
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        resolve();
+      };
+      const onReady = () => {
+        if (
+          portraitVideo &&
+          Number.isFinite(portraitVideo.duration) &&
+          portraitVideo.duration > 0.05 &&
+          portraitVideo.videoWidth > 0
+        ) {
+          videoDuration = portraitVideo.duration;
+          videoReady = true;
+        }
+        done();
+      };
+      portraitVideo.addEventListener('loadeddata', onReady, { once: true });
+      portraitVideo.addEventListener('canplay', onReady, { once: true });
+      portraitVideo.addEventListener('error', () => {
+        showPosterOnly();
+        done();
+      }, { once: true });
+      window.setTimeout(done, 650);
+    });
+  };
+
+  const stepExitVideoScrub = (now: number) => {
+    scrubRafId = 0;
+    if (!introCompleted || videoFailed || !videoReady || !portraitVideo || videoDuration <= 0) {
+      scrubLastTs = 0;
+      return;
+    }
+
+    const dt = scrubLastTs ? Math.min(0.05, Math.max(0.001, (now - scrubLastTs) / 1000)) : 1 / 60;
+    scrubLastTs = now;
+
+    const alpha = 1 - Math.exp(-18 * dt);
+    scrubCurTime += (scrubTargetTime - scrubCurTime) * alpha;
+
+    const diff = Math.abs(scrubTargetTime - scrubCurTime);
+    if (diff <= 0.008) {
+      scrubCurTime = scrubTargetTime;
+    }
+
+    if (!portraitVideo.seeking && Math.abs(scrubCurTime - portraitVideo.currentTime) > 0.014) {
+      try {
+        portraitVideo.currentTime = scrubCurTime;
+      } catch {
+        showPosterOnly();
+        return;
+      }
+    }
+
+    if (diff > 0.008) {
+      scrubRafId = window.requestAnimationFrame(stepExitVideoScrub);
+    } else {
+      scrubLastTs = 0;
+    }
+  };
+
+  const applyExitVisuals = (p: number) => {
+    exitProgress = Math.max(0, Math.min(1, p));
+    if (!introCompleted) return;
+
+    // Reverse video cleanly from crossed-arms final frame (duration - 0.04) down to relaxed open arms (0)
+    if (!videoFailed && videoReady && portraitVideo && videoDuration > 0) {
+      portraitVideo.pause();
+      const unfoldRatio = Math.min(1, exitProgress * 1.35);
+      scrubTargetTime = (1 - unfoldRatio) * getMaxHoldTime();
+      if (!scrubRafId) {
+        scrubLastTs = 0;
+        scrubRafId = window.requestAnimationFrame(stepExitVideoScrub);
+      }
+    }
+
+    // Fade & gently drift portrait out of view as #projects enters (reverses cleanly when scrolling upward)
+    if (portraitExitWrap) {
+      const fadeT = Math.max(0, Math.min(1, (exitProgress - 0.22) / 0.68));
+      const easedFade = fadeT * fadeT * (3 - 2 * fadeT);
+      portraitExitWrap.style.opacity = String((1 - easedFade).toFixed(3));
+      const driftY = (easedFade * 36).toFixed(2);
+      const scaleOut = (1 - easedFade * 0.045).toFixed(4);
+      portraitExitWrap.style.transform = `translate3d(0, ${driftY}px, 0) scale(${scaleOut})`;
+    }
+  };
+
+  const setupHeroPortraitExitScrub = () => {
+    if (!heroHomeEl || !portraitExitWrap || prefersReducedMotion) return;
+    exitTrigger = ScrollTrigger.create({
+      trigger: heroHomeEl,
+      start: 'top top',
+      end: 'bottom 22%',
+      scrub: true,
+      invalidateOnRefresh: true,
+      onUpdate: (self) => applyExitVisuals(self.progress),
+      onRefresh: (self) => applyExitVisuals(self.progress),
+    });
+  };
+
+  const holdFinalCrossedArmsPose = () => {
+    introCompleted = true;
+    if (!videoFailed && videoReady && portraitVideo && videoDuration > 0) {
+      portraitVideo.pause();
+      const holdT = getMaxHoldTime();
+      scrubTargetTime = holdT;
+      scrubCurTime = holdT;
+      try {
+        portraitVideo.currentTime = holdT;
+      } catch {}
+      showVideoSurface();
+    } else if (portraitPoster) {
+      portraitPoster.style.opacity = '1';
+    }
+    setupHeroPortraitExitScrub();
+  };
+
+  if (portraitVideo && supportsAlphaWebm) {
+    portraitVideo.addEventListener('error', showPosterOnly);
+    portraitVideo.addEventListener('loadedmetadata', () => {
+      if (Number.isFinite(portraitVideo.duration) && portraitVideo.duration > 0.05 && portraitVideo.videoWidth > 0) {
+        videoDuration = portraitVideo.duration;
+        videoReady = true;
+      }
+    });
+  } else {
+    showPosterOnly();
+  }
 
   const replaySignatureDraw = () => {
     if (!sigStage || prefersReducedMotion) return;
@@ -463,54 +702,119 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
   };
 
   if (document.documentElement.classList.contains('intro-pending') && !prefersReducedMotion && sigStage) {
-    try {
-      const rect = sigStage.getBoundingClientRect();
-      const isMobile = window.innerWidth < 640;
-      const targetW = isMobile
-        ? Math.min(window.innerWidth * 0.88, 340)
-        : Math.min(window.innerWidth * 0.74, 620);
-      const baseW = rect.width > 10 ? rect.width : isMobile ? 236 : 310;
-      const startScale = Math.max(1.15, Math.min(2.35, targetW / baseW));
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const dx = rect.width > 10 ? window.innerWidth / 2 - cx : 0;
-      const dy = rect.width > 10 ? window.innerHeight / 2 - cy : 0;
+    wordmarkStage?.classList.remove('hero-wordmark-settled');
+    Promise.all([waitForScriptFont(), waitForPortraitVideoMeta()])
+      .then(() => {
+        if (!document.documentElement.classList.contains('intro-pending')) {
+          holdFinalCrossedArmsPose();
+          return;
+        }
 
-      sigStage.style.setProperty('--sig-start-x', `${dx.toFixed(1)}px`);
-      sigStage.style.setProperty('--sig-start-y', `${dy.toFixed(1)}px`);
-      sigStage.style.setProperty('--sig-start-scale', startScale.toFixed(3));
-      sigStage.style.setProperty('--sig-start-rot', isMobile ? '0deg' : '3deg');
+        const isMobile = window.innerWidth < 640;
+        const isDesktop = window.innerWidth >= 1024;
+        const viewW = window.innerWidth;
+        const viewH = window.innerHeight;
 
-      sigStage.classList.add('is-positioned', 'is-signing');
-      document.documentElement.classList.remove('intro-sig-prep');
+        // Center Portrait prominently on the clean loading screen
+        let introPortraitCenterY = viewH * 0.46;
+        let introPortraitH = 320;
+        let introPortraitW = 340;
 
-      // t = 1220ms: Calligraphy stroke draw completes -> reveal Portfolio FIRST, then glide completed signature into place
-      window.setTimeout(() => {
-        document.documentElement.classList.remove('intro-wordmark-lock');
-        textLens?.refreshTypography();
+        if (portraitStage) {
+          const pRect = portraitStage.getBoundingClientRect();
+          const targetPortraitW = isMobile
+            ? Math.min(viewW * 0.72, 268)
+            : isDesktop
+              ? Math.min(viewW * 0.28, 365)
+              : Math.min(viewW * 0.44, 310);
+          const basePortraitW = pRect.width > 10 ? pRect.width : targetPortraitW;
+          const pScale = Math.max(0.85, Math.min(1.68, targetPortraitW / basePortraitW));
+          introPortraitW = basePortraitW * pScale;
+          introPortraitH = (pRect.height > 10 ? pRect.height : basePortraitW * (720 / 768)) * pScale;
 
+          // Keep face & torso comfortably centered inside the viewport (leaving safe bottom space for signature)
+          introPortraitCenterY = Math.min(viewH * 0.46, viewH * 0.5 - introPortraitH * 0.04);
+          const pDx = viewW / 2 - (pRect.left + pRect.width / 2);
+          const pDy = introPortraitCenterY - (pRect.top + pRect.height / 2);
+
+          portraitStage.style.setProperty('--p-start-x', `${pDx.toFixed(1)}px`);
+          portraitStage.style.setProperty('--p-start-y', `${pDy.toFixed(1)}px`);
+          portraitStage.style.setProperty('--p-start-scale', pScale.toFixed(3));
+          portraitStage.classList.add('is-positioned');
+        }
+
+        // Layer handwritten signature cleanly across the LOWER portion of the portrait (crossed forearms / dark lower torso)
+        const sRect = sigStage.getBoundingClientRect();
+        const sigTargetW = Math.min(viewW * 0.88, Math.max(isMobile ? 275 : 320, introPortraitW * 0.96));
+        const baseSigW = sRect.width > 10 ? sRect.width : isMobile ? 274 : 390;
+        const sScale = Math.max(1.02, Math.min(1.52, sigTargetW / baseSigW));
+        const sigAnchorY = introPortraitCenterY + introPortraitH * 0.31;
+        const sDx = sRect.width > 10 ? viewW / 2 - (sRect.left + sRect.width / 2) : 0;
+        const sDy = sRect.height > 10 ? sigAnchorY - (sRect.top + sRect.height / 2) : 0;
+
+        sigStage.style.setProperty('--sig-start-x', `${sDx.toFixed(1)}px`);
+        sigStage.style.setProperty('--sig-start-y', `${sDy.toFixed(1)}px`);
+        sigStage.style.setProperty('--sig-start-scale', sScale.toFixed(3));
+        sigStage.style.setProperty('--sig-start-rot', isMobile ? '-2deg' : '-3deg');
+
+        sigStage.classList.add('is-positioned', 'is-signing');
+
+        // Start natural arm-folding video synchronized with signature drawing (~1.84s to crossed-arms pose)
+        if (!videoFailed && videoReady && portraitVideo && videoDuration > 0) {
+          showVideoSurface();
+          portraitVideo.currentTime = 0;
+          portraitVideo.playbackRate = Math.max(1.5, Math.min(2.4, videoDuration / 1.84));
+          portraitVideo.play().catch(() => {
+            // If headless/policy pauses play, smoothly scrub to crossed arms on settle
+          });
+        }
+
+        window.requestAnimationFrame(() => {
+          document.documentElement.classList.remove('intro-sig-prep');
+        });
+
+        // t = 1920ms: Arms folded + full signature & underline completed -> reveal Portfolio (ink-type),
+        // glide portrait cleanly to Hero right slot & move completed signature beneath Portfolio simultaneously (~0.86s, ~2.78s total)
         window.setTimeout(() => {
+          holdFinalCrossedArmsPose();
+
+          document.documentElement.classList.remove('intro-wordmark-lock', 'intro-pending');
+          portraitStage?.classList.add('is-gliding');
+          portraitStage?.classList.remove('is-positioned');
           sigStage.classList.add('is-gliding');
           sigStage.classList.remove('is-positioned');
-        }, 70);
-      }, 1220);
-
-      // t = 1520ms: Backdrop fades & role line / buttons / smaller hero details reveal in a gentle stagger (~2.05s total)
-      window.setTimeout(() => {
-        document.documentElement.classList.remove('intro-pending');
-        window.dispatchEvent(new CustomEvent('portfolio-intro-revealed'));
-        window.setTimeout(() => {
-          sigStage.classList.remove('is-gliding');
           textLens?.refreshTypography();
-        }, 520);
-      }, 1520);
-    } catch {
-      document.documentElement.classList.remove('intro-pending', 'intro-wordmark-lock', 'intro-sig-prep');
-      sigStage.classList.remove('is-gliding', 'is-positioned');
-      window.dispatchEvent(new CustomEvent('portfolio-intro-revealed'));
-    }
+
+          window.dispatchEvent(new CustomEvent('portfolio-intro-revealed'));
+
+          window.setTimeout(() => {
+            portraitStage?.classList.remove('is-gliding');
+            sigStage.classList.remove('is-gliding');
+            wordmarkStage?.classList.add('hero-wordmark-settled');
+            textLens?.refreshTypography();
+            ScrollTrigger.refresh();
+          }, 920);
+        }, 1920);
+      })
+      .catch(() => {
+        document.documentElement.classList.remove('intro-pending', 'intro-wordmark-lock', 'intro-sig-prep');
+        portraitStage?.classList.remove('is-gliding', 'is-positioned');
+        sigStage.classList.remove('is-gliding', 'is-positioned');
+        wordmarkStage?.classList.add('hero-wordmark-settled');
+        holdFinalCrossedArmsPose();
+        window.dispatchEvent(new CustomEvent('portfolio-intro-revealed'));
+      });
   } else {
     document.documentElement.classList.remove('intro-pending', 'intro-wordmark-lock', 'intro-sig-prep');
+    wordmarkStage?.classList.add('hero-wordmark-settled');
+    if (!prefersReducedMotion) {
+      waitForPortraitVideoMeta().then(() => {
+        holdFinalCrossedArmsPose();
+        ScrollTrigger.refresh();
+      });
+    } else {
+      showPosterOnly();
+    }
   }
 
   // Click / keyboard activation replays only the calligraphy stroke reveal in its permanent spot
@@ -627,10 +931,10 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
   let lensRaf = 0;
   const getMagnifyRadiusPx = () => {
     const w = wordmarkInner?.getBoundingClientRect().width || heroHeading?.getBoundingClientRect().width || 900;
-    return Math.round(Math.min(195, Math.max(95, w * 0.19)));
+    return Math.round(Math.min(195, Math.max(58, w * 0.2)));
   };
 
-  if (!prefersReducedMotion && supportsHoverFine && heroHeading && (chromeTorus || textLens)) {
+  if (!prefersReducedMotion && heroHeading && (chromeTorus || textLens)) {
     let targetX = 0;
     let targetY = 0;
     let curX = 0;
@@ -641,6 +945,7 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
     let curHover = 0;
     let lastTs = 0;
     let initializedPos = false;
+    let touchReleaseTimer = 0;
 
     const pushLensState = () => {
       const payload = {
@@ -704,18 +1009,33 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
       }
     };
 
+    const activateLensAt = (clientX: number, clientY: number) => {
+      targetX = clientX;
+      targetY = clientY;
+      if (!initializedPos) {
+        curX = clientX;
+        curY = clientY;
+        initializedPos = true;
+      }
+      targetHover = 1;
+      ensureLensLoop();
+    };
+
     heroHeading.addEventListener(
       'pointerenter',
       (e) => {
-        targetX = e.clientX;
-        targetY = e.clientY;
-        if (!initializedPos) {
-          curX = e.clientX;
-          curY = e.clientY;
-          initializedPos = true;
-        }
-        targetHover = 1;
-        ensureLensLoop();
+        if (e.pointerType !== 'mouse') return;
+        activateLensAt(e.clientX, e.clientY);
+      },
+      { passive: true }
+    );
+
+    heroHeading.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (e.pointerType === 'mouse') return;
+        window.clearTimeout(touchReleaseTimer);
+        activateLensAt(e.clientX, e.clientY);
       },
       { passive: true }
     );
@@ -723,28 +1043,31 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
     heroHeading.addEventListener(
       'pointermove',
       (e) => {
-        targetX = e.clientX;
-        targetY = e.clientY;
-        if (!initializedPos) {
-          curX = e.clientX;
-          curY = e.clientY;
-          initializedPos = true;
-        }
-        targetHover = 1;
-        ensureLensLoop();
+        if (e.pointerType !== 'mouse' && targetHover === 0) return;
+        activateLensAt(e.clientX, e.clientY);
       },
       { passive: true }
     );
 
-    heroHeading.addEventListener('pointerleave', () => {
+    const releaseLens = (e?: PointerEvent) => {
+      if (e && e.pointerType !== 'mouse') {
+        // Hold brief elastic pulse on quick tap before settling cleanly
+        window.clearTimeout(touchReleaseTimer);
+        touchReleaseTimer = window.setTimeout(() => {
+          targetHover = 0;
+          ensureLensLoop();
+        }, 320);
+        return;
+      }
       targetHover = 0;
       ensureLensLoop();
-    });
+    };
 
-    heroHeading.addEventListener('pointercancel', () => {
-      targetHover = 0;
-      ensureLensLoop();
+    heroHeading.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse') releaseLens();
     });
+    heroHeading.addEventListener('pointerup', releaseLens, { passive: true });
+    heroHeading.addEventListener('pointercancel', releaseLens, { passive: true });
   }
 
   const cleanupHeadlineVisuals = () => {
@@ -752,6 +1075,11 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
       window.cancelAnimationFrame(lensRaf);
       lensRaf = 0;
     }
+    if (scrubRafId) {
+      window.cancelAnimationFrame(scrubRafId);
+      scrubRafId = 0;
+    }
+    exitTrigger?.kill();
     chromeTorus?.dispose();
     textLens?.dispose();
   };
@@ -841,17 +1169,18 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
     });
   }
 
-  // 2c. Layered Background Logo Parallax + Subtle 3D Chrome 'o' Parallax + Minimal Blue-Accent Hero Pointer
+  // 2c. Layered Background Logo Parallax + Subtle 3D Chrome 'o' Parallax (Desktop Mouse + Touch/Tablet)
   const homeSecEl = document.getElementById('home');
   const parallaxItems = Array.from(document.querySelectorAll<HTMLElement>('[data-parallax-item]'));
   const heroPointer = document.getElementById('hero-pointer');
 
-  if (homeSecEl && !prefersReducedMotion && supportsHoverFine) {
+  if (homeSecEl && !prefersReducedMotion) {
     let targetNx = 0;
     let targetNy = 0;
     let curNx = 0;
     let curNy = 0;
     let pRaf = 0;
+    let touchDecayTimer = 0;
 
     const stepParallax = () => {
       curNx += (targetNx - curNx) * 0.09;
@@ -875,40 +1204,58 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
       if (!pRaf) pRaf = window.requestAnimationFrame(stepParallax);
     };
 
-    homeSecEl.addEventListener(
-      'pointermove',
-      (e) => {
-        if (e.pointerType !== 'mouse') return;
-        const rect = homeSecEl.getBoundingClientRect();
-        const nx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
-        const ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
-        targetNx = Math.max(-1, Math.min(1, nx));
-        targetNy = Math.max(-1, Math.min(1, ny));
-        chromeTorus?.setParallax(targetNx, targetNy);
-        ensureParallax();
+    const updateParallaxFromEvent = (e: PointerEvent) => {
+      const rect = homeSecEl.getBoundingClientRect();
+      const nx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
+      const ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
+      targetNx = Math.max(-1, Math.min(1, nx));
+      targetNy = Math.max(-1, Math.min(1, ny));
+      chromeTorus?.setParallax(targetNx, targetNy);
+      ensureParallax();
 
-        if (heroPointer && !document.documentElement.classList.contains('intro-pending')) {
-          homeSecEl.classList.add('has-hero-pointer');
-          heroPointer.style.transform = `translate3d(${(e.clientX - 2).toFixed(1)}px, ${(e.clientY - 2).toFixed(1)}px, 0)`;
-          const targetEl = e.target as Element | null;
-          const overInteractive = Boolean(
-            targetEl?.closest('a, button, [role="slider"], #hero-chrome-canvas, input, summary')
-          );
-          heroPointer.classList.add('is-visible');
-          heroPointer.classList.toggle('is-native-state', overInteractive);
-        }
-      },
-      { passive: true }
-    );
+      if (e.pointerType === 'mouse' && heroPointer && !document.documentElement.classList.contains('intro-pending')) {
+        homeSecEl.classList.add('has-hero-pointer');
+        heroPointer.style.transform = `translate3d(${(e.clientX - 2).toFixed(1)}px, ${(e.clientY - 2).toFixed(1)}px, 0)`;
+        const targetEl = e.target as Element | null;
+        const overInteractive = Boolean(
+          targetEl?.closest('a, button, [role="slider"], #hero-chrome-canvas, input, summary')
+        );
+        heroPointer.classList.add('is-visible');
+        heroPointer.classList.toggle('is-native-state', overInteractive);
+      }
+    };
 
-    homeSecEl.addEventListener('pointerleave', () => {
+    const resetParallax = () => {
       targetNx = 0;
       targetNy = 0;
       chromeTorus?.setParallax(0, 0);
       ensureParallax();
       homeSecEl.classList.remove('has-hero-pointer');
       heroPointer?.classList.remove('is-visible', 'is-native-state');
-    });
+    };
+
+    homeSecEl.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (e.pointerType === 'mouse') return;
+        window.clearTimeout(touchDecayTimer);
+        updateParallaxFromEvent(e);
+      },
+      { passive: true }
+    );
+
+    homeSecEl.addEventListener('pointermove', updateParallaxFromEvent, { passive: true });
+    homeSecEl.addEventListener('pointerleave', resetParallax, { passive: true });
+    homeSecEl.addEventListener(
+      'pointerup',
+      (e) => {
+        if (e.pointerType === 'mouse') return;
+        window.clearTimeout(touchDecayTimer);
+        touchDecayTimer = window.setTimeout(resetParallax, 900);
+      },
+      { passive: true }
+    );
+    homeSecEl.addEventListener('pointercancel', resetParallax, { passive: true });
   }
 
   // 3. Wave-Contour Dot Canvas
@@ -928,7 +1275,7 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
 
       const resize = () => {
         const rect = homeSec.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.5 : 2);
         width = Math.max(300, Math.floor(rect.width));
         height = Math.max(420, Math.floor(rect.height));
         canvas.width = width * dpr;
@@ -984,17 +1331,13 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
       });
 
       if (!prefersReducedMotion) {
-        if (supportsHoverFine) {
-          homeSec.addEventListener(
-            'pointermove',
-            (e) => {
-              const rect = homeSec.getBoundingClientRect();
-              tx = (e.clientX - rect.left) / Math.max(1, rect.width);
-              ty = (e.clientY - rect.top) / Math.max(1, rect.height);
-            },
-            { passive: true }
-          );
-        }
+        const setMeshFocus = (e: PointerEvent) => {
+          const rect = homeSec.getBoundingClientRect();
+          tx = (e.clientX - rect.left) / Math.max(1, rect.width);
+          ty = (e.clientY - rect.top) / Math.max(1, rect.height);
+        };
+        homeSec.addEventListener('pointerdown', setMeshFocus, { passive: true });
+        homeSec.addEventListener('pointermove', setMeshFocus, { passive: true });
 
         const loop = () => {
           t += 0.015;

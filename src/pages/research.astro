@@ -408,6 +408,10 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 </style>
 
 <script>
+  import gsap from 'gsap';
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   document.querySelectorAll<HTMLButtonElement>('[data-study-toggle]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const targetId = btn.dataset.studyToggle;
@@ -418,12 +422,38 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
       const expanded = btn.getAttribute('aria-expanded') === 'true';
       const next = !expanded;
       btn.setAttribute('aria-expanded', String(next));
-      panel.hidden = !next;
 
       const labelEl = btn.querySelector<HTMLElement>('[data-toggle-label]');
       const iconEl = btn.querySelector<HTMLElement>('[data-toggle-icon]');
       if (labelEl) labelEl.textContent = next ? 'Collapse Details' : 'Expand Details';
       if (iconEl) iconEl.textContent = next ? '\u2212' : '+';
+
+      if (prefersReducedMotion) {
+        panel.hidden = !next;
+        return;
+      }
+
+      gsap.killTweensOf(panel);
+      if (next) {
+        panel.hidden = false;
+        gsap.fromTo(
+          panel,
+          { opacity: 0, y: 12 },
+          { opacity: 1, y: 0, duration: 0.34, ease: 'power3.out', clearProps: 'transform,opacity' }
+        );
+      } else {
+        gsap.to(panel, {
+          opacity: 0,
+          y: -8,
+          duration: 0.22,
+          ease: 'power2.in',
+          onComplete: () => {
+            panel.hidden = true;
+            panel.style.opacity = '';
+            panel.style.transform = '';
+          },
+        });
+      }
     });
   });
 </script>
