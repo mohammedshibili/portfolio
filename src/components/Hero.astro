@@ -20,7 +20,7 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
 <section
   id="home"
   aria-labelledby="hero-heading"
-  class="hero-surface relative grid min-h-[max(680px,100svh)] place-items-center overflow-hidden pt-20 pb-32 min-[1500px]:pb-24 sm:pt-24"
+  class="hero-surface relative grid min-h-[max(680px,100svh)] place-items-center overflow-clip pt-20 pb-32 min-[1500px]:pb-24 sm:pt-24"
 >
   <!-- Clean Active-Theme Loading Backdrop (~2.6s sequence: Arms-fold portrait + Mrs Saint Delafield signature -> Portfolio + Smooth glide -> Stagger) -->
   <div
@@ -90,11 +90,11 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
       </div>
     </div>
 
-    <!-- Foreground Layer: Microsoft 365 (Right side on mobile below AWS, upper-right edge beside Hero on desktop) -->
+    <!-- Foreground Layer: Microsoft 365 (Top-center on mobile clear of portrait, upper-right edge beside Hero on tablet/desktop) -->
     <div
       data-parallax-item
       data-parallax-depth="32"
-      class="absolute right-[5%] top-[28%] sm:left-auto sm:right-[3%] sm:top-[30%]"
+      class="absolute left-[44%] top-[14%] -translate-x-1/2 sm:left-auto sm:right-[3%] sm:top-[30%] sm:translate-x-0"
     >
       <div
         style="--ox: -7px; --oy: -10px; --or: 4deg; --period: 9.5s; --delay: -1.5s;"
@@ -168,7 +168,7 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
       <div id="hero-stage-shell" class="hero-stage-shell relative z-20 mx-auto">
       <div
         id="hero-selection-box"
-        class="hero-selection-box relative mx-auto flex w-full flex-col justify-between px-5 pt-6 pb-5 sm:px-[5.2cqw] sm:pt-[3.6cqw] sm:pb-[3.9cqw]"
+        class="hero-selection-box relative mx-auto flex w-full flex-col justify-center px-[4.2cqw] pt-[4.8cqw] pb-[5.2cqw] sm:justify-between sm:px-[5.2cqw] sm:pt-[3.6cqw] sm:pb-[3.9cqw]"
       >
         <!-- Decorative selection frame, 7 static edge/corner handles, and interactive bottom-right "Drag me" slider handle -->
         <div
@@ -199,10 +199,10 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
         >
           <span
             aria-hidden="true"
-            class="hero-drag-hint pointer-events-none absolute left-[calc(50%-14px)] top-[calc(50%+6px)] flex items-start sm:left-[calc(50%+6px)]"
+            class="hero-drag-hint pointer-events-none absolute left-[calc(50%-14px)] top-[calc(50%+6px)] flex items-start lg:left-[calc(50%+6px)]"
           >
             <svg
-              class="h-auto w-[20px] rotate-[18deg] text-[#0F172A] drop-shadow-xs sm:w-[clamp(22px,2.3cqw,32px)] sm:rotate-[6deg] dark:text-[#F8FAFC]"
+              class="h-auto w-[18px] rotate-[18deg] text-[#0F172A] drop-shadow-xs sm:w-[20px] sm:rotate-[16deg] lg:w-[clamp(22px,2.3cqw,32px)] lg:rotate-[6deg] dark:text-[#F8FAFC]"
               viewBox="0 0 24 24"
               fill="currentColor"
               stroke="currentColor"
@@ -212,7 +212,7 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
               <path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z" />
             </svg>
             <b
-              class="-ml-[68px] mt-[22px] whitespace-nowrap rounded-[7px_2px_7px_7px] bg-[#2563EB] px-2.5 py-1 text-[11px] font-bold leading-none text-white shadow-sm sm:-ml-1 sm:mt-[clamp(18px,1.9cqw,28px)] sm:rounded-[2px_7px_7px_7px] sm:text-[clamp(11px,1.15cqw,14px)] dark:bg-[#38BDF8] dark:text-[#090D16]"
+              class="-ml-[68px] mt-[22px] whitespace-nowrap rounded-[7px_2px_7px_7px] bg-[#2563EB] px-2.5 py-1 text-[11px] font-bold leading-none text-white shadow-sm sm:-ml-[66px] sm:mt-[22px] lg:-ml-1 lg:mt-[clamp(18px,1.9cqw,28px)] lg:rounded-[2px_7px_7px_7px] lg:text-[clamp(11px,1.15cqw,14px)] dark:bg-[#38BDF8] dark:text-[#090D16]"
             >
               Drag me
             </b>
@@ -223,17 +223,17 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
         <div class="mx-auto inline-flex max-w-full flex-col items-start">
           <!-- Top Designation Line -->
           <div id="hero-role-line" data-hero-stagger="1" class="text-left">
-            <span class="font-heading text-[13px] font-semibold tracking-[-0.025em] text-[#0F172A] sm:text-[clamp(0.95rem,1.95cqw,1.48rem)] dark:text-[#F8FAFC]">
+            <span class="font-heading text-[max(10.5px,3.35cqw)] font-semibold tracking-[-0.025em] text-[#0F172A] sm:text-[clamp(0.95rem,1.95cqw,1.48rem)] dark:text-[#F8FAFC]">
               Cloud <span class="text-[#2563EB] dark:text-[#38BDF8]">&amp;</span> Network Security Engineer
             </span>
           </div>
 
-          <!-- Display Wordmark: tight spacing around middle 3D chrome 'o' so "Portfolio" reads seamlessly -->
-          <div id="hero-wordmark-stage" class="hero-wordmark-fade hero-wordmark-settled relative mt-1 sm:mt-[0.5cqw]">
+          <!-- Display Wordmark: single-line across mobile/tablet/desktop with tight chrome 'o' spacing -->
+          <div id="hero-wordmark-stage" class="hero-wordmark-fade hero-wordmark-settled relative mt-[1cqw] sm:mt-[0.5cqw]">
             <h1
               id="hero-heading"
               aria-label={`${profile.name} — ${profile.title} Portfolio`}
-              class="select-none font-display text-[clamp(3.1rem,13.6vw,4.5rem)] font-extrabold leading-[0.9] tracking-[-0.04em] text-[#0F172A] sm:text-[19.4cqw] dark:text-[#F8FAFC]"
+              class="select-none whitespace-nowrap font-display text-[15.2cqw] font-extrabold leading-[0.9] tracking-[-0.04em] text-[#0F172A] sm:text-[19.4cqw] dark:text-[#F8FAFC]"
             >
               <span id="hero-wordmark-inner" aria-hidden="true" class="relative inline-block whitespace-nowrap">
                 <span data-hero-word="left">Portf</span><canvas
@@ -285,11 +285,11 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
     </div>
 
     <!-- Centered Magnetic CTAs (View projects + Download CV when public/cv.pdf exists) -->
-    <div data-hero-stagger="2" class="mt-14 flex flex-wrap items-center justify-center gap-3 sm:mt-10 sm:gap-4">
+    <div data-hero-stagger="2" class="mt-14 flex flex-wrap items-center justify-center gap-2.5 sm:mt-12 sm:gap-4 lg:mt-10">
       <a
         href="#projects"
         data-magnetic
-        class="magnetic-pill group inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#2563EB] px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-[#1D4ED8] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F8FAFC] sm:px-7 dark:bg-[#38BDF8] dark:text-[#090D16] dark:hover:bg-[#7DD3FC] dark:focus-visible:ring-[#38BDF8] dark:focus-visible:ring-offset-[#090D16]"
+        class="magnetic-pill group inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#2563EB] px-4 py-2.5 text-[13px] font-bold text-white shadow-sm hover:bg-[#1D4ED8] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F8FAFC] sm:px-6 sm:py-3 sm:text-sm dark:bg-[#38BDF8] dark:text-[#090D16] dark:hover:bg-[#7DD3FC] dark:focus-visible:ring-[#38BDF8] dark:focus-visible:ring-offset-[#090D16]"
       >
         <span>View projects</span>
         <svg
@@ -312,7 +312,7 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
             href={cvHref}
             download="Mohammed-Shibili-Basheer-CV.pdf"
             data-magnetic
-            class="magnetic-pill group inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-blue-300 bg-blue-50/90 px-6 py-3 text-sm font-bold text-[#1D4ED8] backdrop-blur-sm hover:border-[#2563EB] hover:bg-blue-100/80 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F8FAFC] dark:border-sky-400/35 dark:bg-sky-400/10 dark:text-[#38BDF8] dark:hover:border-[#38BDF8] dark:hover:bg-sky-400/20 dark:focus-visible:ring-[#38BDF8] dark:focus-visible:ring-offset-[#090D16]"
+            class="magnetic-pill group inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-blue-300 bg-blue-50/90 px-4 py-2.5 text-[13px] font-bold text-[#1D4ED8] backdrop-blur-sm hover:border-[#2563EB] hover:bg-blue-100/80 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F8FAFC] sm:px-6 sm:py-3 sm:text-sm dark:border-sky-400/35 dark:bg-sky-400/10 dark:text-[#38BDF8] dark:hover:border-[#38BDF8] dark:hover:bg-sky-400/20 dark:focus-visible:ring-[#38BDF8] dark:focus-visible:ring-offset-[#090D16]"
           >
             <span>Download CV</span>
             <svg
@@ -330,13 +330,13 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
       </div>
     </div>
 
-    <!-- Portrait (z-30) + Signed Foreground Signature (z-40) Anchor (intentionally NO z-index/transform here so children participate directly in parent stacking context: Portfolio z-20 -> Portrait z-30 -> Signature z-40) -->
+    <!-- Portrait (z-30) + Signed Foreground Signature (z-40) Anchor on the RIGHT side across ALL viewports (Desktop untouched; Mobile & Tablet mirror the exact layered right composition) -->
     <div
       id="hero-portrait-slot"
-      class="pointer-events-none order-first relative -mb-5 mx-auto w-[min(60vw,236px)] shrink-0 select-none sm:-mb-7 sm:w-[min(39vw,296px)] lg:order-none lg:absolute lg:inset-y-0 lg:-right-5 lg:mb-0 lg:flex lg:w-[clamp(305px,29.5vw,365px)] lg:items-center xl:right-[max(-18px,calc(50%-746px))] xl:w-[clamp(395px,33.8vw,496px)]"
+      class="pointer-events-none absolute top-4 right-0 flex w-[clamp(112px,35.5vw,154px)] items-start select-none sm:-top-2 sm:right-0 sm:w-[clamp(206px,29vw,236px)] lg:inset-y-0 lg:top-auto lg:-right-5 lg:w-[clamp(305px,29.5vw,365px)] lg:items-center xl:right-[max(-18px,calc(50%-746px))] xl:w-[clamp(395px,33.8vw,496px)]"
     >
       <div class="relative w-full lg:-mt-[9%] xl:-mt-[6%]">
-        <!-- Layer 2 (z-30): +40% Portrait positioned in front of right edge of Portfolio without covering face -->
+        <!-- Layer 2 (z-30): Portrait positioned in front of right edge of Portfolio without covering face -->
         <div id="hero-portrait-stage" aria-hidden="true" class="hero-portrait-stage relative z-30 w-full">
           <div id="hero-portrait-exit-wrap" class="hero-portrait-mask relative aspect-[768/720] w-full will-change-transform">
             <img
@@ -365,14 +365,14 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
           </div>
         </div>
 
-        <!-- Layer 3 (z-40): Handwritten Signature anchored cleanly across lower portion of the portrait (crossed forearms / chest, clear above Drag me corner handle) -->
-        <div id="hero-signature-overlay" class="pointer-events-none absolute inset-x-[-14%] bottom-[8%] z-40 flex justify-center sm:inset-x-[-10%] sm:bottom-[9%] lg:bottom-[23%] xl:bottom-[21%]">
+        <!-- Layer 3 (z-40): Handwritten Signature anchored cleanly across lower portion of the portrait (crossed forearms / chest, unclipped inside mobile/tablet viewport & clear above Drag me corner handle) -->
+        <div id="hero-signature-overlay" class="pointer-events-none absolute left-[-28%] right-[2%] bottom-[22%] z-40 flex justify-center sm:left-[-20%] sm:right-[2%] sm:bottom-[23%] lg:inset-x-[-12%] lg:bottom-[23%] xl:bottom-[21%]">
           <button
             id="replay-signature"
             type="button"
             title="Replay calligraphy signature"
             aria-label="Mohammed Shibili Basheer — Activate to replay calligraphy signature"
-            class="hero-sig-btn pointer-events-auto group relative inline-flex min-h-10 cursor-pointer items-center justify-center rounded-xl px-1 py-0 text-[#38BDF8] transition-opacity hover:opacity-90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+            class="hero-sig-btn pointer-events-auto group relative inline-flex min-h-9 cursor-pointer items-center justify-center rounded-xl px-1 py-0 text-[#38BDF8] transition-opacity hover:opacity-90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#38BDF8] lg:min-h-10"
           >
             <span
               id="hero-signature-stage"
@@ -380,7 +380,7 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
             >
               <CalligraphySignature
                 id="hero-signature-svg"
-                class="h-auto w-[214px] drop-shadow-[0_2px_10px_rgba(9,13,22,0.92)] sm:w-[258px] lg:w-[285px] xl:w-[355px]"
+                class="h-auto w-[126px] drop-shadow-[0_2px_10px_rgba(9,13,22,0.92)] min-[375px]:w-[144px] sm:w-[205px] lg:w-[285px] xl:w-[355px]"
               />
             </span>
           </button>
@@ -733,12 +733,12 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
         if (portraitStage) {
           const pRect = portraitStage.getBoundingClientRect();
           const targetPortraitW = isMobile
-            ? Math.min(viewW * 0.72, 272)
+            ? Math.min(viewW * 0.68, 252)
             : isDesktop
               ? Math.min(viewW * 0.30, 410)
-              : Math.min(viewW * 0.44, 320);
+              : Math.min(viewW * 0.42, 310);
           const basePortraitW = pRect.width > 10 ? pRect.width : targetPortraitW;
-          const pScale = Math.max(0.78, Math.min(1.52, targetPortraitW / basePortraitW));
+          const pScale = Math.max(0.78, Math.min(2.35, targetPortraitW / basePortraitW));
           introPortraitW = basePortraitW * pScale;
           introPortraitH = (pRect.height > 10 ? pRect.height : basePortraitW * (720 / 768)) * pScale;
 
@@ -755,9 +755,9 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
 
         // Layer handwritten signature cleanly across the LOWER portion of the centered intro portrait (matching its settled anchor)
         const sRect = sigStage.getBoundingClientRect();
-        const sigTargetW = Math.min(viewW * 0.88, Math.max(isMobile ? 265 : 320, introPortraitW * 0.88));
-        const baseSigW = sRect.width > 10 ? sRect.width : isMobile ? 214 : 355;
-        const sScale = Math.max(0.95, Math.min(1.48, sigTargetW / baseSigW));
+        const sigTargetW = Math.min(viewW * 0.86, Math.max(isMobile ? 240 : 320, introPortraitW * 0.88));
+        const baseSigW = sRect.width > 10 ? sRect.width : isMobile ? 144 : 355;
+        const sScale = Math.max(0.95, Math.min(2.35, sigTargetW / baseSigW));
         const sigAnchorY = introPortraitCenterY + introPortraitH * 0.27;
         const sDx = sRect.width > 10 ? viewW / 2 - (sRect.left + sRect.width / 2) : 0;
         const sDy = sRect.height > 10 ? sigAnchorY - (sRect.top + sRect.height / 2) : 0;
@@ -1107,6 +1107,10 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
     let boxCx = 0;
     let boxCy = 0;
     let baseWidth = 1;
+    let lastTapAt = 0;
+    let lastTapX = 0;
+    let lastTapY = 0;
+    let movedDuringDrag = false;
 
     const clampScale = (nextScale: number) => {
       const maxFit = baseWidth > 10 ? (window.innerWidth - 20) / baseWidth : 1.12;
@@ -1132,6 +1136,7 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
       startDist = Math.max(24, Math.hypot(e.clientX - boxCx, e.clientY - boxCy));
       startScale = currentScale;
       dragging = true;
+      movedDuringDrag = false;
       selectionBox.classList.add('is-dragging');
       resizeGrip.setPointerCapture(e.pointerId);
     });
@@ -1139,6 +1144,7 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
     resizeGrip.addEventListener('pointermove', (e) => {
       if (!dragging) return;
       const dist = Math.hypot(e.clientX - boxCx, e.clientY - boxCy);
+      if (Math.abs(dist - startDist) > 3) movedDuringDrag = true;
       applyScale(startScale * (dist / startDist));
     });
 
@@ -1148,6 +1154,18 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
       selectionBox.classList.remove('is-dragging');
       if (e && resizeGrip.hasPointerCapture(e.pointerId)) {
         resizeGrip.releasePointerCapture(e.pointerId);
+      }
+      if (e && !movedDuringDrag) {
+        const now = performance.now();
+        if (now - lastTapAt < 340 && Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 22) {
+          baseWidth = selectionBox.getBoundingClientRect().width / Math.max(0.5, currentScale);
+          applyScale(1);
+          lastTapAt = 0;
+        } else {
+          lastTapAt = now;
+          lastTapX = e.clientX;
+          lastTapY = e.clientY;
+        }
       }
       window.setTimeout(() => textLens?.refreshTypography(), 360);
     };

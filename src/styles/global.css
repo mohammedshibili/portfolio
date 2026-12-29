@@ -352,15 +352,15 @@ html:not(.dark) #hero-signature-svg {
   transform: rotate(-3deg);
 }
 
-/* Reference-proportioned Hero selection stage centered identically to original layout */
+/* Reference-proportioned Hero selection stage centered across all viewports (Desktop 1024px+ unchanged) */
 .hero-stage-shell {
-  width: min(91vw, 410px);
+  width: min(88vw, 410px);
   container-type: inline-size;
 }
 
 @media (min-width: 640px) {
   .hero-stage-shell {
-    width: min(76vw, 680px);
+    width: min(81vw, 680px);
   }
 }
 
@@ -371,6 +371,7 @@ html:not(.dark) #hero-signature-svg {
 }
 
 .hero-selection-box {
+  min-height: 44cqw;
   touch-action: pan-y;
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   transform-origin: center center;
