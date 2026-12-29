@@ -237,7 +237,17 @@ export function initHeroTextLens({
     return { el, mesh, material, texture: null, originPx, sizePx };
   };
 
-  const planes: WordPlane[] = [createWordPlane(leftWordEl), createWordPlane(rightWordEl)];
+  const rawWordEls = Array.from(containerEl.querySelectorAll<HTMLElement>('[data-hero-word]'));
+  const wordEls: HTMLElement[] = [];
+  const seen = new Set<HTMLElement>();
+  for (const candidate of [...rawWordEls, leftWordEl, rightWordEl]) {
+    if (candidate && !seen.has(candidate)) {
+      seen.add(candidate);
+      wordEls.push(candidate);
+    }
+  }
+
+  const planes: WordPlane[] = wordEls.map((el) => createWordPlane(el));
 
   let disposed = false;
   let rafId = 0;
@@ -271,7 +281,12 @@ export function initHeroTextLens({
 
   const rasterizeWordPlane = (plane: WordPlane, containerRect: DOMRect, parentScale: number) => {
     const elRect = plane.el.getBoundingClientRect();
-    if (elRect.width <= 1 || elRect.height <= 1) return;
+    if (elRect.width <= 1 || elRect.height <= 1) {
+      plane.mesh.visible = false;
+      plane.el.style.color = '';
+      return;
+    }
+    plane.mesh.visible = true;
 
     const invS = 1 / Math.max(0.2, parentScale);
     const elW = elRect.width * invS;
@@ -362,10 +377,11 @@ export function initHeroTextLens({
 
     planes.forEach((p) => rasterizeWordPlane(p, containerRect, parentScale));
 
-    // Only make DOM text transparent once crisp WebGL textures are built & rendered
+    // Only make visible DOM text spans transparent once crisp WebGL textures are built & rendered
     renderer.render(scene, camera);
-    leftWordEl.style.color = 'transparent';
-    rightWordEl.style.color = 'transparent';
+    planes.forEach((p) => {
+      if (p.mesh.visible) p.el.style.color = 'transparent';
+    });
   };
 
   const renderOnce = () => {
@@ -474,8 +490,9 @@ export function initHeroTextLens({
   const onContextLost = (e: Event) => {
     e.preventDefault();
     stopLoop();
-    leftWordEl.style.color = '';
-    rightWordEl.style.color = '';
+    planes.forEach((p) => {
+      p.el.style.color = '';
+    });
     canvas.style.display = 'none';
   };
   canvas.addEventListener('webglcontextlost', onContextLost);
@@ -494,9 +511,8 @@ export function initHeroTextLens({
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('portfolio-theme-change', refreshTypography);
       canvas.removeEventListener('webglcontextlost', onContextLost);
-      leftWordEl.style.color = '';
-      rightWordEl.style.color = '';
       planes.forEach((p) => {
+        p.el.style.color = '';
         p.texture?.dispose();
         p.mesh.geometry.dispose();
         p.material.dispose();

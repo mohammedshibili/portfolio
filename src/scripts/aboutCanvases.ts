@@ -152,7 +152,7 @@ function samplePortraitFromImage(img: HTMLImageElement, viewW: number): Portrait
   const natH = Math.max(1, img.naturalHeight);
   const isMobile = viewW < 640;
   const isTablet = viewW >= 640 && viewW < 1024;
-  const sampleW = isMobile ? 200 : isTablet ? 260 : 340;
+  const sampleW = isMobile ? 240 : isTablet ? 260 : 340;
   const sampleH = Math.max(64, Math.round((sampleW * natH) / natW));
 
   const off = document.createElement('canvas');
@@ -333,7 +333,7 @@ function samplePortraitFromImage(img: HTMLImageElement, viewW: number): Portrait
   }
 
   // 3) High-definition halftone grid preserving true aspect ratio & natural tonal dynamic range
-  const gridCols = isMobile ? 124 : isTablet ? 148 : 178;
+  const gridCols = isMobile ? 148 : isTablet ? 148 : 178;
   const gridRows = Math.max(48, Math.round((gridCols * cropH) / cropW));
   const maxDim = Math.max(cropW, cropH);
   const normSpanW = (cropW / maxDim) * 1.48;
@@ -344,8 +344,8 @@ function samplePortraitFromImage(img: HTMLImageElement, viewW: number): Portrait
   for (let gy = 0; gy < gridRows; gy++) {
     const sy = Math.min(maxY, Math.round(minY + (gy / Math.max(1, gridRows - 1)) * (cropH - 1)));
     const rowNormY = gy / Math.max(1, gridRows - 1);
-    // Smooth feathered dissolve across bottom 20% of t-shirt so hem blends seamlessly
-    const rawDissolve = rowNormY > 0.80 ? clamp01((rowNormY - 0.80) / 0.20) : 0;
+    // Smooth feathered stipple dissolve across lower chest/hem so portrait fades naturally into background
+    const rawDissolve = rowNormY > 0.72 ? clamp01((rowNormY - 0.72) / 0.28) : 0;
     const dissolve = rawDissolve * rawDissolve * (3 - 2 * rawDissolve);
     const staggerX = (gy % 2) * 0.45;
 
@@ -356,7 +356,7 @@ function samplePortraitFromImage(img: HTMLImageElement, viewW: number): Portrait
       if (!keepMask[idx]) continue;
 
       const seed = Math.abs(Math.sin(gx * 12.9898 + gy * 78.233) * 43758.5453) % 1;
-      if (dissolve > 0 && seed < dissolve * 0.88) continue;
+      if (dissolve > 0 && seed < dissolve * 0.94) continue;
 
       const rawLum = lumMap[idx];
       let sumLum = 0;
@@ -403,7 +403,7 @@ function samplePortraitFromImage(img: HTMLImageElement, viewW: number): Portrait
       const normX = (gx + staggerX) / Math.max(1, gridCols - 1) - 0.5;
       const normY = 0.5 - rowNormY;
       const bx = normX * normSpanW;
-      const by = normY * normSpanH - dissolve * 0.025 * seed;
+      const by = normY * normSpanH - dissolve * 0.048 * seed;
 
       // Smooth continuous facial relief without bumpy distortion across eyes/glasses
       const distSq = Math.min(1.0, bx * bx * 1.45 + by * by * 1.45);
@@ -546,14 +546,14 @@ const PORTRAIT_VERT = /* glsl */ `
     float fadeIn = clamp(1.0 - uEntryScatter * 0.72, 0.0, 1.0);
     float fadeOut = clamp(1.0 - uDisperse * 1.08, 0.0, 1.0);
     // Keep opacity balanced so hair curls & eyes stay readable in Dark Mode and highlights stay sculpted in Light Mode
-    float toneVis = mix(0.42 + (1.0 - lum) * 0.58, 0.68 + lum * 0.32, uDarkMode);
+    float toneVis = mix(0.46 + (1.0 - lum) * 0.54, 0.76 + lum * 0.24, uDarkMode);
     vAlpha = aBaseAlpha * toneVis * fadeIn * fadeOut * (isHalo > 0.5 ? (0.65 + 0.35 * sin(uTime * 1.8 + phase)) : 1.0);
 
     float depthScale = 3.3 / max(0.8, -mvPos.z);
     // Halftone dot sizing: Dark Mode highlights are larger bright dots; Light Mode shadows are crisp ink dots
     float halftoneFactor = mix(
-      0.48 + (1.0 - lum) * 0.52,
-      0.46 + lum * 0.64,
+      0.50 + (1.0 - lum) * 0.52,
+      0.52 + lum * 0.66,
       uDarkMode
     );
     float sz = uPointSize * (halftoneFactor + vRepelGlow * 0.32 + rim * 0.14) * depthScale * uPortraitScale;
@@ -585,7 +585,7 @@ const PORTRAIT_FRAG = /* glsl */ `
       : smoothstep(0.5, 0.34, d);
 
     // True neutral grey/white tonal scale for dark hair/shirt contrast + natural facial highlights
-    vec3 darkBody = mix(vec3(0.16, 0.19, 0.25), vec3(0.99, 0.995, 1.0), vLum);
+    vec3 darkBody = mix(vec3(0.20, 0.23, 0.30), vec3(1.0, 1.0, 1.0), pow(vLum, 0.86));
     vec3 lightBody = mix(vec3(0.05, 0.08, 0.13), vec3(0.46, 0.53, 0.63), vLum);
     vec3 baseCol = mix(lightBody, darkBody, uDarkMode);
 
@@ -742,14 +742,18 @@ export function initAboutExperience(opts: AboutSceneOptions): AboutSceneControll
         ptSize: 2.70,
       };
     }
-    // Mobile portrait (< 640px): cleanly anchored above About me intro copy
-    const hBias = viewH < 740 ? 0.46 : 0.43;
+    // Mobile portrait (< 640px): cleanly side-by-side on the TOP RIGHT opposite "Hello! About me." (left)
+    const halfH = Math.tan(THREE.MathUtils.degToRad(18)) * 3.3;
+    const aspect = Math.max(0.4, viewW / Math.max(1, viewH));
+    const halfW = halfH * aspect;
+    const desiredScale = Math.min(0.56, Math.max(0.37, (halfW * 1.04) / 1.3));
+    const yBias = viewH < 640 ? 0.55 : viewH < 780 ? 0.53 : 0.56;
     return {
-      x: 0,
-      y: hBias,
+      x: halfW * 0.43,
+      y: yBias,
       z: 0,
-      scale: viewW < 380 ? 0.64 : 0.70,
-      ptSize: 2.65,
+      scale: desiredScale,
+      ptSize: viewW < 380 ? 2.48 : 2.72,
     };
   };
 

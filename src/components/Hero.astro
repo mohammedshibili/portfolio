@@ -8,6 +8,7 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 const hasCvPdf = fs.existsSync(path.join(process.cwd(), 'public', 'cv.pdf'));
 const cvHref = `${basePath}/cv.pdf`;
 const heroPortraitVideoSrc = `${basePath}/contact/contact-arms-fold-alpha.webm`;
+const heroPortraitSpriteSrc = `${basePath}/contact/contact-arms-fold-sprite.webp`;
 const heroPortraitPosterSrc = `${basePath}/contact/contact-poster.png`;
 
 const audioCandidates = ['ambient.mp3', 'ambient.ogg', 'ambient.wav', 'ambient.m4a'];
@@ -168,7 +169,7 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
       <div id="hero-stage-shell" class="hero-stage-shell relative z-20 mx-auto">
       <div
         id="hero-selection-box"
-        class="hero-selection-box relative mx-auto flex w-full flex-col justify-center px-[4.2cqw] pt-[4.8cqw] pb-[5.2cqw] sm:justify-between sm:px-[5.2cqw] sm:pt-[3.6cqw] sm:pb-[3.9cqw]"
+        class="hero-selection-box relative mx-auto flex w-full flex-col justify-between px-[5.4cqw] pt-[5.4cqw] pb-[11.5cqw] sm:px-[5.2cqw] sm:pt-[3.6cqw] sm:pb-[3.9cqw]"
       >
         <!-- Decorative selection frame, 7 static edge/corner handles, and interactive bottom-right "Drag me" slider handle -->
         <div
@@ -219,24 +220,24 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
           </span>
         </button>
 
-        <!-- Unified Inline Column so Designation Left-Aligns Directly With 'P' of "Portfolio" on Desktop & Mobile -->
-        <div class="mx-auto inline-flex max-w-full flex-col items-start">
+        <!-- Mobile: Left-aligned designation above centered two-line "Port / folio". Desktop/Tablet: Designation left-aligned directly with 'P' of single-line "Portfolio" -->
+        <div class="mx-auto flex w-full flex-col items-center sm:inline-flex sm:w-auto sm:max-w-full sm:items-start">
           <!-- Top Designation Line -->
-          <div id="hero-role-line" data-hero-stagger="1" class="text-left">
-            <span class="font-heading text-[max(10.5px,3.35cqw)] font-semibold tracking-[-0.025em] text-[#0F172A] sm:text-[clamp(0.95rem,1.95cqw,1.48rem)] dark:text-[#F8FAFC]">
+          <div id="hero-role-line" data-hero-stagger="1" class="self-start text-left sm:self-auto">
+            <span class="font-heading text-[max(10.5px,3.85cqw)] font-semibold tracking-[-0.025em] text-[#0F172A] sm:text-[clamp(0.95rem,1.95cqw,1.48rem)] dark:text-[#F8FAFC]">
               Cloud <span class="text-[#2563EB] dark:text-[#38BDF8]">&amp;</span> Network Security Engineer
             </span>
           </div>
 
-          <!-- Display Wordmark: single-line across mobile/tablet/desktop with tight chrome 'o' spacing -->
-          <div id="hero-wordmark-stage" class="hero-wordmark-fade hero-wordmark-settled relative mt-[1cqw] sm:mt-[0.5cqw]">
+          <!-- Display Wordmark: Reference 2-line "Port / folio" on <640px mobile, single-line "Portfolio" on >=640px -->
+          <div id="hero-wordmark-stage" class="hero-wordmark-fade hero-wordmark-settled relative mt-[2.6cqw] sm:mt-[0.5cqw]">
             <h1
               id="hero-heading"
               aria-label={`${profile.name} — ${profile.title} Portfolio`}
-              class="select-none whitespace-nowrap font-display text-[15.2cqw] font-extrabold leading-[0.9] tracking-[-0.04em] text-[#0F172A] sm:text-[19.4cqw] dark:text-[#F8FAFC]"
+              class="select-none whitespace-nowrap font-display text-[21.5cqw] font-extrabold leading-[0.85] tracking-[-0.045em] text-[#0F172A] sm:text-[19.4cqw] sm:leading-[0.9] sm:tracking-[-0.04em] dark:text-[#F8FAFC]"
             >
               <span id="hero-wordmark-inner" aria-hidden="true" class="relative inline-block whitespace-nowrap">
-                <span data-hero-word="left">Portf</span><canvas
+                <span data-hero-word="top" class="block text-center sm:hidden">Port</span><span data-hero-word="left" class="sm:hidden">f</span><span data-hero-word="desktop-left" class="hidden sm:inline">Portf</span><canvas
                   id="hero-chrome-canvas"
                   aria-hidden="true"
                   style="display: inline-block; vertical-align: middle; width: 0.88em; height: 0.88em;"
@@ -330,15 +331,19 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
       </div>
     </div>
 
-    <!-- Portrait (z-30) + Signed Foreground Signature (z-40) Anchor on the RIGHT side across ALL viewports (Desktop untouched; Mobile & Tablet mirror the exact layered right composition) -->
+    <!-- Portrait + Signed Foreground Signature: Right-aligned unobstructive accent on <640px mobile (`z-[15]` behind 2-line title, centered signature `z-40` below `folio`), Desktop/Tablet `Portfolio -> Portrait (z-30) -> Signature (z-40)` preserved -->
     <div
       id="hero-portrait-slot"
-      class="pointer-events-none absolute top-4 right-0 flex w-[clamp(112px,35.5vw,154px)] items-start select-none sm:-top-2 sm:right-0 sm:w-[clamp(206px,29vw,236px)] lg:inset-y-0 lg:top-auto lg:-right-5 lg:w-[clamp(305px,29.5vw,365px)] lg:items-center xl:right-[max(-18px,calc(50%-746px))] xl:w-[clamp(395px,33.8vw,496px)]"
+      class="pointer-events-none absolute top-[6%] right-[1.5%] flex w-[clamp(108px,32.5vw,142px)] items-start select-none sm:-top-2 sm:right-0 sm:w-[clamp(206px,29vw,236px)] lg:inset-y-0 lg:top-auto lg:-right-5 lg:w-[clamp(305px,29.5vw,365px)] lg:items-center xl:right-[max(-18px,calc(50%-746px))] xl:w-[clamp(395px,33.8vw,496px)]"
     >
       <div class="relative w-full lg:-mt-[9%] xl:-mt-[6%]">
-        <!-- Layer 2 (z-30): Portrait positioned in front of right edge of Portfolio without covering face -->
-        <div id="hero-portrait-stage" aria-hidden="true" class="hero-portrait-stage relative z-30 w-full">
-          <div id="hero-portrait-exit-wrap" class="hero-portrait-mask relative aspect-[768/720] w-full will-change-transform">
+        <div
+          id="hero-portrait-stage"
+          data-sprite-src={heroPortraitSpriteSrc}
+          aria-hidden="true"
+          class="hero-portrait-stage relative z-[15] w-full bg-transparent sm:z-30"
+        >
+          <div id="hero-portrait-exit-wrap" class="hero-portrait-mask relative aspect-[768/720] w-full bg-transparent will-change-transform">
             <img
               id="hero-portrait-poster"
               src={heroPortraitPosterSrc}
@@ -347,17 +352,23 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
               height="720"
               decoding="async"
               fetchpriority="high"
-              class="relative z-10 block h-full w-full object-contain object-bottom"
+              class="relative z-10 block h-full w-full bg-transparent object-contain object-bottom"
             />
+
+            <canvas
+              id="hero-portrait-canvas"
+              width="360"
+              height="338"
+              class="pointer-events-none absolute inset-0 z-20 hidden h-full w-full bg-transparent object-contain opacity-0 transition-opacity duration-150"
+            ></canvas>
 
             <video
               id="hero-portrait-video"
               muted
               playsinline
               preload="auto"
-              poster={heroPortraitPosterSrc}
               disablepictureinpicture
-              class="absolute inset-0 z-20 hidden h-full w-full object-contain object-bottom opacity-0 transition-opacity duration-150"
+              class="absolute inset-0 z-20 hidden h-full w-full bg-transparent object-contain object-bottom opacity-0 transition-opacity duration-150"
             >
               <source src={heroPortraitVideoSrc} type="video/webm; codecs=vp9" />
               <source src={heroPortraitVideoSrc} type="video/webm" />
@@ -365,14 +376,14 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
           </div>
         </div>
 
-        <!-- Layer 3 (z-40): Handwritten Signature anchored cleanly across lower portion of the portrait (crossed forearms / chest, unclipped inside mobile/tablet viewport & clear above Drag me corner handle) -->
-        <div id="hero-signature-overlay" class="pointer-events-none absolute left-[-28%] right-[2%] bottom-[22%] z-40 flex justify-center sm:left-[-20%] sm:right-[2%] sm:bottom-[23%] lg:inset-x-[-12%] lg:bottom-[23%] xl:bottom-[21%]">
+        <!-- Layer 3 (z-40): Handwritten Signature centered cleanly beneath "folio" inside the dashed box on <640px mobile, anchored over crossed forearms on >=640px Tablet/Desktop -->
+        <div id="hero-signature-overlay" class="pointer-events-none absolute right-[20vw] bottom-[-80%] z-40 flex justify-center sm:left-[-20%] sm:right-[2%] sm:bottom-[23%] lg:inset-x-[-12%] lg:bottom-[23%] xl:bottom-[21%]">
           <button
             id="replay-signature"
             type="button"
             title="Replay calligraphy signature"
             aria-label="Mohammed Shibili Basheer — Activate to replay calligraphy signature"
-            class="hero-sig-btn pointer-events-auto group relative inline-flex min-h-9 cursor-pointer items-center justify-center rounded-xl px-1 py-0 text-[#38BDF8] transition-opacity hover:opacity-90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#38BDF8] lg:min-h-10"
+            class="hero-sig-btn pointer-events-auto group relative inline-flex min-h-9 cursor-pointer items-center justify-center rounded-xl px-1 py-0 text-[#2563EB] transition-opacity hover:opacity-90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:text-[#38BDF8] dark:focus-visible:ring-[#38BDF8] lg:min-h-10"
           >
             <span
               id="hero-signature-stage"
@@ -380,7 +391,7 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
             >
               <CalligraphySignature
                 id="hero-signature-svg"
-                class="h-auto w-[126px] drop-shadow-[0_2px_10px_rgba(9,13,22,0.92)] min-[375px]:w-[144px] sm:w-[205px] lg:w-[285px] xl:w-[355px]"
+                class="h-auto w-[clamp(178px,54vw,222px)] sm:w-[205px] sm:drop-shadow-[0_2px_10px_rgba(9,13,22,0.92)] lg:w-[285px] xl:w-[355px]"
               />
             </span>
           </button>
@@ -508,35 +519,57 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
   const portraitStage = document.getElementById('hero-portrait-stage');
   const portraitExitWrap = document.getElementById('hero-portrait-exit-wrap');
   const portraitPoster = document.getElementById('hero-portrait-poster') as HTMLImageElement | null;
+  const portraitCanvas = document.getElementById('hero-portrait-canvas') as HTMLCanvasElement | null;
   const portraitVideo = document.getElementById('hero-portrait-video') as HTMLVideoElement | null;
+  const spriteSrc = portraitStage?.dataset.spriteSrc || '';
 
-  const isAppleWebKitOnly =
-    typeof navigator !== 'undefined' &&
-    /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
+  const SPRITE_COLS = 8;
+  const SPRITE_CELL_W = 360;
+  const SPRITE_CELL_H = 338;
+  const SPRITE_LAST_FRAME = 47;
+
+  const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
+  const isIOSDevice =
+    /iPad|iPhone|iPod/i.test(ua) ||
+    (typeof navigator !== 'undefined' && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAppleSafari = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(ua);
   const canPlayVp9 = portraitVideo?.canPlayType('video/webm; codecs="vp9"') ?? '';
   const canPlayWebm = portraitVideo?.canPlayType('video/webm') ?? '';
-  const supportsAlphaWebm = Boolean(portraitVideo && (canPlayVp9 || canPlayWebm) && !isAppleWebKitOnly && !prefersReducedMotion);
+  const tryAlphaWebm = Boolean(
+    portraitVideo && (canPlayVp9 || canPlayWebm) && !isIOSDevice && !isAppleSafari && !prefersReducedMotion
+  );
 
+  type PortraitMode = 'video' | 'sprite' | 'poster';
+  let portraitMode: PortraitMode = prefersReducedMotion ? 'poster' : tryAlphaWebm ? 'video' : 'sprite';
   let videoDuration = 0;
   let videoReady = false;
-  let videoFailed = !supportsAlphaWebm;
+  let spriteReady = false;
+  let spriteImg: HTMLImageElement | null = null;
+  let spriteCtx = portraitCanvas?.getContext('2d', { alpha: true }) ?? null;
+  let spriteIntroRaf = 0;
   let introCompleted = false;
   let exitTrigger: ScrollTrigger | null = null;
   let exitProgress = 0;
   let scrubTargetTime = 0;
   let scrubCurTime = 0;
+  let scrubTargetNorm = 1;
+  let scrubCurNorm = 1;
   let scrubRafId = 0;
   let scrubLastTs = 0;
 
   const getMaxHoldTime = () => Math.max(0.02, (videoDuration || 4) - 0.04);
 
   const showPosterOnly = () => {
-    videoFailed = true;
+    portraitMode = 'poster';
     videoReady = false;
     if (portraitVideo) {
       portraitVideo.pause();
       portraitVideo.classList.add('hidden');
       portraitVideo.style.opacity = '0';
+    }
+    if (portraitCanvas) {
+      portraitCanvas.classList.add('hidden');
+      portraitCanvas.style.opacity = '0';
     }
     if (portraitPoster) {
       portraitPoster.classList.remove('hidden');
@@ -544,13 +577,98 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
     }
   };
 
-  const showVideoSurface = () => {
-    if (videoFailed || !portraitVideo || !videoReady || portraitVideo.videoWidth <= 0) return;
-    portraitVideo.classList.remove('hidden');
-    portraitVideo.style.opacity = '1';
+  const showCanvasSurface = () => {
+    if (!portraitCanvas || !spriteReady || portraitMode !== 'sprite') return;
+    portraitCanvas.classList.remove('hidden');
+    portraitCanvas.style.opacity = '1';
+    if (portraitVideo) {
+      portraitVideo.pause();
+      portraitVideo.classList.add('hidden');
+      portraitVideo.style.opacity = '0';
+    }
     if (portraitPoster) {
       portraitPoster.style.opacity = '0';
     }
+  };
+
+  const showVideoSurface = () => {
+    if (portraitMode !== 'video' || !portraitVideo || !videoReady || portraitVideo.videoWidth <= 0) return;
+    portraitVideo.classList.remove('hidden');
+    portraitVideo.style.opacity = '1';
+    if (portraitCanvas) {
+      portraitCanvas.classList.add('hidden');
+      portraitCanvas.style.opacity = '0';
+    }
+    if (portraitPoster) {
+      portraitPoster.style.opacity = '0';
+    }
+  };
+
+  const drawSpriteProgress = (norm: number) => {
+    if (!spriteCtx || !spriteImg || !spriteReady) return;
+    const clamped = Math.max(0, Math.min(1, norm));
+    const idx = Math.round(clamped * SPRITE_LAST_FRAME);
+    const col = idx % SPRITE_COLS;
+    const row = Math.floor(idx / SPRITE_COLS);
+    spriteCtx.clearRect(0, 0, SPRITE_CELL_W, SPRITE_CELL_H);
+    spriteCtx.drawImage(
+      spriteImg,
+      col * SPRITE_CELL_W,
+      row * SPRITE_CELL_H,
+      SPRITE_CELL_W,
+      SPRITE_CELL_H,
+      0,
+      0,
+      SPRITE_CELL_W,
+      SPRITE_CELL_H
+    );
+  };
+
+  const probeVideoHasAlpha = (vid: HTMLVideoElement): boolean => {
+    try {
+      const probe = document.createElement('canvas');
+      probe.width = 4;
+      probe.height = 4;
+      const ctx = probe.getContext('2d', { alpha: true, willReadFrequently: true });
+      if (!ctx) return false;
+      ctx.clearRect(0, 0, 4, 4);
+      ctx.drawImage(vid, 0, 0, 4, 4);
+      const d = ctx.getImageData(0, 0, 4, 4).data;
+      // Top-left corner of portrait video must remain transparent (alpha <= 12); opaque white/black means VP9 alpha failed
+      return d[3] <= 12;
+    } catch {
+      return false;
+    }
+  };
+
+  const loadSpriteSequence = () => {
+    if (spriteReady) return Promise.resolve(true);
+    if (!spriteSrc || !portraitCanvas || !spriteCtx || prefersReducedMotion) {
+      return Promise.resolve(false);
+    }
+    return new Promise<boolean>((resolve) => {
+      let settled = false;
+      const done = (ok: boolean) => {
+        if (settled) return;
+        settled = true;
+        resolve(ok);
+      };
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => {
+        if (img.naturalWidth > 0) {
+          spriteImg = img;
+          spriteReady = true;
+          portraitMode = 'sprite';
+          done(true);
+        } else {
+          done(false);
+        }
+      };
+      img.onerror = () => done(false);
+      img.src = spriteSrc;
+      window.setTimeout(() => done(spriteReady), 950);
+    });
   };
 
   const waitForScriptFont = () => {
@@ -561,59 +679,100 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
     ]);
   };
 
-  const waitForPortraitVideoMeta = () => {
-    if (!portraitVideo || videoFailed) return Promise.resolve();
-    if (portraitVideo.readyState >= 1 && Number.isFinite(portraitVideo.duration) && portraitVideo.duration > 0.05) {
-      videoDuration = portraitVideo.duration;
-      videoReady = true;
-      return Promise.resolve();
+  const waitForPortraitMedia = async () => {
+    if (prefersReducedMotion || portraitMode === 'poster') {
+      showPosterOnly();
+      return;
     }
-    return new Promise<void>((resolve) => {
-      let settled = false;
-      const done = () => {
-        if (settled) return;
-        settled = true;
-        resolve();
-      };
-      const onReady = () => {
+
+    if (portraitMode === 'video' && portraitVideo) {
+      await new Promise<void>((resolve) => {
+        let settled = false;
+        const done = () => {
+          if (settled) return;
+          settled = true;
+          resolve();
+        };
+        const onReady = () => {
+          if (
+            portraitVideo &&
+            Number.isFinite(portraitVideo.duration) &&
+            portraitVideo.duration > 0.05 &&
+            portraitVideo.videoWidth > 0
+          ) {
+            if (probeVideoHasAlpha(portraitVideo)) {
+              videoDuration = portraitVideo.duration;
+              videoReady = true;
+            } else {
+              // Switch to universal transparent sprite sequence if browser ignored VP9 alpha plane
+              portraitMode = 'sprite';
+            }
+          }
+          done();
+        };
         if (
-          portraitVideo &&
+          portraitVideo.readyState >= 2 &&
           Number.isFinite(portraitVideo.duration) &&
-          portraitVideo.duration > 0.05 &&
-          portraitVideo.videoWidth > 0
+          portraitVideo.duration > 0.05
         ) {
-          videoDuration = portraitVideo.duration;
-          videoReady = true;
+          onReady();
+          return;
         }
-        done();
-      };
-      portraitVideo.addEventListener('loadeddata', onReady, { once: true });
-      portraitVideo.addEventListener('canplay', onReady, { once: true });
-      portraitVideo.addEventListener('error', () => {
-        showPosterOnly();
-        done();
-      }, { once: true });
-      window.setTimeout(done, 650);
-    });
+        portraitVideo.addEventListener('loadeddata', onReady, { once: true });
+        portraitVideo.addEventListener('canplay', onReady, { once: true });
+        portraitVideo.addEventListener(
+          'error',
+          () => {
+            portraitMode = 'sprite';
+            done();
+          },
+          { once: true }
+        );
+        window.setTimeout(() => {
+          if (!videoReady) portraitMode = 'sprite';
+          done();
+        }, 720);
+      });
+    }
+
+    if (portraitMode === 'sprite') {
+      const ok = await loadSpriteSequence();
+      if (!ok) showPosterOnly();
+    }
   };
 
-  const stepExitVideoScrub = (now: number) => {
+  const stepExitPortraitScrub = (now: number) => {
     scrubRafId = 0;
-    if (!introCompleted || videoFailed || !videoReady || !portraitVideo || videoDuration <= 0) {
+    if (!introCompleted) {
       scrubLastTs = 0;
       return;
     }
 
     const dt = scrubLastTs ? Math.min(0.05, Math.max(0.001, (now - scrubLastTs) / 1000)) : 1 / 60;
     scrubLastTs = now;
-
     const alpha = 1 - Math.exp(-18 * dt);
-    scrubCurTime += (scrubTargetTime - scrubCurTime) * alpha;
 
-    const diff = Math.abs(scrubTargetTime - scrubCurTime);
-    if (diff <= 0.008) {
-      scrubCurTime = scrubTargetTime;
+    if (portraitMode === 'sprite' && spriteReady) {
+      scrubCurNorm += (scrubTargetNorm - scrubCurNorm) * alpha;
+      const diff = Math.abs(scrubTargetNorm - scrubCurNorm);
+      if (diff <= 0.004) scrubCurNorm = scrubTargetNorm;
+      drawSpriteProgress(scrubCurNorm);
+      if (diff > 0.004) {
+        scrubRafId = window.requestAnimationFrame(stepExitPortraitScrub);
+      } else {
+        scrubLastTs = 0;
+      }
+      return;
     }
+
+    if (portraitMode !== 'video' || !videoReady || !portraitVideo || videoDuration <= 0) {
+      scrubLastTs = 0;
+      return;
+    }
+
+    scrubCurTime += (scrubTargetTime - scrubCurTime) * alpha;
+    const diff = Math.abs(scrubTargetTime - scrubCurTime);
+    if (diff <= 0.008) scrubCurTime = scrubTargetTime;
 
     if (!portraitVideo.seeking && Math.abs(scrubCurTime - portraitVideo.currentTime) > 0.014) {
       try {
@@ -625,7 +784,7 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
     }
 
     if (diff > 0.008) {
-      scrubRafId = window.requestAnimationFrame(stepExitVideoScrub);
+      scrubRafId = window.requestAnimationFrame(stepExitPortraitScrub);
     } else {
       scrubLastTs = 0;
     }
@@ -635,14 +794,20 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
     exitProgress = Math.max(0, Math.min(1, p));
     if (!introCompleted) return;
 
-    // Reverse video cleanly from crossed-arms final frame (duration - 0.04) down to relaxed open arms (0)
-    if (!videoFailed && videoReady && portraitVideo && videoDuration > 0) {
+    const unfoldRatio = Math.min(1, exitProgress * 1.35);
+
+    if (portraitMode === 'sprite' && spriteReady) {
+      scrubTargetNorm = 1 - unfoldRatio;
+      if (!scrubRafId) {
+        scrubLastTs = 0;
+        scrubRafId = window.requestAnimationFrame(stepExitPortraitScrub);
+      }
+    } else if (portraitMode === 'video' && videoReady && portraitVideo && videoDuration > 0) {
       portraitVideo.pause();
-      const unfoldRatio = Math.min(1, exitProgress * 1.35);
       scrubTargetTime = (1 - unfoldRatio) * getMaxHoldTime();
       if (!scrubRafId) {
         scrubLastTs = 0;
-        scrubRafId = window.requestAnimationFrame(stepExitVideoScrub);
+        scrubRafId = window.requestAnimationFrame(stepExitPortraitScrub);
       }
     }
 
@@ -677,7 +842,16 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
 
   const holdFinalCrossedArmsPose = () => {
     introCompleted = true;
-    if (!videoFailed && videoReady && portraitVideo && videoDuration > 0) {
+    if (spriteIntroRaf) {
+      window.cancelAnimationFrame(spriteIntroRaf);
+      spriteIntroRaf = 0;
+    }
+    if (portraitMode === 'sprite' && spriteReady) {
+      scrubTargetNorm = 1;
+      scrubCurNorm = 1;
+      drawSpriteProgress(1);
+      showCanvasSurface();
+    } else if (portraitMode === 'video' && videoReady && portraitVideo && videoDuration > 0) {
       portraitVideo.pause();
       const holdT = getMaxHoldTime();
       scrubTargetTime = holdT;
@@ -692,15 +866,15 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
     setupHeroPortraitExitScrub();
   };
 
-  if (portraitVideo && supportsAlphaWebm) {
-    portraitVideo.addEventListener('error', showPosterOnly);
-    portraitVideo.addEventListener('loadedmetadata', () => {
-      if (Number.isFinite(portraitVideo.duration) && portraitVideo.duration > 0.05 && portraitVideo.videoWidth > 0) {
-        videoDuration = portraitVideo.duration;
-        videoReady = true;
-      }
+  if (portraitVideo && portraitMode === 'video') {
+    portraitVideo.addEventListener('error', () => {
+      portraitMode = 'sprite';
+      loadSpriteSequence().then((ok) => {
+        if (ok) holdFinalCrossedArmsPose();
+        else showPosterOnly();
+      });
     });
-  } else {
+  } else if (portraitMode === 'poster') {
     showPosterOnly();
   }
 
@@ -713,7 +887,7 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
 
   if (document.documentElement.classList.contains('intro-pending') && !prefersReducedMotion && sigStage) {
     wordmarkStage?.classList.remove('hero-wordmark-settled');
-    Promise.all([waitForScriptFont(), waitForPortraitVideoMeta()])
+    Promise.all([waitForScriptFont(), waitForPortraitMedia()])
       .then(() => {
         if (!document.documentElement.classList.contains('intro-pending')) {
           holdFinalCrossedArmsPose();
@@ -769,8 +943,26 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
 
         sigStage.classList.add('is-positioned', 'is-signing');
 
-        // Start natural arm-folding video synchronized with signature drawing (~1.84s to crossed-arms pose)
-        if (!videoFailed && videoReady && portraitVideo && videoDuration > 0) {
+        // Start natural arm-folding animation (transparent VP9 video OR verified alpha WebP sprite sheet for iOS Safari)
+        if (portraitMode === 'sprite' && spriteReady) {
+          drawSpriteProgress(0);
+          showCanvasSurface();
+          const animStart = performance.now();
+          const stepIntroSprite = (now: number) => {
+            if (introCompleted) {
+              spriteIntroRaf = 0;
+              return;
+            }
+            const tNorm = Math.min(1, (now - animStart) / 1840);
+            drawSpriteProgress(tNorm);
+            if (tNorm < 1) {
+              spriteIntroRaf = window.requestAnimationFrame(stepIntroSprite);
+            } else {
+              spriteIntroRaf = 0;
+            }
+          };
+          spriteIntroRaf = window.requestAnimationFrame(stepIntroSprite);
+        } else if (portraitMode === 'video' && videoReady && portraitVideo && videoDuration > 0) {
           showVideoSurface();
           portraitVideo.currentTime = 0;
           portraitVideo.playbackRate = Math.max(1.5, Math.min(2.4, videoDuration / 1.84));
@@ -818,7 +1010,7 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
     document.documentElement.classList.remove('intro-pending', 'intro-wordmark-lock', 'intro-sig-prep');
     wordmarkStage?.classList.add('hero-wordmark-settled');
     if (!prefersReducedMotion) {
-      waitForPortraitVideoMeta().then(() => {
+      waitForPortraitMedia().then(() => {
         holdFinalCrossedArmsPose();
         ScrollTrigger.refresh();
       });
@@ -1084,6 +1276,10 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
     if (lensRaf) {
       window.cancelAnimationFrame(lensRaf);
       lensRaf = 0;
+    }
+    if (spriteIntroRaf) {
+      window.cancelAnimationFrame(spriteIntroRaf);
+      spriteIntroRaf = 0;
     }
     if (scrubRafId) {
       window.cancelAnimationFrame(scrubRafId);
