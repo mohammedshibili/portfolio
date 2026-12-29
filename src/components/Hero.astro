@@ -21,7 +21,7 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
 <section
   id="home"
   aria-labelledby="hero-heading"
-  class="hero-surface relative grid min-h-[max(680px,100svh)] place-items-center overflow-clip pt-20 pb-32 min-[1500px]:pb-24 sm:pt-24"
+  class="hero-surface relative grid min-h-[100svh] place-items-center overflow-clip pt-16 pb-24 sm:min-h-[max(680px,100svh)] sm:pt-24 sm:pb-32 min-[1500px]:pb-24"
 >
   <!-- Clean Active-Theme Loading Backdrop (~2.6s sequence: Arms-fold portrait + Mrs Saint Delafield signature -> Portfolio + Smooth glide -> Stagger) -->
   <div
@@ -162,14 +162,14 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
   </div>
 
   <!-- Centered Hero Composition: Portfolio (z-20) -> Portrait (z-30) -> Signature (z-40) -->
-  <div class="relative mx-auto flex w-full flex-col items-center justify-center px-3 py-5 text-center sm:py-6">
+  <div class="relative mx-auto flex w-full flex-col items-center justify-center px-3 py-4 text-center sm:py-6">
     <!-- Layer 1 (z-20): Foreground Typography Centerpiece (Portfolio, Chrome O, Magnify, Drag me, Designation, CTAs) -->
     <div class="relative z-20 flex w-full flex-col items-center">
       <!-- Reference-Proportioned Resizable Dashed Selection Frame -->
       <div id="hero-stage-shell" class="hero-stage-shell relative z-20 mx-auto">
       <div
         id="hero-selection-box"
-        class="hero-selection-box relative mx-auto flex w-full flex-col justify-between px-[5.4cqw] pt-[5.4cqw] pb-[11.5cqw] sm:px-[5.2cqw] sm:pt-[3.6cqw] sm:pb-[3.9cqw]"
+        class="hero-selection-box relative mx-auto flex w-full flex-col justify-start px-[5.4cqw] pt-[5cqw] pb-[11cqw] sm:justify-between sm:px-[5.2cqw] sm:pt-[3.6cqw] sm:pb-[3.9cqw]"
       >
         <!-- Decorative selection frame, 7 static edge/corner handles, and interactive bottom-right "Drag me" slider handle -->
         <div
@@ -220,24 +220,24 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
           </span>
         </button>
 
-        <!-- Mobile: Left-aligned designation above centered two-line "Port / folio". Desktop/Tablet: Designation left-aligned directly with 'P' of single-line "Portfolio" -->
-        <div class="mx-auto flex w-full flex-col items-center sm:inline-flex sm:w-auto sm:max-w-full sm:items-start">
+        <!-- Mobile: Left-aligned designation + both lines "Port / folio" aligned strictly with "Cloud". Desktop/Tablet: Designation left-aligned directly with 'P' of single-line "Portfolio" -->
+        <div class="mx-auto flex w-full flex-col items-start sm:inline-flex sm:w-auto sm:max-w-full sm:items-start">
           <!-- Top Designation Line -->
           <div id="hero-role-line" data-hero-stagger="1" class="self-start text-left sm:self-auto">
-            <span class="font-heading text-[max(10.5px,3.85cqw)] font-semibold tracking-[-0.025em] text-[#0F172A] sm:text-[clamp(0.95rem,1.95cqw,1.48rem)] dark:text-[#F8FAFC]">
+            <span class="font-heading text-[max(9.5px,3.4cqw)] font-semibold tracking-[-0.025em] text-[#0F172A] min-[360px]:text-[max(10.5px,3.6cqw)] sm:text-[clamp(0.95rem,1.95cqw,1.48rem)] dark:text-[#F8FAFC]">
               Cloud <span class="text-[#2563EB] dark:text-[#38BDF8]">&amp;</span> Network Security Engineer
             </span>
           </div>
 
-          <!-- Display Wordmark: Reference 2-line "Port / folio" on <640px mobile, single-line "Portfolio" on >=640px -->
-          <div id="hero-wordmark-stage" class="hero-wordmark-fade hero-wordmark-settled relative mt-[2.6cqw] sm:mt-[0.5cqw]">
+          <!-- Display Wordmark: Left-aligned 2-line "Port / folio" on <640px mobile, single-line "Portfolio" on >=640px -->
+          <div id="hero-wordmark-stage" class="hero-wordmark-fade hero-wordmark-settled relative mt-[2.2cqw] sm:mt-[0.5cqw]">
             <h1
               id="hero-heading"
               aria-label={`${profile.name} — ${profile.title} Portfolio`}
-              class="select-none whitespace-nowrap font-display text-[21.5cqw] font-extrabold leading-[0.85] tracking-[-0.045em] text-[#0F172A] sm:text-[19.4cqw] sm:leading-[0.9] sm:tracking-[-0.04em] dark:text-[#F8FAFC]"
+              class="select-none whitespace-nowrap text-left font-display text-[19.8cqw] font-extrabold leading-[0.86] tracking-[-0.045em] text-[#0F172A] sm:text-center sm:text-[19.4cqw] sm:leading-[0.9] sm:tracking-[-0.04em] dark:text-[#F8FAFC]"
             >
-              <span id="hero-wordmark-inner" aria-hidden="true" class="relative inline-block whitespace-nowrap">
-                <span data-hero-word="top" class="block text-center sm:hidden">Port</span><span data-hero-word="left" class="sm:hidden">f</span><span data-hero-word="desktop-left" class="hidden sm:inline">Portf</span><canvas
+              <span id="hero-wordmark-inner" aria-hidden="true" class="relative inline-block whitespace-nowrap text-left">
+                <span data-hero-word="top" class="block text-left sm:hidden">Port</span><span data-hero-word="left" class="sm:hidden">f</span><span data-hero-word="desktop-left" class="hidden sm:inline">Portf</span><canvas
                   id="hero-chrome-canvas"
                   aria-hidden="true"
                   style="display: inline-block; vertical-align: middle; width: 0.88em; height: 0.88em;"
@@ -285,8 +285,8 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
       </div>
     </div>
 
-    <!-- Centered Magnetic CTAs (View projects + Download CV when public/cv.pdf exists) -->
-    <div data-hero-stagger="2" class="mt-14 flex flex-wrap items-center justify-center gap-2.5 sm:mt-12 sm:gap-4 lg:mt-10">
+    <!-- Centered Magnetic CTAs (View projects + Download CV when public/cv.pdf exists; generous gap clear below Drag me on mobile) -->
+    <div data-hero-stagger="2" class="mt-[70px] flex flex-wrap items-center justify-center gap-2.5 sm:mt-12 sm:gap-4 lg:mt-10">
       <a
         href="#projects"
         data-magnetic
@@ -331,17 +331,17 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
       </div>
     </div>
 
-    <!-- Portrait + Signed Foreground Signature: Right-aligned unobstructive accent on <640px mobile (`z-[15]` behind 2-line title, centered signature `z-40` below `folio`), Desktop/Tablet `Portfolio -> Portrait (z-30) -> Signature (z-40)` preserved -->
+    <!-- Portrait (z-30 in foreground) + Signed Signature (z-40): ~50% larger right-aligned portrait overlapping rightmost 'o' edge lightly, lower edge aligned with bottom of final 'o' on <640px mobile; Desktop/Tablet untouched -->
     <div
       id="hero-portrait-slot"
-      class="pointer-events-none absolute top-[6%] right-[1.5%] flex w-[clamp(108px,32.5vw,142px)] items-start select-none sm:-top-2 sm:right-0 sm:w-[clamp(206px,29vw,236px)] lg:inset-y-0 lg:top-auto lg:-right-5 lg:w-[clamp(305px,29.5vw,365px)] lg:items-center xl:right-[max(-18px,calc(50%-746px))] xl:w-[clamp(395px,33.8vw,496px)]"
+      class="pointer-events-none absolute -top-1 right-[7.5%] flex w-[clamp(146px,46vw,196px)] items-start select-none min-[360px]:right-[9%] sm:-top-2 sm:right-0 sm:w-[clamp(206px,29vw,236px)] lg:inset-y-0 lg:top-auto lg:-right-5 lg:w-[clamp(305px,29.5vw,365px)] lg:items-center xl:right-[max(-18px,calc(50%-746px))] xl:w-[clamp(395px,33.8vw,496px)]"
     >
       <div class="relative w-full lg:-mt-[9%] xl:-mt-[6%]">
         <div
           id="hero-portrait-stage"
           data-sprite-src={heroPortraitSpriteSrc}
           aria-hidden="true"
-          class="hero-portrait-stage relative z-[15] w-full bg-transparent sm:z-30"
+          class="hero-portrait-stage relative z-30 w-full bg-transparent"
         >
           <div id="hero-portrait-exit-wrap" class="hero-portrait-mask relative aspect-[768/720] w-full bg-transparent will-change-transform">
             <img
@@ -376,8 +376,8 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
           </div>
         </div>
 
-        <!-- Layer 3 (z-40): Handwritten Signature centered cleanly beneath "folio" inside the dashed box on <640px mobile, anchored over crossed forearms on >=640px Tablet/Desktop -->
-        <div id="hero-signature-overlay" class="pointer-events-none absolute right-[20vw] bottom-[-80%] z-40 flex justify-center sm:left-[-20%] sm:right-[2%] sm:bottom-[23%] lg:inset-x-[-12%] lg:bottom-[23%] xl:bottom-[21%]">
+        <!-- Layer 3 (z-40): Signature anchored cleanly at its exact spot directly beneath "folio" inside the dashed box on <640px mobile, unchanged font/size/animation; on >=640px over crossed forearms -->
+        <div id="hero-signature-overlay" class="pointer-events-none absolute right-[15vw] bottom-[-33%] z-40 flex justify-center min-[360px]:right-[13.5vw] sm:left-[-20%] sm:right-[2%] sm:bottom-[23%] lg:inset-x-[-12%] lg:bottom-[23%] xl:bottom-[21%]">
           <button
             id="replay-signature"
             type="button"
@@ -403,9 +403,9 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
   <!-- Bottom .hero-foot Bar (socials left, scroll center desktop, compact sound toggle right Desktop & Mobile) -->
   <div
     data-hero-stagger="3"
-    class="wrap hero-foot absolute bottom-20 left-0 right-0 z-20 flex items-center justify-between gap-3 min-[1500px]:bottom-6"
+    class="wrap hero-foot absolute bottom-[72px] left-0 right-0 z-20 flex items-center justify-between gap-3 sm:bottom-20 min-[1500px]:bottom-6"
   >
-    <ul role="list" aria-label="Quick social links" class="flex items-center gap-2 sm:gap-3.5">
+    <ul role="list" aria-label="Quick social links" class="flex items-center gap-1 min-[360px]:gap-2 sm:gap-3.5">
       {
         socials.map((social) => {
           const iconKey = (social.icon ?? social.label ?? social.name).toLowerCase();
@@ -418,7 +418,7 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
                 rel={isExternal ? 'noopener noreferrer' : undefined}
                 aria-label={social.name}
                 title={social.name}
-                class="inline-flex h-10 w-10 items-center justify-center rounded-full text-slate-600 transition-all hover:-translate-y-0.5 hover:text-[#2563EB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:text-slate-400 dark:hover:text-[#38BDF8] dark:focus-visible:ring-[#38BDF8]"
+                class="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-600 transition-all hover:-translate-y-0.5 hover:text-[#2563EB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] min-[360px]:h-10 min-[360px]:w-10 dark:text-slate-400 dark:hover:text-[#38BDF8] dark:focus-visible:ring-[#38BDF8]"
               >
                 {iconKey === 'linkedin' && (
                   <svg aria-hidden="true" class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor">
@@ -471,7 +471,7 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
         data-audio-src={audioSrc}
         aria-label="Ambient sound — Sound off"
         aria-pressed="false"
-        class="hero-sound inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-3 rounded-full border border-slate-300/80 bg-white/85 px-3.5 py-2 text-[13px] font-medium text-[#334155] backdrop-blur-md transition-colors hover:border-[#2563EB]/60 hover:text-[#0F172A] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] aria-pressed:border-[#2563EB]/60 aria-pressed:text-[#0F172A] dark:border-slate-700/80 dark:bg-[#0F172A]/85 dark:text-[#CBD5E1] dark:hover:border-[#38BDF8]/60 dark:hover:text-[#F8FAFC] dark:aria-pressed:border-[#38BDF8]/60 dark:aria-pressed:text-[#F8FAFC] dark:focus-visible:ring-[#38BDF8]"
+        class="hero-sound inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full border border-slate-300/80 bg-white/85 px-2.5 py-1.5 text-[11.5px] font-medium text-[#334155] backdrop-blur-md transition-colors hover:border-[#2563EB]/60 hover:text-[#0F172A] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] aria-pressed:border-[#2563EB]/60 aria-pressed:text-[#0F172A] min-[360px]:min-h-11 min-[360px]:gap-3 min-[360px]:px-3.5 min-[360px]:py-2 min-[360px]:text-[13px] dark:border-slate-700/80 dark:bg-[#0F172A]/85 dark:text-[#CBD5E1] dark:hover:border-[#38BDF8]/60 dark:hover:text-[#F8FAFC] dark:aria-pressed:border-[#38BDF8]/60 dark:aria-pressed:text-[#F8FAFC] dark:focus-visible:ring-[#38BDF8]"
       >
         <span aria-hidden="true" class="flex h-[20px] w-[27px] items-center gap-[3px]">
           <i style="--bar-delay: 0s;" class="sound-bar block h-[6px] w-[2px] rounded-full bg-[#2563EB] dark:bg-[#38BDF8]"></i>
