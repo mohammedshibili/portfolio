@@ -135,8 +135,8 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
       </div>
     </div>
 
-    <!-- Background Layer: Network Flow / Telemetry (Lower-Right beside CTAs, clear of portrait torso) -->
-    <div data-parallax-item data-parallax-depth="11" class="absolute bottom-[22%] right-[32%] hidden lg:block">
+    <!-- Background Layer: Network Flow / Telemetry (Lower-Right beside CTAs, clear of centered stage & portrait) -->
+    <div data-parallax-item data-parallax-depth="11" class="absolute bottom-[22%] right-[34%] hidden lg:block">
       <div
         style="--ox: -8px; --oy: -9px; --or: -4deg; --period: 10s; --delay: -5s;"
         class="hero-orbiter flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200/70 bg-white/60 text-slate-500 opacity-70 blur-[0.4px] backdrop-blur-md dark:border-slate-700/60 dark:bg-[#0F172A]/60 dark:text-slate-400"
@@ -160,12 +160,12 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
     </svg>
   </div>
 
-  <!-- Responsive Two-Column Hero Grid (Left: Dashed Portfolio Stage + CTAs | Right: Crossed-Arms Portrait) -->
-  <div class="relative z-30 mx-auto flex w-[min(94vw,1380px)] flex-col items-center justify-center gap-3 px-2 py-4 text-center sm:gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_clamp(260px,24.5vw,365px)] lg:items-center lg:gap-6 lg:px-4">
-    <!-- Left Column: Selection Frame, Wordmark, Signature, and Magnetic CTAs (z-30 so signature sits IN FRONT of portrait z-[26] during intro) -->
-    <div class="relative z-30 flex w-full min-w-0 flex-col items-center lg:pb-8">
+  <!-- Centered Hero Composition: Portfolio (z-20) -> Portrait (z-30) -> Signature (z-40) -->
+  <div class="relative mx-auto flex w-full flex-col items-center justify-center px-3 py-5 text-center sm:py-6">
+    <!-- Layer 1 (z-20): Foreground Typography Centerpiece (Portfolio, Chrome O, Magnify, Drag me, Designation, CTAs) -->
+    <div class="relative z-20 flex w-full flex-col items-center">
       <!-- Reference-Proportioned Resizable Dashed Selection Frame -->
-      <div id="hero-stage-shell" class="hero-stage-shell relative z-30 mx-auto">
+      <div id="hero-stage-shell" class="hero-stage-shell relative z-20 mx-auto">
       <div
         id="hero-selection-box"
         class="hero-selection-box relative mx-auto flex w-full flex-col justify-between px-5 pt-6 pb-5 sm:px-[5.2cqw] sm:pt-[3.6cqw] sm:pb-[3.9cqw]"
@@ -281,27 +281,6 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
           </h1>
           </div>
         </div>
-
-      <!-- Single Shared Southampton Signature: draws on clean intro canvas, then glides & resizes directly beneath Portfolio -->
-      <div class="mt-2.5 flex justify-center sm:mt-0 sm:block">
-        <button
-          id="replay-signature"
-          type="button"
-          title="Replay calligraphy signature"
-          aria-label="Mohammed Shibili Basheer — Activate to replay calligraphy signature"
-          class="hero-sig-btn group relative z-30 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl px-1 py-0.5 text-[#2563EB] transition-opacity hover:opacity-90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] sm:absolute sm:bottom-[0.4cqw] sm:right-[3.8cqw] dark:text-[#38BDF8] dark:focus-visible:ring-[#38BDF8]"
-        >
-          <span
-            id="hero-signature-stage"
-            class="hero-sig-stage inline-flex items-center justify-center"
-          >
-            <CalligraphySignature
-              id="hero-signature-svg"
-              class="h-auto w-[274px] drop-shadow-[0_1px_5px_rgba(248,250,252,0.85)] sm:w-[clamp(250px,36cqw,410px)] dark:drop-shadow-[0_2px_10px_rgba(9,13,22,0.9)]"
-            />
-          </span>
-        </button>
-      </div>
       </div>
     </div>
 
@@ -351,36 +330,61 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
       </div>
     </div>
 
-    <!-- Right Column (Top Centered on Mobile/Tablet): Loading Intro Portrait -> Settled Crossed-Arms Hero Portrait -> Scroll-Scrubbed Exit -->
+    <!-- Portrait (z-30) + Signed Foreground Signature (z-40) Anchor (intentionally NO z-index/transform here so children participate directly in parent stacking context: Portfolio z-20 -> Portrait z-30 -> Signature z-40) -->
     <div
-      id="hero-portrait-stage"
-      aria-hidden="true"
-      class="hero-portrait-stage pointer-events-none relative z-[26] order-first mx-auto w-[min(45vw,172px)] shrink-0 select-none sm:w-[216px] lg:order-last lg:mx-0 lg:w-full lg:pb-8"
+      id="hero-portrait-slot"
+      class="pointer-events-none order-first relative -mb-5 mx-auto w-[min(60vw,236px)] shrink-0 select-none sm:-mb-7 sm:w-[min(39vw,296px)] lg:order-none lg:absolute lg:inset-y-0 lg:-right-5 lg:mb-0 lg:flex lg:w-[clamp(305px,29.5vw,365px)] lg:items-center xl:right-[max(-18px,calc(50%-746px))] xl:w-[clamp(395px,33.8vw,496px)]"
     >
-      <div id="hero-portrait-exit-wrap" class="hero-portrait-mask relative aspect-[768/720] w-full will-change-transform">
-        <img
-          id="hero-portrait-poster"
-          src={heroPortraitPosterSrc}
-          alt=""
-          width="768"
-          height="720"
-          decoding="async"
-          fetchpriority="high"
-          class="relative z-10 block h-full w-full object-contain object-bottom drop-shadow-[0_12px_28px_rgba(15,23,42,0.14)] dark:drop-shadow-[0_16px_34px_rgba(2,6,23,0.72)]"
-        />
+      <div class="relative w-full lg:-mt-[9%] xl:-mt-[6%]">
+        <!-- Layer 2 (z-30): +40% Portrait positioned in front of right edge of Portfolio without covering face -->
+        <div id="hero-portrait-stage" aria-hidden="true" class="hero-portrait-stage relative z-30 w-full">
+          <div id="hero-portrait-exit-wrap" class="hero-portrait-mask relative aspect-[768/720] w-full will-change-transform">
+            <img
+              id="hero-portrait-poster"
+              src={heroPortraitPosterSrc}
+              alt=""
+              width="768"
+              height="720"
+              decoding="async"
+              fetchpriority="high"
+              class="relative z-10 block h-full w-full object-contain object-bottom"
+            />
 
-        <video
-          id="hero-portrait-video"
-          muted
-          playsinline
-          preload="auto"
-          poster={heroPortraitPosterSrc}
-          disablepictureinpicture
-          class="absolute inset-0 z-20 hidden h-full w-full object-contain object-bottom opacity-0 transition-opacity duration-150 drop-shadow-[0_12px_28px_rgba(15,23,42,0.14)] dark:drop-shadow-[0_16px_34px_rgba(2,6,23,0.72)]"
-        >
-          <source src={heroPortraitVideoSrc} type="video/webm; codecs=vp9" />
-          <source src={heroPortraitVideoSrc} type="video/webm" />
-        </video>
+            <video
+              id="hero-portrait-video"
+              muted
+              playsinline
+              preload="auto"
+              poster={heroPortraitPosterSrc}
+              disablepictureinpicture
+              class="absolute inset-0 z-20 hidden h-full w-full object-contain object-bottom opacity-0 transition-opacity duration-150"
+            >
+              <source src={heroPortraitVideoSrc} type="video/webm; codecs=vp9" />
+              <source src={heroPortraitVideoSrc} type="video/webm" />
+            </video>
+          </div>
+        </div>
+
+        <!-- Layer 3 (z-40): Handwritten Signature anchored cleanly across lower portion of the portrait (crossed forearms / chest, clear above Drag me corner handle) -->
+        <div id="hero-signature-overlay" class="pointer-events-none absolute inset-x-[-14%] bottom-[8%] z-40 flex justify-center sm:inset-x-[-10%] sm:bottom-[9%] lg:bottom-[23%] xl:bottom-[21%]">
+          <button
+            id="replay-signature"
+            type="button"
+            title="Replay calligraphy signature"
+            aria-label="Mohammed Shibili Basheer — Activate to replay calligraphy signature"
+            class="hero-sig-btn pointer-events-auto group relative inline-flex min-h-10 cursor-pointer items-center justify-center rounded-xl px-1 py-0 text-[#38BDF8] transition-opacity hover:opacity-90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+          >
+            <span
+              id="hero-signature-stage"
+              class="hero-sig-stage inline-flex items-center justify-center"
+            >
+              <CalligraphySignature
+                id="hero-signature-svg"
+                class="h-auto w-[214px] drop-shadow-[0_2px_10px_rgba(9,13,22,0.92)] sm:w-[258px] lg:w-[285px] xl:w-[355px]"
+              />
+            </span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -497,6 +501,7 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
   //    - Holds final crossed-arms pose while Hero is visible (NO head tracking)
   //    - Scrolling toward #projects reverses the original video (unfolding & lowering arms) + fades portrait out cleanly
   const heroHomeEl = document.getElementById('home');
+  const sigOverlay = document.getElementById('hero-signature-overlay');
   const sigStage = document.getElementById('hero-signature-stage');
   const sigBtn = document.getElementById('replay-signature') as HTMLButtonElement | null;
   const wordmarkStage = document.getElementById('hero-wordmark-stage');
@@ -641,14 +646,19 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
       }
     }
 
-    // Fade & gently drift portrait out of view as #projects enters (reverses cleanly when scrolling upward)
+    // Fade & gently drift portrait + signed foreground signature together as #projects enters (reverses seamlessly on upward scroll)
     if (portraitExitWrap) {
       const fadeT = Math.max(0, Math.min(1, (exitProgress - 0.22) / 0.68));
       const easedFade = fadeT * fadeT * (3 - 2 * fadeT);
-      portraitExitWrap.style.opacity = String((1 - easedFade).toFixed(3));
+      const op = String((1 - easedFade).toFixed(3));
       const driftY = (easedFade * 36).toFixed(2);
       const scaleOut = (1 - easedFade * 0.045).toFixed(4);
+      portraitExitWrap.style.opacity = op;
       portraitExitWrap.style.transform = `translate3d(0, ${driftY}px, 0) scale(${scaleOut})`;
+      if (sigOverlay) {
+        sigOverlay.style.opacity = op;
+        sigOverlay.style.transform = `translate3d(0, ${driftY}px, 0) scale(${scaleOut})`;
+      }
     }
   };
 
@@ -723,12 +733,12 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
         if (portraitStage) {
           const pRect = portraitStage.getBoundingClientRect();
           const targetPortraitW = isMobile
-            ? Math.min(viewW * 0.72, 268)
+            ? Math.min(viewW * 0.72, 272)
             : isDesktop
-              ? Math.min(viewW * 0.28, 365)
-              : Math.min(viewW * 0.44, 310);
+              ? Math.min(viewW * 0.30, 410)
+              : Math.min(viewW * 0.44, 320);
           const basePortraitW = pRect.width > 10 ? pRect.width : targetPortraitW;
-          const pScale = Math.max(0.85, Math.min(1.68, targetPortraitW / basePortraitW));
+          const pScale = Math.max(0.78, Math.min(1.52, targetPortraitW / basePortraitW));
           introPortraitW = basePortraitW * pScale;
           introPortraitH = (pRect.height > 10 ? pRect.height : basePortraitW * (720 / 768)) * pScale;
 
@@ -743,19 +753,19 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
           portraitStage.classList.add('is-positioned');
         }
 
-        // Layer handwritten signature cleanly across the LOWER portion of the portrait (crossed forearms / dark lower torso)
+        // Layer handwritten signature cleanly across the LOWER portion of the centered intro portrait (matching its settled anchor)
         const sRect = sigStage.getBoundingClientRect();
-        const sigTargetW = Math.min(viewW * 0.88, Math.max(isMobile ? 275 : 320, introPortraitW * 0.96));
-        const baseSigW = sRect.width > 10 ? sRect.width : isMobile ? 274 : 390;
-        const sScale = Math.max(1.02, Math.min(1.52, sigTargetW / baseSigW));
-        const sigAnchorY = introPortraitCenterY + introPortraitH * 0.31;
+        const sigTargetW = Math.min(viewW * 0.88, Math.max(isMobile ? 265 : 320, introPortraitW * 0.88));
+        const baseSigW = sRect.width > 10 ? sRect.width : isMobile ? 214 : 355;
+        const sScale = Math.max(0.95, Math.min(1.48, sigTargetW / baseSigW));
+        const sigAnchorY = introPortraitCenterY + introPortraitH * 0.27;
         const sDx = sRect.width > 10 ? viewW / 2 - (sRect.left + sRect.width / 2) : 0;
         const sDy = sRect.height > 10 ? sigAnchorY - (sRect.top + sRect.height / 2) : 0;
 
         sigStage.style.setProperty('--sig-start-x', `${sDx.toFixed(1)}px`);
         sigStage.style.setProperty('--sig-start-y', `${sDy.toFixed(1)}px`);
         sigStage.style.setProperty('--sig-start-scale', sScale.toFixed(3));
-        sigStage.style.setProperty('--sig-start-rot', isMobile ? '-2deg' : '-3deg');
+        sigStage.style.setProperty('--sig-start-rot', '0deg');
 
         sigStage.classList.add('is-positioned', 'is-signing');
 
@@ -774,7 +784,7 @@ const audioSrc = foundAudio ? `${basePath}/audio/${foundAudio}` : '';
         });
 
         // t = 1920ms: Arms folded + full signature & underline completed -> reveal Portfolio (ink-type),
-        // glide portrait cleanly to Hero right slot & move completed signature beneath Portfolio simultaneously (~0.86s, ~2.78s total)
+        // glide portrait in front of right Portfolio edge & move completed signature smoothly onto settled portrait (~0.86s)
         window.setTimeout(() => {
           holdFinalCrossedArmsPose();
 
