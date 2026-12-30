@@ -442,11 +442,18 @@ export const experience: ExperienceItem[] = [
       'Administered FortiGate and Sophos firewalls, SD-WAN/VPNs, wireless consoles, Azure and AWS infrastructure across India and the eastern US, M365/Entra ID/Intune/Defender, centralized Linux syslog, and Power Platform/PowerShell automation.',
   },
   {
-    period: 'JUL – NOV 2023',
+    period: 'JUL 2023 – NOV 2023',
     role: 'Network Engineer Trainee',
     organization: 'Emigo Network Experts',
     summary:
       'Worked with Cisco routing and switching, firewall fundamentals, and Microsoft cloud administration.',
+  },
+  {
+    period: 'AUG 2021 – SEP 2021',
+    role: 'Python Intern',
+    organization: 'Wahy Lab Solutions',
+    summary:
+      'Engineered a Python data processing module using optimized algorithms and data structures to improve data analysis efficiency.',
   },
 ];
 

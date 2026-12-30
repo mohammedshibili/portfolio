@@ -34,7 +34,12 @@ export function retrieveRelevantKnowledge(
   const normalizedQuery = query.toLowerCase();
   const terms = tokenize(`${query} ${recentContextText}`);
 
-  const isSummaryQuery = /\b(who is|summarize|summary|background|overview|profile|introduce)\b/.test(normalizedQuery);
+  const isSummaryQuery = /\b(who is|summarize|summary|background|overview|profile|introduce|employment history|career progression)\b/.test(
+    normalizedQuery
+  );
+  const isCareerQuery = /\b(career|progression|timeline|history|employment|internships?|interns?|trainee|early career|python|data processing|algorithms?|data structures?|wahy|emigo|red road)\b/.test(
+    normalizedQuery
+  );
   const isJd = mode === 'jd_compare';
 
   const scored = all.map((chunk) => {
@@ -66,6 +71,10 @@ export function retrieveRelevantKnowledge(
       }
     }
 
+    if (isCareerQuery && chunk.section === 'experience') {
+      score += 24;
+    }
+
     if (/\b(deploy|deployed|production)\b/.test(normalizedQuery) && chunk.section === 'research') {
       score += 18;
     }
@@ -89,7 +98,7 @@ export function retrieveRelevantKnowledge(
 
   if (selected.length === 0) {
     // Always include concise baseline context when query is unfamiliar so model honestly answers unavailable/off-topic
-    selected = all.filter((c) => c.id === 'profile-summary' || c.id === 'experience-0' || c.id === 'contact-public');
+    selected = all.filter((c) => c.id === 'profile-summary' || c.id === 'experience-timeline' || c.id === 'contact-public');
   }
 
   // Always keep profile grounding alongside specialized queries if budget allows

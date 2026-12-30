@@ -34,11 +34,14 @@ function buildJdComparisonFallback(jdText: string): FallbackResponse {
     });
   });
 
+  if (/\b(python|data processing|algorithms?|data structures?)\b/.test(lower)) {
+    matchingSkills.push('Python, Data Processing, Algorithms & Data Structures (Wahy Lab Solutions internship)');
+  }
+
   const missingCandidates = [
     ['kubernetes', 'Kubernetes / container orchestration'],
     ['terraform', 'Terraform (IaC)'],
     ['ansible', 'Ansible configuration management'],
-    ['python', 'Python development beyond scripting/PowerShell'],
     ['gcp', 'Google Cloud Platform (GCP)'],
     ['splunk', 'Splunk'],
     ['sentinel', 'Microsoft Sentinel (not documented in public portfolio)'],
@@ -61,8 +64,7 @@ function buildJdComparisonFallback(jdText: string): FallbackResponse {
     'Comparing the pasted job description against Shibili’s documented portfolio (**Portfolio search mode**):',
     '',
     '### 1. Relevant experience',
-    `- **${experience[0].role}** at **${experience[0].organization}** (${experience[0].period}): ${experience[0].summary}`,
-    `- **${experience[1].role}** at **${experience[1].organization}** (${experience[1].period}): ${experience[1].summary}`,
+    ...experience.map((e) => `- **${e.role}** at **${e.organization}** (${e.period}): ${e.summary}`),
     '',
     '### 2. Directly matching technical skills',
     matchingSkills.length > 0
@@ -71,7 +73,7 @@ function buildJdComparisonFallback(jdText: string): FallbackResponse {
     '',
     '### 3. Related or transferable experience',
     '- **Centralized Linux Syslog & Flow Logs**: Host hardening, ingestion validation, Wireshark, and WinDbg triage.',
-    '- **IT Automation**: PowerShell scripts, Task Scheduler wrappers, Power Apps, and Power Automate.',
+    '- **IT Automation & Early Python Internship**: PowerShell scripts, Task Scheduler wrappers, Power Apps, Power Automate, and an earlier Python data processing internship at Wahy Lab Solutions (AUG 2021 – SEP 2021).',
     '- **Non-production Evaluations / Research**: Endpoint & MDM PoCs (SentinelOne, Kaspersky, Bitdefender, SOTI MobiControl, Scalefusion) and two non-deployed architecture studies.',
     '',
     '### 4. Skills not documented in the portfolio',
@@ -134,7 +136,18 @@ export function buildLocalFallbackResponse(
     };
   }
 
-  if (/\b(who is|summarize|summary|introduce|about shibili|professional experience)\b/.test(lower)) {
+  if (/\b(internships?|early career)\b/.test(lower)) {
+    const earlyRoles = experience
+      .slice(1)
+      .map((e) => `- **${e.role}** at **${e.organization}** (${e.period}): ${e.summary}`)
+      .join('\n');
+    return {
+      text: `Shibili’s documented early-career trainee and internship roles:\n\n${earlyRoles}`,
+      ...rich,
+    };
+  }
+
+  if (/\b(who is|summarize|summary|introduce|about shibili|professional experience|employment history|career progression|experience timeline)\b/.test(lower)) {
     const prodExp = experience
       .map((e) => `- **${e.role}** at **${e.organization}** (${e.period}): ${e.summary}`)
       .join('\n');

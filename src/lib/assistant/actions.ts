@@ -249,7 +249,11 @@ export function resolveRichPayload(opts: {
   }
 
   if (/\b(skills?|stack|tech|competenc(?:y|ies))\b/.test(q)) actionIds.push('VIEW_SKILLS');
-  if (/\b(experience|career|work|job|red road|emigo|summary|summarize|background|who is)\b/.test(q)) {
+  if (
+    /\b(experience|career|work|job|employment|progression|timeline|red road|emigo|wahy|intern|internships?|trainee|python|data processing|algorithms?|data structures?|summary|summarize|background|who is)\b/.test(
+      q
+    )
+  ) {
     actionIds.push('VIEW_EXPERIENCE', 'DOWNLOAD_CV');
   }
   if (/\b(education|degree|university|college|cgpa|b\.?tech)\b/.test(q)) actionIds.push('VIEW_EDUCATION');

@@ -20,6 +20,7 @@
 
 import * as THREE from 'three';
 import { createChapterMilestones, type ChapterMilestonesHandle } from './aboutMilestones';
+import { computeResponsiveProfile, type ResponsiveProfile } from './aboutResponsive';
 
 export interface AboutSceneController {
   setEntryProgress: (value: number) => void;
@@ -284,12 +285,14 @@ interface PortraitDotSample {
   disperseZ: number;
 }
 
-function samplePortraitFromImage(img: HTMLImageElement, viewW: number): PortraitDotSample[] {
+function samplePortraitFromImage(
+  img: HTMLImageElement,
+  sampleWOpt: number,
+  gridColsOpt: number
+): PortraitDotSample[] {
   const natW = Math.max(1, img.naturalWidth);
   const natH = Math.max(1, img.naturalHeight);
-  const isMobile = viewW < 640;
-  const isTablet = viewW >= 640 && viewW < 1024;
-  const sampleW = isMobile ? 320 : isTablet ? 360 : 460;
+  const sampleW = Math.max(240, Math.round(sampleWOpt));
   const sampleH = Math.max(64, Math.round((sampleW * natH) / natW));
 
   const off = document.createElement('canvas');
@@ -470,7 +473,7 @@ function samplePortraitFromImage(img: HTMLImageElement, viewW: number): Portrait
   }
 
   // 3) High-definition halftone grid preserving true aspect ratio & deep tonal contrast
-  const gridCols = isMobile ? 162 : isTablet ? 204 : 244;
+  const gridCols = Math.max(96, Math.round(gridColsOpt));
   const gridRows = Math.max(48, Math.round((gridCols * cropH) / cropW));
   const maxDim = Math.max(cropW, cropH);
   const normSpanW = (cropW / maxDim) * 1.48;
@@ -584,7 +587,7 @@ function samplePortraitFromImage(img: HTMLImageElement, viewW: number): Portrait
   }
 
   // 3) Sparse ambient halo particles strictly outside the outer silhouette contour
-  const maxHalo = isMobile ? 48 : isTablet ? 70 : 96;
+  const maxHalo = gridCols < 170 ? 44 : gridCols < 210 ? 68 : 96;
   const stride = Math.max(1, Math.floor(contourCandidates.length / maxHalo));
   for (let i = 0; i < contourCandidates.length; i += stride) {
     const c = contourCandidates[i];
@@ -630,6 +633,7 @@ const PORTRAIT_VERT = /* glsl */ `
   uniform float uPortraitScale;
   uniform float uPointSize;
   uniform float uDarkMode;
+  uniform float uCompactBoost;
 
   varying float vLum;
   varying float vRim;
@@ -683,20 +687,27 @@ const PORTRAIT_VERT = /* glsl */ `
 
     float fadeIn = clamp(1.0 - uEntryScatter * 0.72, 0.0, 1.0);
     float fadeOut = clamp(1.0 - uDisperse * 1.08, 0.0, 1.0);
-    // Rich Light Mode ink depth vs high-contrast Dark Mode facial highlights & hair definition
-    float toneVis = mix(0.28 + pow(1.0 - lum, 0.88) * 0.72, 0.62 + pow(lum, 0.82) * 0.38, uDarkMode);
+    // Crisp high-DPI facial visibility in both Light ink and Dark contrast modes
+    float lightFloor = mix(0.28, 0.36, uCompactBoost);
+    float darkFloor = mix(0.62, 0.72, uCompactBoost);
+    float toneVis = mix(
+      lightFloor + pow(1.0 - lum, 0.90) * (1.0 - lightFloor),
+      darkFloor + pow(lum, 0.84) * (1.0 - darkFloor),
+      uDarkMode
+    );
     vAlpha = aBaseAlpha * toneVis * fadeIn * fadeOut * (isHalo > 0.5 ? (0.65 + 0.35 * sin(uTime * 1.8 + phase)) : 1.0);
 
     float depthScale = 3.3 / max(0.8, -mvPos.z);
-    // Finer, sharper halftone dot variation matching high-definition grid pitch
+    // Prevent dot size collapse on smaller mobile viewports while leaving Desktop (uPortraitScale>=1) identical
+    float scaleComp = mix(0.74, 1.0, clamp((uPortraitScale - 0.36) / 0.66, 0.0, 1.0));
     float halftoneFactor = mix(
       0.34 + pow(1.0 - lum, 1.06) * 0.76,
-      0.32 + pow(lum, 1.02) * 0.82,
+      0.34 + pow(lum, 1.02) * 0.80,
       uDarkMode
     );
-    float sz = uPointSize * (halftoneFactor + vRepelGlow * 0.30 + rim * 0.14) * depthScale * uPortraitScale;
+    float sz = uPointSize * (halftoneFactor + vRepelGlow * 0.30 + rim * 0.14) * depthScale * scaleComp;
     if (isHalo > 0.5) sz *= 1.15;
-    gl_PointSize = clamp(sz, 1.05, 16.0);
+    gl_PointSize = clamp(sz, 1.35, 16.0);
   }
 `;
 
@@ -836,48 +847,279 @@ export function initAboutExperience(opts: AboutSceneOptions): AboutSceneControll
   let trailPartAttr: THREE.BufferAttribute | null = null;
   const trailPartSeeds: number[] = [];
 
-  const computePortraitAnchor = (viewW: number, viewH: number) => {
-    const isDesktop = viewW >= 1024;
-    const isTabletPortrait = viewW >= 640 && viewW < 1024;
-    if (isDesktop) {
-      return {
-        x: 0.62,
-        y: -0.02,
-        z: 0,
-        scale: viewW >= 1280 ? 1.06 : 0.92,
-        ptSize: viewW >= 1280 ? 2.55 : 2.30,
-      };
+  // Synchronized box-free SVG brand logos for Chapter 02 (`Skills`)
+  const logoOverlayEls = new Map<string, HTMLElement>();
+  stageEl.querySelectorAll<HTMLElement>('[data-skill-logo]').forEach((el) => {
+    const key = el.dataset.skillLogo;
+    if (key) logoOverlayEls.set(key, el);
+  });
+
+  const LOGO_BASE_DIMS: Record<string, { w: number; h: number }> = {
+    azure: { w: 112, h: 112 },
+    aws: { w: 152, h: 91 },
+    cisco: { w: 162, h: 85.5 },
+    fortinet: { w: 248, h: 30 },
+    sophos: { w: 212, h: 38 },
+  };
+
+  const updateFloatingLogos = (pacedProg: number, time: number, viewW: number, viewH: number) => {
+    if (!logoOverlayEls.size) return;
+
+    if (!isPinned) {
+      logoOverlayEls.forEach((el) => {
+        el.style.opacity = '0';
+        el.style.visibility = 'hidden';
+      });
+      return;
     }
-    if (isTabletPortrait) {
-      return {
-        x: 0,
-        y: 0.40,
-        z: 0,
-        scale: 0.78,
-        ptSize: 2.25,
-      };
+
+    const stepSize = 1 / Math.max(1, stopsCount - 1);
+    const d = (pacedProg - stepSize) / stepSize; // 0 at Ch 02 Skills, negative approaching, positive exiting
+
+    if (d < -0.50 || d > 0.44) {
+      logoOverlayEls.forEach((el) => {
+        el.style.opacity = '0';
+        el.style.visibility = 'hidden';
+      });
+      return;
     }
-    // Mobile portrait (< 640px): cleanly side-by-side on the TOP RIGHT opposite "Hello! About me." (left)
-    const halfH = Math.tan(THREE.MathUtils.degToRad(18)) * 3.3;
-    const aspect = Math.max(0.4, viewW / Math.max(1, viewH));
-    const halfW = halfH * aspect;
-    const desiredScale = Math.min(0.56, Math.max(0.37, (halfW * 1.04) / 1.3));
-    const yBias = viewH < 640 ? 0.55 : viewH < 780 ? 0.53 : 0.56;
-    return {
-      x: halfW * 0.43,
-      y: yBias,
-      z: 0,
-      scale: desiredScale,
-      ptSize: viewW < 380 ? 2.28 : 2.48,
-    };
+
+    let scrollOpacity = 1;
+    let scrollScale = 1;
+    let scrollTy = 0;
+    if (Math.abs(d) <= 0.05) {
+      scrollOpacity = 1;
+      scrollScale = 1;
+      scrollTy = 0;
+    } else if (d < -0.05) {
+      const u = clamp01((d + 0.50) / 0.45);
+      const ease = smoothstep01(u);
+      scrollOpacity = clamp01(u / 0.42);
+      scrollScale = lerp(0.56, 1.0, ease);
+      scrollTy = lerp(-26, 0, ease);
+    } else {
+      const v = clamp01((d - 0.05) / 0.39);
+      const rush = Math.pow(v, 1.05);
+      scrollOpacity = Math.max(0, 1 - smoothstep01((v - 0.08) / 0.82));
+      scrollScale = lerp(1.0, activeProfile.isSideSplit ? 1.48 : 1.24, rush);
+      scrollTy = (activeProfile.isSideSplit ? 36 : 18) * rush;
+    }
+
+    const pTiltX = prefersReducedMotion ? 0 : pointer.tiltX;
+    const pTiltY = prefersReducedMotion ? 0 : pointer.tiltY;
+    const camDriftX = camera ? -camera.position.x * 3.5 : 0;
+
+    if (activeProfile.isSideSplit) {
+      // DESKTOP & LANDSCAPE: Asymmetrical suspended composition in the left half opposite Skills copy
+      //              Azure
+      //       AWS             Cisco
+      //          Fortinet   Sophos
+      const leftPad = Math.max(24, viewW * 0.045);
+      const rightEdge = Math.min(viewW * 0.45, Math.max(320, viewW * 0.47 - 24));
+      const zoneW = Math.max(220, rightEdge - leftPad);
+      const zoneCx = leftPad + zoneW * 0.5;
+      const topSafe = activeProfile.tier === 'mobile-landscape' ? 62 : 96;
+      const botSafe = viewH - (activeProfile.tier === 'mobile-landscape' ? 58 : 78);
+      const zoneH = Math.max(180, botSafe - topSafe);
+      const zoneCy = topSafe + zoneH * 0.5;
+
+      const splitScaleFit = Math.min(
+        1.0,
+        zoneW / 515,
+        zoneH / 410
+      );
+
+      const layoutSpecs: Array<{
+        id: string;
+        rx: number;
+        ry: number;
+        depthMul: number;
+        scale: number;
+        phase: number;
+        tiltAmp: number;
+      }> = [
+        { id: 'azure', rx: -0.01, ry: -0.32, depthMul: 1.08, scale: 0.78, phase: 0.2, tiltAmp: 2.2 },
+        { id: 'aws', rx: -0.24, ry: -0.02, depthMul: 1.24, scale: 0.82, phase: 1.35, tiltAmp: 2.6 },
+        { id: 'cisco', rx: 0.23, ry: -0.05, depthMul: 0.84, scale: 0.78, phase: 2.5, tiltAmp: 2.0 },
+        { id: 'fortinet', rx: -0.22, ry: 0.28, depthMul: 1.12, scale: 0.84, phase: 3.6, tiltAmp: 1.8 },
+        { id: 'sophos', rx: 0.23, ry: 0.29, depthMul: 0.92, scale: 0.78, phase: 4.8, tiltAmp: 2.0 },
+      ];
+
+      layoutSpecs.forEach((cfg) => {
+        const el = logoOverlayEls.get(cfg.id);
+        const dim = LOGO_BASE_DIMS[cfg.id];
+        if (!el || !dim) return;
+
+        const floatY = prefersReducedMotion ? 0 : Math.sin(time * 1.15 + cfg.phase) * 7.5 * cfg.depthMul;
+        const floatX = prefersReducedMotion ? 0 : Math.cos(time * 0.78 + cfg.phase) * 3.5;
+        const parX = pTiltX * 16 * cfg.depthMul + camDriftX * 0.35 * cfg.depthMul;
+        const parY = pTiltY * 11 * cfg.depthMul;
+
+        const finalScale = Math.min(1.06, splitScaleFit * cfg.scale * scrollScale);
+        const halfW = dim.w * finalScale * 0.5;
+        const rawX = zoneCx + cfg.rx * zoneW + floatX + parX;
+        const clampedX = Math.max(leftPad + halfW, Math.min(rightEdge - halfW, rawX));
+        const rawY = zoneCy + cfg.ry * zoneH + floatY + parY + scrollTy;
+
+        const rotY = pTiltX * 6.5 * cfg.depthMul + Math.sin(time * 0.7 + cfg.phase) * 3.2;
+        const rotZ = Math.sin(time * 0.95 + cfg.phase) * cfg.tiltAmp;
+
+        el.style.visibility = scrollOpacity > 0.015 ? 'visible' : 'hidden';
+        el.style.opacity = scrollOpacity.toFixed(3);
+        el.style.transform = `translate3d(${clampedX.toFixed(1)}px, ${rawY.toFixed(1)}px, 0) translate(-50%, -50%) perspective(720px) rotateY(${rotY.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) scale(${finalScale.toFixed(4)})`;
+      });
+      return;
+    }
+
+    // MOBILE & TABLET PORTRAIT: Clean 3 + 2 box-free showcase inside safe `showcaseRect` above copy
+    const boxLeft = activeProfile.showcaseRect.left * viewW;
+    const boxRight = activeProfile.showcaseRect.right * viewW;
+    const boxTop = activeProfile.showcaseRect.top * viewH;
+    const boxBot = activeProfile.showcaseRect.bottom * viewH;
+    const boxW = Math.max(200, boxRight - boxLeft);
+    const boxH = Math.max(100, boxBot - boxTop);
+    const boxCx = (boxLeft + boxRight) * 0.5;
+
+    const row1Y = boxTop + boxH * 0.30;
+    const row2Y = boxTop + boxH * 0.75;
+
+    // Row 1 (3 logos): Azure, AWS, Cisco (balanced optical height)
+    const r1ScaleTarget = Math.min(boxH * 0.38 / 92, boxW * 0.19 / 120, activeProfile.tier === 'tablet-portrait' ? 0.68 : 0.48);
+    const r1Configs = [
+      { id: 'azure', mul: 0.96, phase: 0.2, depth: 1.05 },
+      { id: 'aws', mul: 1.04, phase: 1.35, depth: 1.15 },
+      { id: 'cisco', mul: 1.04, phase: 2.5, depth: 0.92 },
+    ];
+    const r1Widths = r1Configs.map((c) => LOGO_BASE_DIMS[c.id].w * r1ScaleTarget * c.mul);
+    const r1Gap = Math.max(16, Math.min(44, (boxW * 0.88 - (r1Widths[0] + r1Widths[1] + r1Widths[2])) * 0.5));
+    const r1TotalW = r1Widths[0] + r1Widths[1] + r1Widths[2] + r1Gap * 2;
+    const r1Fit = Math.min(1, (boxW * 0.92) / Math.max(1, r1TotalW));
+
+    let curX = boxCx - (r1TotalW * r1Fit) * 0.5;
+    r1Configs.forEach((cfg, idx) => {
+      const el = logoOverlayEls.get(cfg.id);
+      if (!el) return;
+      const wScaled = r1Widths[idx] * r1Fit;
+      const cx = curX + wScaled * 0.5;
+      curX += wScaled + r1Gap * r1Fit;
+
+      const s = r1ScaleTarget * cfg.mul * r1Fit * scrollScale;
+      const floatY = prefersReducedMotion ? 0 : Math.sin(time * 1.15 + cfg.phase) * 3.5;
+      const parX = pTiltX * 6 * cfg.depth;
+      const parY = pTiltY * 4 * cfg.depth;
+      const rotZ = prefersReducedMotion ? 0 : Math.sin(time * 0.85 + cfg.phase) * 1.8;
+
+      el.style.visibility = scrollOpacity > 0.015 ? 'visible' : 'hidden';
+      el.style.opacity = scrollOpacity.toFixed(3);
+      el.style.transform = `translate3d(${(cx + parX).toFixed(1)}px, ${(row1Y + floatY + parY + scrollTy).toFixed(1)}px, 0) translate(-50%, -50%) rotateZ(${rotZ.toFixed(2)}deg) scale(${s.toFixed(4)})`;
+    });
+
+    // Row 2 (2 wide wordmarks): Fortinet, Sophos (generous horizontal room)
+    const r2ScaleTarget = Math.min(boxH * 0.25 / 32, boxW * 0.42 / 236, activeProfile.tier === 'tablet-portrait' ? 0.92 : 0.64);
+    const r2Configs = [
+      { id: 'fortinet', mul: 1.0, phase: 3.6, depth: 1.08 },
+      { id: 'sophos', mul: 0.96, phase: 4.8, depth: 0.94 },
+    ];
+    const r2Widths = r2Configs.map((c) => LOGO_BASE_DIMS[c.id].w * r2ScaleTarget * c.mul);
+    const r2Gap = Math.max(18, Math.min(54, boxW * 0.88 - (r2Widths[0] + r2Widths[1])));
+    const r2TotalW = r2Widths[0] + r2Widths[1] + r2Gap;
+    const r2Fit = Math.min(1, (boxW * 0.92) / Math.max(1, r2TotalW));
+
+    let curX2 = boxCx - (r2TotalW * r2Fit) * 0.5;
+    r2Configs.forEach((cfg, idx) => {
+      const el = logoOverlayEls.get(cfg.id);
+      if (!el) return;
+      const wScaled = r2Widths[idx] * r2Fit;
+      const cx = curX2 + wScaled * 0.5;
+      curX2 += wScaled + r2Gap * r2Fit;
+
+      const s = r2ScaleTarget * cfg.mul * r2Fit * scrollScale;
+      const floatY = prefersReducedMotion ? 0 : Math.sin(time * 1.1 + cfg.phase) * 3.5;
+      const parX = pTiltX * 6 * cfg.depth;
+      const parY = pTiltY * 4 * cfg.depth;
+      const rotZ = prefersReducedMotion ? 0 : Math.sin(time * 0.8 + cfg.phase) * 1.5;
+
+      el.style.visibility = scrollOpacity > 0.015 ? 'visible' : 'hidden';
+      el.style.opacity = scrollOpacity.toFixed(3);
+      el.style.transform = `translate3d(${(cx + parX).toFixed(1)}px, ${(row2Y + floatY + parY + scrollTy).toFixed(1)}px, 0) translate(-50%, -50%) rotateZ(${rotZ.toFixed(2)}deg) scale(${s.toFixed(4)})`;
+    });
+  };
+
+  const initRect = terrainCanvas.getBoundingClientRect();
+  let activeProfile: ResponsiveProfile = computeResponsiveProfile(
+    initRect.width || window.innerWidth,
+    initRect.height || window.innerHeight,
+    window.devicePixelRatio || 1
+  );
+  sectionEl.dataset.aboutLayout = activeProfile.tier;
+  let loadedPortraitImg: HTMLImageElement | null = null;
+  let builtGridCols = 0;
+
+  const rebuildPortraitGeometry = (img: HTMLImageElement, prof: ResponsiveProfile) => {
+    if (destroyed || !portraitScene || !portraitMat) return;
+    if (builtGridCols === prof.portraitGridCols && portraitGeo) return;
+
+    portraitSamples = samplePortraitFromImage(img, prof.portraitSampleW, prof.portraitGridCols);
+    if (!portraitSamples.length) return;
+    builtGridCols = prof.portraitGridCols;
+
+    if (portraitPoints) {
+      portraitScene.remove(portraitPoints);
+      portraitPoints = null;
+    }
+    portraitGeo?.dispose();
+    portraitGeo = null;
+
+    const n = portraitSamples.length;
+    const posArr = new Float32Array(n * 3);
+    const scatterArr = new Float32Array(n * 3);
+    const disperseArr = new Float32Array(n * 3);
+    repulseArr = new Float32Array(n * 3);
+    const metaArr = new Float32Array(n * 4);
+    const alphaArr = new Float32Array(n);
+
+    for (let i = 0; i < n; i++) {
+      const s = portraitSamples[i];
+      posArr[i * 3] = s.bx;
+      posArr[i * 3 + 1] = s.by;
+      posArr[i * 3 + 2] = s.bz;
+
+      scatterArr[i * 3] = s.scatterX;
+      scatterArr[i * 3 + 1] = s.scatterY;
+      scatterArr[i * 3 + 2] = s.scatterZ;
+
+      disperseArr[i * 3] = s.disperseX;
+      disperseArr[i * 3 + 1] = s.disperseY;
+      disperseArr[i * 3 + 2] = s.disperseZ;
+
+      metaArr[i * 4] = s.lum;
+      metaArr[i * 4 + 1] = s.rim;
+      metaArr[i * 4 + 2] = s.isHalo;
+      metaArr[i * 4 + 3] = s.phase;
+
+      alphaArr[i] = s.alpha;
+    }
+
+    portraitGeo = new THREE.BufferGeometry();
+    portraitGeo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+    portraitGeo.setAttribute('aScatter', new THREE.BufferAttribute(scatterArr, 3));
+    portraitGeo.setAttribute('aDisperse', new THREE.BufferAttribute(disperseArr, 3));
+    repulseAttr = new THREE.BufferAttribute(repulseArr, 3);
+    repulseAttr.setUsage(THREE.DynamicDrawUsage);
+    portraitGeo.setAttribute('aRepulse', repulseAttr);
+    portraitGeo.setAttribute('aMeta', new THREE.BufferAttribute(metaArr, 4));
+    portraitGeo.setAttribute('aBaseAlpha', new THREE.BufferAttribute(alphaArr, 1));
+
+    portraitPoints = new THREE.Points(portraitGeo, portraitMat);
+    portraitPoints.frustumCulled = false;
+    portraitScene.add(portraitPoints);
   };
 
   try {
     const isLowPower = typeof navigator !== 'undefined' && (navigator.hardwareConcurrency || 8) <= 4;
-    const isCompact = window.innerWidth < 768 || isLowPower;
-    const isMobile = window.innerWidth < 640;
-    const dpr = Math.min(window.devicePixelRatio || 1, isCompact ? 1.65 : 2.0);
-    baseFovDesktop = isMobile ? 54 : isCompact ? 52 : 50;
+    const isCompact = !activeProfile.isDesktop || isLowPower;
+    const dpr = activeProfile.dpr;
+    baseFovDesktop = activeProfile.cameraFov;
 
     renderer = new THREE.WebGLRenderer({
       canvas: terrainCanvas,
@@ -895,10 +1137,9 @@ export function initAboutExperience(opts: AboutSceneOptions): AboutSceneControll
     fog = new THREE.FogExp2(palette.bgHex, fogDensity);
     scene.fog = fog;
 
-    const rect = terrainCanvas.getBoundingClientRect();
-    const viewW = Math.max(1, rect.width);
-    const viewH = Math.max(1, rect.height);
-    const aspect = Math.max(0.4, viewW / viewH);
+    const viewW = Math.max(1, initRect.width || window.innerWidth);
+    const viewH = Math.max(1, initRect.height || window.innerHeight);
+    const aspect = Math.max(0.35, viewW / viewH);
     camera = new THREE.PerspectiveCamera(baseFovDesktop, aspect, 0.25, 195);
     camera.up.set(0, 1, 0);
     renderer.setSize(viewW, viewH, false);
@@ -1154,25 +1395,26 @@ export function initAboutExperience(opts: AboutSceneOptions): AboutSceneControll
 
     haloTexture = createRadialGlowTexture('rgba(255,255,255,0.95)', 'rgba(56,189,248,0.28)');
 
-    // 4) 3D World Chapter Milestones (Ch 02 Tech Logos, Ch 03 Academic Wireframe, Ch 04 Badges, Ch 05 Network)
+    // 4) Interactive Custom-Shader Halftone Portrait + Compact Foreground Scene (Pass 2 on same WebGLRenderer)
+    portraitScene = new THREE.Scene();
+    portraitCam = new THREE.PerspectiveCamera(36, aspect, 0.1, 30);
+    portraitCam.position.set(0, 0, 3.3);
+
+    // 5) 3D Chapter Milestones (Desktop in world `scene`; Mobile/Tablet inside fog-free `portraitScene` Pass 2)
     milestones = createChapterMilestones({
-      scene,
+      worldScene: scene,
+      fgScene: portraitScene,
       curve,
       terrainHeight,
       basePath,
       isDark: isDarkInit,
       isCompact,
+      maxAnisotropy: renderer.capabilities.getMaxAnisotropy(),
       certUrls,
       haloTexture,
     });
 
-    // 5) Interactive Custom-Shader Halftone Portrait Scene (Pass 2 on same WebGLRenderer)
-    portraitScene = new THREE.Scene();
-    portraitCam = new THREE.PerspectiveCamera(36, aspect, 0.1, 30);
-    portraitCam.position.set(0, 0, 3.3);
-
-    const anchorCfg = computePortraitAnchor(viewW, viewH);
-    portraitAnchor.set(anchorCfg.x, anchorCfg.y, anchorCfg.z);
+    portraitAnchor.set(activeProfile.portrait.x, activeProfile.portrait.y, 0);
 
     portraitMat = new THREE.ShaderMaterial({
       vertexShader: PORTRAIT_VERT,
@@ -1185,9 +1427,10 @@ export function initAboutExperience(opts: AboutSceneOptions): AboutSceneControll
         uDisperse: { value: 0 },
         uTilt: { value: new THREE.Vector2(0, 0) },
         uAnchor: { value: portraitAnchor },
-        uPortraitScale: { value: anchorCfg.scale },
-        uPointSize: { value: anchorCfg.ptSize * dpr },
+        uPortraitScale: { value: activeProfile.portrait.scale },
+        uPointSize: { value: activeProfile.portraitDotCssPx * dpr },
         uDarkMode: { value: isDarkInit ? 1 : 0 },
+        uCompactBoost: { value: activeProfile.isDesktop ? 0 : 1 },
         uCyanAccent: { value: new THREE.Color('#2EA8E0') },
       },
     });
@@ -1195,54 +1438,8 @@ export function initAboutExperience(opts: AboutSceneOptions): AboutSceneControll
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => {
-      if (destroyed || !portraitScene || !portraitMat) return;
-      portraitSamples = samplePortraitFromImage(img, window.innerWidth);
-      if (!portraitSamples.length) return;
-
-      const n = portraitSamples.length;
-      const posArr = new Float32Array(n * 3);
-      const scatterArr = new Float32Array(n * 3);
-      const disperseArr = new Float32Array(n * 3);
-      repulseArr = new Float32Array(n * 3);
-      const metaArr = new Float32Array(n * 4);
-      const alphaArr = new Float32Array(n);
-
-      for (let i = 0; i < n; i++) {
-        const s = portraitSamples[i];
-        posArr[i * 3] = s.bx;
-        posArr[i * 3 + 1] = s.by;
-        posArr[i * 3 + 2] = s.bz;
-
-        scatterArr[i * 3] = s.scatterX;
-        scatterArr[i * 3 + 1] = s.scatterY;
-        scatterArr[i * 3 + 2] = s.scatterZ;
-
-        disperseArr[i * 3] = s.disperseX;
-        disperseArr[i * 3 + 1] = s.disperseY;
-        disperseArr[i * 3 + 2] = s.disperseZ;
-
-        metaArr[i * 4] = s.lum;
-        metaArr[i * 4 + 1] = s.rim;
-        metaArr[i * 4 + 2] = s.isHalo;
-        metaArr[i * 4 + 3] = s.phase;
-
-        alphaArr[i] = s.alpha;
-      }
-
-      portraitGeo = new THREE.BufferGeometry();
-      portraitGeo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
-      portraitGeo.setAttribute('aScatter', new THREE.BufferAttribute(scatterArr, 3));
-      portraitGeo.setAttribute('aDisperse', new THREE.BufferAttribute(disperseArr, 3));
-      repulseAttr = new THREE.BufferAttribute(repulseArr, 3);
-      repulseAttr.setUsage(THREE.DynamicDrawUsage);
-      portraitGeo.setAttribute('aRepulse', repulseAttr);
-      portraitGeo.setAttribute('aMeta', new THREE.BufferAttribute(metaArr, 4));
-      portraitGeo.setAttribute('aBaseAlpha', new THREE.BufferAttribute(alphaArr, 1));
-
-      portraitPoints = new THREE.Points(portraitGeo, portraitMat);
-      portraitPoints.frustumCulled = false;
-      portraitScene.add(portraitPoints);
-
+      loadedPortraitImg = img;
+      rebuildPortraitGeometry(img, activeProfile);
       renderFrame(1 / 60);
     };
     if (portraitSrc) {
@@ -1477,26 +1674,49 @@ export function initAboutExperience(opts: AboutSceneOptions): AboutSceneControll
         panel.style.visibility = '';
         panel.style.pointerEvents = '';
         panel.removeAttribute('aria-hidden');
+        const copyEl = panel.querySelector<HTMLElement>('.journey-copy');
+        if (copyEl) copyEl.style.transform = '';
       });
       return;
     }
 
     const stepSize = 1 / Math.max(1, stopsCount - 1); // 0.25 across 5 stages
-    const viewW = window.innerWidth;
-    const isDesktopAlt = viewW >= 1024;
-    const isMobileLayout = viewW < 640;
+    const isDesktopAlt = activeProfile.isSideSplit;
+    const isMobileLayout = activeProfile.isCompactStacked;
+    const travelMul = activeProfile.travelSpeedFactor;
     const entryEase = prefersReducedMotion ? 1 : smoothstep01(currentEntry);
 
     chapterPanels.forEach((panel, idx) => {
       const targetT = idx * stepSize;
       // Offset: negative = approaching from horizon, 0 = settled, positive = exiting past camera
       const d = (pacedProg - targetT) / stepSize;
-      const isLeft = idx % 2 === 0; // On >=1024px: 01 About, 03 Education, 05 Workshops Left; 02 Skills, 04 Certs Right
+      const isLeft = idx % 2 === 0; // On side-split: 01 About, 03 Education, 05 Workshops Left; 02 Skills, 04 Certs Right
       const sideSign = isDesktopAlt ? (isLeft ? -1 : 1) : 0;
+
+      // Intra-chapter subtle vertical reveal ONLY past center reading dwell (keeps settled headings pinned cleanly at top)
+      const copyEl = panel.querySelector<HTMLElement>('.journey-copy');
+      if (copyEl) {
+        if (idx > 0 && isMobileLayout && activeProfile.viewH < 660) {
+          const innerBox = panel.querySelector<HTMLElement>('.journey-stage-inner');
+          const boxH = innerBox ? innerBox.clientHeight : 0;
+          const padTopPx = innerBox ? parseFloat(getComputedStyle(innerBox).paddingTop) || 0 : 0;
+          const copyH = copyEl.scrollHeight;
+          const availH = Math.max(150, boxH - padTopPx - 12);
+          const extra = Math.max(0, copyH - availH);
+          if (extra > 12) {
+            const intra = clamp01((d - 0.015) / 0.16);
+            copyEl.style.transform = `translate3d(0, ${(-extra * intra).toFixed(1)}px, 0)`;
+          } else {
+            copyEl.style.transform = '';
+          }
+        } else {
+          copyEl.style.transform = '';
+        }
+      }
 
       // For Stage 01 (`About me`), zoom smoothly from distance (`entryEase: 0 -> 1`) on pre-pin arrival
       if (idx === 0 && d < 0.05) {
-        const entryD = (1 - entryEase) * -0.46; // maps [0..1] entry into [-0.46..0] horizon approach
+        const entryD = (1 - entryEase) * -0.46;
         const combinedD = Math.min(d, entryD);
         if (Math.abs(combinedD) <= 0.035) {
           panel.style.visibility = 'visible';
@@ -1508,10 +1728,10 @@ export function initAboutExperience(opts: AboutSceneOptions): AboutSceneControll
         }
         const u = clamp01((combinedD + 0.50) / 0.465);
         const ease = smoothstep01(u);
-        const scale = lerp(isMobileLayout ? 0.60 : 0.52, 1.0, ease);
-        const txPct = -sideSign * 9.5 * (1 - ease);
-        const tyPx = lerp(isMobileLayout ? -22 : -32, 0, ease);
-        const rotDeg = sideSign ? -sideSign * 1.15 * (1 - ease) : 0;
+        const scale = lerp(isMobileLayout ? 0.68 : 0.52, 1.0, ease);
+        const txPct = -sideSign * 9.5 * travelMul * (1 - ease);
+        const tyPx = lerp(isMobileLayout ? -16 : -32, 0, ease);
+        const rotDeg = sideSign ? -sideSign * 1.15 * travelMul * (1 - ease) : 0;
         const opacity = clamp01(0.12 + ease * 0.88);
         panel.style.visibility = 'visible';
         panel.style.opacity = opacity.toFixed(3);
@@ -1547,18 +1767,18 @@ export function initAboutExperience(opts: AboutSceneOptions): AboutSceneControll
       } else if (d < -0.05) {
         const u = clamp01((d + 0.50) / (0.50 - 0.05));
         const ease = smoothstep01(u);
-        scale = lerp(isMobileLayout ? 0.58 : 0.50, 1.0, ease);
-        txPct = -sideSign * 10.5 * (1 - ease);
-        tyPx = lerp(isMobileLayout ? -24 : -34, 0, ease);
-        rotDeg = sideSign ? -sideSign * 1.25 * (1 - ease) : (isLeft ? -0.6 : 0.6) * (1 - ease);
+        scale = lerp(isMobileLayout ? 0.66 : 0.50, 1.0, ease);
+        txPct = -sideSign * 10.5 * travelMul * (1 - ease);
+        tyPx = lerp(isMobileLayout ? -18 : -34, 0, ease);
+        rotDeg = sideSign ? -sideSign * 1.25 * travelMul * (1 - ease) : (isLeft ? -0.45 : 0.45) * (1 - ease);
         opacity = clamp01(u / 0.44);
       } else {
         const v = clamp01((d - 0.05) / (0.44 - 0.05));
         const rush = Math.pow(v, 1.05);
-        scale = lerp(1.0, isMobileLayout ? 1.46 : 1.64, rush);
-        txPct = sideSign ? sideSign * 6.5 * rush : (isLeft ? -1.8 : 1.8) * rush;
-        tyPx = (isMobileLayout ? 34 : 50) * rush;
-        rotDeg = sideSign ? sideSign * 1.25 * rush : (isLeft ? -0.75 : 0.75) * rush;
+        scale = lerp(1.0, isMobileLayout ? 1.32 : 1.64, rush);
+        txPct = sideSign ? sideSign * 6.5 * travelMul * rush : (isLeft ? -1.4 : 1.4) * rush;
+        tyPx = (isMobileLayout ? 24 : 50) * rush;
+        rotDeg = sideSign ? sideSign * 1.25 * travelMul * rush : (isLeft ? -0.55 : 0.55) * rush;
         opacity = Math.max(0, 1 - smoothstep01((v - 0.08) / 0.84));
       }
 
@@ -1585,7 +1805,10 @@ export function initAboutExperience(opts: AboutSceneOptions): AboutSceneControll
 
       // Master scroll-driven trail reveal + gentle fade near final handoff into Experience
       const trailReveal = clamp01(0.16 + entryEase * 0.08 + pacedProg * 0.76);
-      const exitFade = pacedProg > 0.93 ? 1 - ((pacedProg - 0.93) / 0.07) * 0.42 : 1;
+      const baseExitFade = pacedProg > 0.93 ? 1 - ((pacedProg - 0.93) / 0.07) * 0.42 : 1;
+      // Restrained terrain intensity behind compact portrait/stacked text while keeping foreground bright in Pass 2
+      const bgDim = activeProfile.isCompactStacked ? 0.68 : 1.0;
+      const exitFade = baseExitFade * bgDim;
 
       if (terrainMat) {
         terrainMat.uniforms.uTime.value = elapsedTime;
@@ -1596,7 +1819,7 @@ export function initAboutExperience(opts: AboutSceneOptions): AboutSceneControll
         if (!m) return;
         m.uniforms.uTime.value = elapsedTime;
         m.uniforms.uReveal.value = trailReveal;
-        m.uniforms.uExitFade.value = exitFade;
+        m.uniforms.uExitFade.value = baseExitFade;
       });
 
       // Physical 3D camera rail using getPointAt() and getTangentAt() smoothed look-ahead
@@ -1609,17 +1832,18 @@ export function initAboutExperience(opts: AboutSceneOptions): AboutSceneControll
 
       // Gentle framing offsets keeping camera comfortably above rolling hills with zero harsh banking
       const baseCamY = Math.max(camTargetPos.y + 2.45, terrainHeight(camTargetPos.x, camTargetPos.z) + 1.85);
-      camTargetPos.x += Math.sin(pacedProg * Math.PI * 1.4) * 0.35 + pointer.tiltX * 0.42;
-      camTargetPos.y = baseCamY + Math.sin(pacedProg * Math.PI * 0.85) * 0.25 - pointer.tiltY * 0.18;
-      camTargetPos.z += 4.9 + (1 - entryEase) * 2.2;
+      const swayScale = activeProfile.travelSpeedFactor;
+      camTargetPos.x += Math.sin(pacedProg * Math.PI * 1.4) * 0.35 * swayScale + pointer.tiltX * 0.42 * swayScale;
+      camTargetPos.y = baseCamY + Math.sin(pacedProg * Math.PI * 0.85) * 0.25 - pointer.tiltY * 0.18 * swayScale;
+      camTargetPos.z += 4.9 + (1 - entryEase) * 2.2 * swayScale;
 
-      camTargetLook.y = Math.max(camTargetLook.y + 0.55, terrainHeight(camTargetLook.x, camTargetLook.z) + 0.65) - pointer.tiltY * 0.10;
-      camTargetLook.x += pointer.tiltX * 0.22;
+      camTargetLook.y = Math.max(camTargetLook.y + 0.55, terrainHeight(camTargetLook.x, camTargetLook.z) + 0.65) - pointer.tiltY * 0.10 * swayScale;
+      camTargetLook.x += pointer.tiltX * 0.22 * swayScale;
 
       // Subtle cinematic FOV zoom during travel transitions between chapters
       const segPhase = (pacedProg * Math.max(1, stopsCount - 1)) % 1;
       const transitPulse = Math.sin(segPhase * Math.PI);
-      const targetFov = baseFovDesktop - transitPulse * 3.2;
+      const targetFov = baseFovDesktop - transitPulse * 3.0 * swayScale;
       if (Math.abs(camera.fov - targetFov) > 0.02) {
         camera.fov = lerp(camera.fov, targetFov, prefersReducedMotion ? 1 : dampAlpha(6.5, dt));
         camera.updateProjectionMatrix();
@@ -1647,44 +1871,58 @@ export function initAboutExperience(opts: AboutSceneOptions): AboutSceneControll
           arr[i * 3 + 2] = tempVec.z;
         }
         trailPartAttr.needsUpdate = true;
-        trailPartMat.opacity = (isDark ? 0.88 : 0.72) * exitFade;
+        trailPartMat.opacity = (isDark ? 0.88 : 0.72) * baseExitFade;
       }
 
-      // Update 3D Milestone Objects in Ch 02..05
-      milestones?.update({
-        time: elapsedTime,
-        pacedProg,
-        compactLayout,
-        cameraQuat: camera.quaternion,
-        isDark,
-      });
+      // Update 3D Milestone Objects (World pass on Desktop, depth-cleared Foreground pass on Mobile/Tablet)
+      if (portraitCam) {
+        milestones?.update({
+          time: elapsedTime,
+          pacedProg,
+          profile: activeProfile,
+          fgCam: portraitCam,
+          tiltX: pointer.tiltX * swayScale,
+          tiltY: pointer.tiltY * swayScale,
+          isDark,
+        });
+      }
 
       renderer.render(scene, camera);
 
-      // Pass 2: Interactive 3D Shader Halftone Portrait (Chapter 01 hold -> Particle Dispersal on scroll)
-      if (portraitScene && portraitCam && portraitMat && portraitPoints) {
+      // Pass 2: Crisp Fog-Free Foreground Scene (Halftone Portrait Ch 01 + Responsive Milestones Ch 02..05)
+      if (portraitScene && portraitCam) {
         const stepSize = 1 / Math.max(1, stopsCount - 1);
         const d0 = pacedProg / stepSize;
         const scatter = 1 - entryEase;
         const disperse = smoothstep01((d0 - 0.04) / 0.42);
+        const portraitVisible = Boolean(
+          portraitPoints && portraitMat && isPinned && disperse < 0.99 && currentEntry > 0.02
+        );
 
-        if (isPinned && disperse < 0.99 && currentEntry > 0.02) {
-          stepPortraitRepulsion(dt, pacedProg, viewW, viewH);
-          const cfg = computePortraitAnchor(window.innerWidth, window.innerHeight);
-          const scaleZoom = lerp(0.58, 1.0, entryEase) * (1 + disperse * 0.28);
-          portraitAnchor.set(
-            cfg.x + disperse * (cfg.x >= 0 ? 0.16 : -0.05),
-            cfg.y + lerp(-0.18, 0, entryEase),
-            0
-          );
-          portraitMat.uniforms.uTime.value = elapsedTime;
-          portraitMat.uniforms.uEntryScatter.value = scatter;
-          portraitMat.uniforms.uDisperse.value = disperse;
-          portraitMat.uniforms.uPortraitScale.value = cfg.scale * scaleZoom;
-          portraitMat.uniforms.uTilt.value.set(
-            pointer.tiltX * 0.13,
-            pointer.tiltY * 0.08
-          );
+        if (portraitPoints && portraitMat) {
+          portraitPoints.visible = portraitVisible;
+          if (portraitVisible) {
+            stepPortraitRepulsion(dt, pacedProg, viewW, viewH);
+            const pCfg = activeProfile.portrait;
+            const scaleZoom = lerp(0.58, 1.0, entryEase) * (1 + disperse * 0.28);
+            portraitAnchor.set(
+              pCfg.x + disperse * (pCfg.x >= 0 ? 0.16 : -0.05),
+              pCfg.y + lerp(-0.18, 0, entryEase),
+              0
+            );
+            portraitMat.uniforms.uTime.value = elapsedTime;
+            portraitMat.uniforms.uEntryScatter.value = scatter;
+            portraitMat.uniforms.uDisperse.value = disperse;
+            portraitMat.uniforms.uPortraitScale.value = pCfg.scale * scaleZoom;
+            portraitMat.uniforms.uCompactBoost.value = activeProfile.isDesktop ? 0 : 1;
+            portraitMat.uniforms.uTilt.value.set(
+              pointer.tiltX * 0.13 * swayScale,
+              pointer.tiltY * 0.08 * swayScale
+            );
+          }
+        }
+
+        if (isPinned && (portraitVisible || !activeProfile.isDesktop)) {
           renderer.clearDepth();
           renderer.render(portraitScene, portraitCam);
         }
@@ -1693,6 +1931,7 @@ export function initAboutExperience(opts: AboutSceneOptions): AboutSceneControll
       drawNetwork2DFallback(pacedProg, elapsedTime);
     }
 
+    updateFloatingLogos(pacedProg, elapsedTime, viewW, viewH);
     updateStageTransforms(pacedProg);
   };
 
@@ -1778,28 +2017,32 @@ export function initAboutExperience(opts: AboutSceneOptions): AboutSceneControll
 
   const onResize = () => {
     const rect = terrainCanvas.getBoundingClientRect();
-    const w = Math.max(1, rect.width);
-    const h = Math.max(1, rect.height);
+    const w = Math.max(1, rect.width || window.innerWidth);
+    const h = Math.max(1, rect.height || window.innerHeight);
+    activeProfile = computeResponsiveProfile(w, h, window.devicePixelRatio || 1);
+    sectionEl.dataset.aboutLayout = activeProfile.tier;
+
     if (renderer && camera) {
-      const vw = window.innerWidth;
-      const isCompactNow = vw < 768;
-      const isMobileNow = vw < 640;
-      const dprNow = Math.min(window.devicePixelRatio || 1, isCompactNow ? 1.85 : 2.0);
-      const aspect = Math.max(0.4, w / h);
-      baseFovDesktop = isMobileNow ? 54 : isCompactNow ? 52 : 50;
+      const dprNow = activeProfile.dpr;
+      const aspect = activeProfile.aspect;
+      baseFovDesktop = activeProfile.cameraFov;
       camera.fov = baseFovDesktop;
       camera.aspect = aspect;
       camera.updateProjectionMatrix();
 
       if (terrainMat) {
-        terrainMat.uniforms.uPointSize.value = (isCompactNow ? 2.8 : 2.35) * dprNow;
+        terrainMat.uniforms.uPointSize.value = activeProfile.terrainPointSize * dprNow;
       }
 
       if (portraitCam && portraitMat) {
         portraitCam.aspect = aspect;
         portraitCam.updateProjectionMatrix();
-        const cfg = computePortraitAnchor(vw, window.innerHeight);
-        portraitMat.uniforms.uPointSize.value = cfg.ptSize * dprNow;
+        portraitMat.uniforms.uPointSize.value = activeProfile.portraitDotCssPx * dprNow;
+        portraitMat.uniforms.uCompactBoost.value = activeProfile.isDesktop ? 0 : 1;
+      }
+
+      if (loadedPortraitImg && builtGridCols !== activeProfile.portraitGridCols) {
+        rebuildPortraitGeometry(loadedPortraitImg, activeProfile);
       }
 
       renderer.setPixelRatio(dprNow);
@@ -1807,6 +2050,16 @@ export function initAboutExperience(opts: AboutSceneOptions): AboutSceneControll
     }
     renderFrame(1 / 60);
   };
+
+  let resizeObserver: ResizeObserver | null = null;
+  if (typeof ResizeObserver !== 'undefined') {
+    let roTimer = 0;
+    resizeObserver = new ResizeObserver(() => {
+      window.clearTimeout(roTimer);
+      roTimer = window.setTimeout(() => onResize(), 60);
+    });
+    resizeObserver.observe(stageEl);
+  }
 
   const onVisibility = () => {
     if (!document.hidden && inView) syncLoop();
@@ -1819,6 +2072,7 @@ export function initAboutExperience(opts: AboutSceneOptions): AboutSceneControll
   stageEl.addEventListener('pointerup', onPointerUp, { passive: true });
   stageEl.addEventListener('pointercancel', onPointerLeave, { passive: true });
   window.addEventListener('resize', onResize, { passive: true });
+  window.addEventListener('orientationchange', onResize, { passive: true });
   document.addEventListener('visibilitychange', onVisibility);
 
   renderFrame(1 / 60);
@@ -1853,12 +2107,14 @@ export function initAboutExperience(opts: AboutSceneOptions): AboutSceneControll
       window.clearTimeout(tapDecayTimer);
       if (rafId) window.cancelAnimationFrame(rafId);
       observer.disconnect();
+      resizeObserver?.disconnect();
       stageEl.removeEventListener('pointerdown', onPointerDown);
       stageEl.removeEventListener('pointermove', onPointerMove);
       stageEl.removeEventListener('pointerleave', onPointerLeave);
       stageEl.removeEventListener('pointerup', onPointerUp);
       stageEl.removeEventListener('pointercancel', onPointerLeave);
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('orientationchange', onResize);
       document.removeEventListener('visibilitychange', onVisibility);
 
       portraitGeo?.dispose();

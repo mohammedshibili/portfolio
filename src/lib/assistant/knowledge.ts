@@ -55,14 +55,83 @@ export function getPortfolioKnowledge(): KnowledgeChunk[] {
   });
 
   experience.forEach((exp, idx) => {
+    const roleLower = exp.role.toLowerCase();
+    const isIntern = roleLower.includes('intern');
+    const isTrainee = roleLower.includes('trainee');
+    const scopeLabel = isIntern
+      ? 'Internship Experience (Python · Data Processing · Algorithms · Data Structures)'
+      : isTrainee
+        ? 'Early-Career Trainee Experience'
+        : 'Production Employment History';
+
+    const extraKeywords: string[] = [
+      'experience',
+      'work',
+      'career',
+      'employment',
+      'history',
+      'progression',
+      'timeline',
+      roleLower,
+      exp.organization.toLowerCase(),
+      exp.period.toLowerCase(),
+    ];
+
+    if (isIntern || isTrainee) {
+      extraKeywords.push('intern', 'internship', 'internships', 'early career', 'previous internships');
+    }
+    if (isIntern) {
+      extraKeywords.push(
+        'python',
+        'data processing',
+        'algorithms',
+        'data structures',
+        'data analysis',
+        'wahy',
+        'wahy lab solutions',
+        '2021'
+      );
+    } else if (isTrainee) {
+      extraKeywords.push('emigo', 'cisco', 'routing', 'switching', '2023');
+    } else {
+      extraKeywords.push('red road', '2024', '2026', 'network engineer');
+    }
+
     chunks.push({
       id: `experience-${idx}`,
       section: 'experience',
-      scopeLabel: 'Production Employment History',
+      scopeLabel,
       title: `${exp.role} at ${exp.organization} (${exp.period})`,
-      keywords: ['experience', 'work', 'career', 'employment', 'history', exp.role.toLowerCase(), exp.organization.toLowerCase(), exp.period.toLowerCase()],
-      content: `${exp.role} at ${exp.organization} (${exp.period}): ${exp.summary}`,
+      keywords: extraKeywords,
+      content: isIntern
+        ? `${exp.role} at ${exp.organization} (${exp.period}): ${exp.summary}\nTags: Python, Data Processing, Algorithms, Data Structures.`
+        : `${exp.role} at ${exp.organization} (${exp.period}): ${exp.summary}`,
     });
+  });
+
+  chunks.push({
+    id: 'experience-timeline',
+    section: 'experience',
+    scopeLabel: 'Complete Employment & Career Progression',
+    title: 'Complete Employment History & Career Progression',
+    keywords: [
+      'employment history',
+      'complete employment history',
+      'career progression',
+      'early career',
+      'previous internships',
+      'internships',
+      'timeline',
+      'experience',
+      'python',
+      'data processing',
+      'wahy lab solutions',
+      'emigo network experts',
+      'red road health solutions',
+    ],
+    content: experience
+      .map((exp) => `- ${exp.period} — ${exp.role}, ${exp.organization}: ${exp.summary}`)
+      .join('\n'),
   });
 
   projects.forEach((proj) => {
