@@ -239,7 +239,7 @@ html.intro-wordmark-lock .hero-wordmark-fade {
 }
 
 html.intro-pending #site-header,
-html.intro-pending #ping-trigger,
+html.intro-pending #ask-shibili-trigger,
 html.intro-pending .hero-chrome-fade,
 html.intro-pending [data-hero-stagger] {
   opacity: 0;
@@ -275,7 +275,7 @@ html.intro-pending [data-hero-stagger="2"] {
 }
 
 html.intro-pending .topbar,
-html.intro-pending #ping-trigger {
+html.intro-pending #ask-shibili-trigger {
   transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.34s;
 }
 
@@ -659,11 +659,18 @@ html:not(.dark) #hero-signature-svg {
   opacity: 1;
 }
 
-/* Tuck bottom-right Ping FAB while 3D journey bottom bar is pinned so controls never overlap */
-html.journey-bar-active #ping-trigger[aria-expanded='false'] {
+/* Tuck bottom-right Ask Shibili orb while 3D journey bottom bar is pinned so controls never overlap */
+html.journey-bar-active #ask-shibili-trigger[aria-expanded='false'] {
   opacity: 0;
   pointer-events: none;
   transform: translateY(12px);
+}
+
+/* Lock background page scrolling while mobile full-screen assistant is open */
+html.ask-mobile-open,
+html.ask-mobile-open body {
+  overflow: hidden !important;
+  overscroll-behavior: none;
 }
 
 /* Stacked rounded-top sheet system matching reference #experience / #research / #contact */
@@ -765,7 +772,7 @@ html.journey-bar-active #ping-trigger[aria-expanded='false'] {
     transition: none !important;
   }
   html.intro-pending #site-header,
-  html.intro-pending #ping-trigger,
+  html.intro-pending #ask-shibili-trigger,
   html.intro-pending .hero-chrome-fade,
   html.intro-pending #hero-parallax-layer.hero-chrome-fade,
   html.intro-pending [data-hero-stagger],
@@ -801,6 +808,247 @@ html.journey-bar-active #ping-trigger[aria-expanded='false'] {
   .hero-chrome-fade,
   [data-hero-stagger],
   .ref-nav-link::after {
+    transition: none !important;
+  }
+}
+
+/* ============================================================================
+   THREE-MODE THEME TOGGLE & PHYSICAL AMBIENT MODE LIGHTING
+   Manual Light (:root) and Dark (.dark) palettes above remain untouched when
+   `html.ambient-active` is absent.
+   ============================================================================ */
+
+/* Smooth theme cross-fade without layout shift or animation restarts */
+html.theme-transitioning body,
+html.theme-transitioning .hero-surface,
+html.theme-transitioning .topbar,
+html.theme-transitioning .spotlight-card,
+html.theme-transitioning .magnetic-pill,
+html.theme-transitioning #theme-toggle {
+  transition:
+    background-color 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Three-state animated icon inside existing #theme-toggle */
+#theme-toggle .theme-icon {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 18px;
+  height: 18px;
+  opacity: 0;
+  transform: scale(0.55) rotate(-32deg);
+  transition:
+    opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+/* Default / fallback if data-theme-mode is not yet painted */
+html:not([data-theme-mode]):not(.dark) #theme-toggle .theme-icon-moon,
+html:not([data-theme-mode]).dark #theme-toggle .theme-icon-sun,
+html[data-theme-mode='light'] #theme-toggle .theme-icon-sun,
+html[data-theme-mode='dark'] #theme-toggle .theme-icon-moon,
+html[data-theme-mode='ambient'] #theme-toggle .theme-icon-ambient {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+/* Ambient cloud icon sub-celestial morph: sun peeking vs moon peeking */
+#theme-toggle .ambient-celestial-sun,
+#theme-toggle .ambient-celestial-moon {
+  transition:
+    opacity 0.36s ease,
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: 8px 8px;
+}
+
+html.ambient-active[data-ambient-phase='night'] #theme-toggle .ambient-celestial-sun {
+  opacity: 0;
+  transform: scale(0.45) rotate(-25deg);
+}
+
+html.ambient-active[data-ambient-phase='night'] #theme-toggle .ambient-celestial-moon {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+html.ambient-active:not([data-ambient-phase='night']) #theme-toggle .ambient-celestial-sun {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+html.ambient-active:not([data-ambient-phase='night']) #theme-toggle .ambient-celestial-moon {
+  opacity: 0;
+  transform: scale(0.45) rotate(25deg);
+}
+
+/* Ambient Lighting Layers (Sunrise, Daylight, Sunset, Night) */
+html.ambient-active[data-ambient-phase='sunrise'] {
+  --bg: #fff9f3;
+  --surface: #ffffff;
+  --surface-elevated: #ffefe2;
+  --fg: #171923;
+  --muted: #475569;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-glow: rgba(249, 115, 22, 0.28);
+  --line: rgba(194, 120, 72, 0.16);
+}
+
+html.ambient-active[data-ambient-phase='sunrise'] body {
+  background-color: #fff9f3 !important;
+  color: #171923 !important;
+}
+
+html.ambient-active[data-ambient-phase='sunrise'] .hero-surface {
+  background: radial-gradient(
+    ellipse 86% 68% at 24% 26%,
+    rgba(254, 215, 170, 0.72),
+    rgba(255, 237, 213, 0.56) 36%,
+    rgba(219, 234, 254, 0.55) 66%,
+    #fff9f3 92%
+  ) !important;
+}
+
+html.ambient-active[data-ambient-phase='day'] {
+  --bg: #f4f9ff;
+  --surface: #ffffff;
+  --surface-elevated: #eaf3ff;
+  --fg: #0f172a;
+  --muted: #334155;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-glow: rgba(37, 99, 235, 0.34);
+  --line: rgba(37, 99, 235, 0.14);
+}
+
+html.ambient-active[data-ambient-phase='day'] body {
+  background-color: #f4f9ff !important;
+}
+
+html.ambient-active[data-ambient-phase='day'] .hero-surface {
+  background: radial-gradient(
+    ellipse 88% 70% at 56% 24%,
+    rgba(186, 230, 253, 0.74),
+    rgba(224, 242, 254, 0.65) 42%,
+    #f4f9ff 82%
+  ) !important;
+}
+
+html.ambient-active[data-ambient-phase='sunset'] {
+  --bg: #fcf6f4;
+  --surface: #ffffff;
+  --surface-elevated: #f8ebe6;
+  --fg: #181826;
+  --muted: #475569;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-glow: rgba(234, 88, 12, 0.32);
+  --line: rgba(154, 52, 18, 0.14);
+}
+
+html.ambient-active[data-ambient-phase='sunset'] body {
+  background-color: #fcf6f4 !important;
+}
+
+html.ambient-active[data-ambient-phase='sunset'] .hero-surface {
+  background: radial-gradient(
+    ellipse 92% 74% at 76% 28%,
+    rgba(253, 186, 116, 0.56),
+    rgba(244, 184, 208, 0.44) 36%,
+    rgba(224, 231, 255, 0.48) 64%,
+    #fcf6f4 90%
+  ) !important;
+}
+
+html.ambient-active[data-ambient-phase='night'] {
+  --bg: #070c18;
+  --surface: #0d1628;
+  --surface-elevated: #111c33;
+  --fg: #f8fafc;
+  --muted: #cbd5e1;
+  --accent: #38bdf8;
+  --accent-hover: #7dd3fc;
+  --accent-glow: rgba(56, 189, 248, 0.46);
+  --line: rgba(148, 163, 184, 0.18);
+}
+
+html.ambient-active[data-ambient-phase='night'] body {
+  background-color: #070c18 !important;
+}
+
+html.ambient-active[data-ambient-phase='night'] .hero-surface {
+  background: radial-gradient(
+    ellipse 90% 72% at 62% 24%,
+    rgba(30, 64, 175, 0.36),
+    rgba(15, 23, 42, 0.88) 44%,
+    #070c18 82%
+  ) !important;
+}
+
+/* Overcast/rainy atmospheric softening in Ambient Mode */
+html.ambient-active[data-ambient-weather='rain']:not([data-ambient-phase='night']) .hero-surface {
+  background: radial-gradient(
+    ellipse 90% 72% at 54% 26%,
+    rgba(186, 208, 234, 0.72),
+    rgba(214, 226, 240, 0.68) 44%,
+    #eef3f9 84%
+  ) !important;
+}
+
+html.ambient-active[data-ambient-weather='snow']:not([data-ambient-phase='night']) .hero-surface {
+  background: radial-gradient(
+    ellipse 90% 72% at 54% 24%,
+    rgba(224, 242, 254, 0.8),
+    rgba(241, 245, 249, 0.76) 44%,
+    #f8fafc 86%
+  ) !important;
+}
+
+/* Autumn warm daylight golden accent polish */
+html.ambient-active[data-ambient-season='autumn']:not([data-ambient-phase='night']):not([data-ambient-weather='rain']):not([data-ambient-weather='snow']) .hero-surface {
+  background: radial-gradient(
+    ellipse 90% 70% at 58% 26%,
+    rgba(254, 215, 170, 0.45),
+    rgba(239, 246, 255, 0.68) 44%,
+    #fbfaf8 86%
+  ) !important;
+}
+
+/* Integrated DEV-only long-press popover & tactile hold feedback */
+#theme-toggle {
+  -webkit-touch-callout: none;
+}
+
+#theme-toggle.is-holding {
+  transform: scale(0.92);
+  box-shadow: 0 0 0 4px var(--accent-glow);
+}
+
+.ambient-sim-popover {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.95);
+  transition:
+    opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ambient-sim-popover.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.theme-transitioning *,
+  #theme-toggle .theme-icon,
+  #theme-toggle .ambient-celestial-sun,
+  #theme-toggle .ambient-celestial-moon,
+  .ambient-sim-popover {
     transition: none !important;
   }
 }

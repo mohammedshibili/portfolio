@@ -2,7 +2,8 @@
 import '../styles/global.css';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
-import PingAgent from '../components/PingAgent.astro';
+import AskShibili from '../components/AskShibili.astro';
+import AmbientOverlay from '../components/AmbientOverlay.astro';
 import { profile, socials } from '../data/portfolio';
 
 interface Props {
@@ -95,9 +96,61 @@ const structuredData = {
 
         try {
           var stored = localStorage.getItem('theme');
-          var theme = stored === 'light' || stored === 'dark' ? stored : 'dark';
-          document.documentElement.classList.toggle('dark', theme === 'dark');
-          document.documentElement.style.colorScheme = theme;
+          var mode = stored === 'light' || stored === 'dark' || stored === 'ambient' ? stored : 'ambient';
+          var html = document.documentElement;
+          html.setAttribute('data-theme-mode', mode);
+          if (mode !== 'ambient') {
+            var isDark = mode === 'dark';
+            html.classList.remove('ambient-active');
+            html.classList.toggle('dark', isDark);
+            html.removeAttribute('data-ambient-phase');
+            html.removeAttribute('data-ambient-weather');
+            html.removeAttribute('data-ambient-season');
+            html.style.colorScheme = isDark ? 'dark' : 'light';
+          } else {
+            var now = new Date();
+            var m = now.getMonth() + 1;
+            var h = now.getHours() + now.getMinutes() / 60;
+            var south = false;
+            try {
+              var tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || '');
+              south = /^(Australia\/|Pacific\/Auckland|America\/(Argentina|Sao_Paulo|Santiago|Montevideo)|Africa\/Johannesburg)/.test(tz);
+            } catch (e2) {}
+            var season = (m >= 3 && m <= 5) ? (south ? 'autumn' : 'spring')
+              : (m >= 6 && m <= 8) ? (south ? 'winter' : 'summer')
+              : (m >= 9 && m <= 11) ? (south ? 'spring' : 'autumn')
+              : (south ? 'summer' : 'winter');
+            var sunrise = 6.25;
+            var sunset = 18.25;
+            var phase = 'night';
+            var weather = 'clear';
+            try {
+              var cachedRaw = localStorage.getItem('ambient_weather_cache_v1');
+              if (cachedRaw) {
+                var c = JSON.parse(cachedRaw);
+                if (c && typeof c.weather === 'string') weather = c.weather;
+              }
+            } catch (e3) {}
+            if (h >= sunrise - 0.5 && h < sunrise + 0.9) phase = 'sunrise';
+            else if (h >= sunrise + 0.9 && h < sunset - 0.95) phase = 'day';
+            else if (h >= sunset - 0.95 && h < sunset + 0.6) phase = 'sunset';
+            try {
+              var simRaw = sessionStorage.getItem('ambient_dev_sim_v1');
+              if (simRaw) {
+                var sim = JSON.parse(simRaw);
+                if (sim.phase && sim.phase !== 'auto') phase = sim.phase;
+                if (sim.weather && sim.weather !== 'auto') weather = sim.weather;
+                if (sim.season && sim.season !== 'auto') season = sim.season;
+              }
+            } catch (e4) {}
+            var ambDark = phase === 'night';
+            html.classList.add('ambient-active');
+            html.classList.toggle('dark', ambDark);
+            html.setAttribute('data-ambient-phase', phase);
+            html.setAttribute('data-ambient-weather', weather);
+            html.setAttribute('data-ambient-season', season);
+            html.style.colorScheme = ambDark ? 'dark' : 'light';
+          }
         } catch (e) {
           document.documentElement.classList.add('dark');
         }
@@ -137,7 +190,8 @@ const structuredData = {
     </main>
 
     <Footer />
-    <PingAgent />
+    <AmbientOverlay />
+    <AskShibili />
 
     <script>
       import Lenis from 'lenis';

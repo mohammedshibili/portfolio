@@ -108,7 +108,9 @@ const workshops = [
   id="about"
   aria-label="Five-stage 3D journey: About me, Skills, Education, Certificates, and Workshops & Labs"
   data-about-section
+  data-base-path={basePath}
   data-portrait-src={portraitSrc}
+  data-cert-urls={JSON.stringify(certifications.map((c) => c.badgeImage))}
   class="journey-runway relative overflow-x-clip border-t border-slate-200/80 bg-[#F8FAFC] dark:border-slate-800/80 dark:bg-[#080B10]"
 >
   <div class="journey-stage relative flex flex-col justify-between">
@@ -122,25 +124,10 @@ const workshops = [
       ></canvas>
     </div>
 
-    <!-- Subtle Upcoming Router Beacon Pill (hidden well before stage text approaches) -->
-    <div id="journey-waypoint-labels" aria-hidden="true" class="pointer-events-none absolute inset-0 z-[3]">
-      {
-        stages.map((st) => (
-          <div
-            data-waypoint-label={st.index}
-            class="journey-waypoint-pill absolute left-0 top-0 rounded-full border border-slate-300/70 bg-white/80 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#0F172A] opacity-0 backdrop-blur-md dark:border-slate-700/80 dark:bg-[#090D16]/78 dark:text-[#F8FAFC]"
-          >
-            <span class="journey-accent-text mr-1.5 font-bold">{st.num}</span>
-            <span>&mdash; {st.label}</span>
-          </div>
-        ))
-      }
-    </div>
-
     <!-- Subtle Vignette for Clean Legibility -->
     <div
       aria-hidden="true"
-      class="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-[#F8FAFC]/68 via-transparent to-[#F8FAFC]/76 dark:from-[#080B10]/66 dark:via-transparent dark:to-[#080B10]/76"
+      class="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-[#F8FAFC]/62 via-transparent to-[#F8FAFC]/72 dark:from-[#080B10]/62 dark:via-transparent dark:to-[#080B10]/74"
     ></div>
 
     <!-- Five Scroll-Synchronized Stages -->
@@ -653,7 +640,6 @@ const workshops = [
     const panels = Array.from(aboutEl.querySelectorAll<HTMLElement>('[data-journey-panel]'));
     const navNodes = Array.from(aboutEl.querySelectorAll<HTMLButtonElement>('.journey-step-node'));
     const jumpBtns = Array.from(aboutEl.querySelectorAll<HTMLElement>('[data-journey-jump]'));
-    const waypointLabelEls = Array.from(aboutEl.querySelectorAll<HTMLElement>('[data-waypoint-label]'));
     const counterNum = aboutEl.querySelector<HTMLElement>('[data-journey-num]');
     const stepperFill = document.getElementById('journey-stepper-fill');
     const scrollNextBtn = document.getElementById('journey-scroll-next') as HTMLButtonElement | null;
@@ -665,13 +651,22 @@ const workshops = [
     let journeyTrigger: ScrollTrigger | null = null;
 
     const portraitSrc = aboutEl.dataset.portraitSrc || '';
+    const basePath = aboutEl.dataset.basePath || '';
+    let certUrls: string[] = ['/certifications/ccna.png', '/certifications/md-102.png', '/certifications/az-104.jpg'];
+    try {
+      const parsed = JSON.parse(aboutEl.dataset.certUrls || '[]');
+      if (Array.isArray(parsed) && parsed.length > 0) certUrls = parsed;
+    } catch {
+      // Keep default certification paths.
+    }
     const sceneCtrl = initAboutExperience({
       sectionEl: aboutEl,
       stageEl,
       terrainCanvas,
       chapterPanels: panels,
-      waypointLabelEls,
       portraitSrc,
+      basePath,
+      certUrls,
       prefersReducedMotion,
     });
 

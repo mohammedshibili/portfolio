@@ -1,5 +1,6 @@
 ---
 import { profile } from '../data/portfolio';
+import AmbientDevSimulator from './AmbientDevSimulator.astro';
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
@@ -64,36 +65,59 @@ const navLinks = [
 
     <!-- Right Controls: Theme Toggle, Ping Me, Contact Pill, Mobile Hamburger -->
     <div class="relative flex shrink-0 items-center gap-2">
-      <button
-        id="theme-toggle"
-        type="button"
-        aria-label="Toggle color theme"
-        aria-pressed="true"
-        class="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-slate-300/80 bg-white/90 text-slate-700 transition-colors hover:border-[#2563EB]/60 hover:text-[#2563EB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-slate-700/80 dark:bg-[#0F172A]/90 dark:text-slate-200 dark:hover:border-[#38BDF8]/60 dark:hover:text-[#38BDF8] dark:focus-visible:ring-[#38BDF8]"
-      >
-        <svg aria-hidden="true" class="hidden h-[18px] w-[18px] dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="4" />
-          <path
-            stroke-linecap="round"
-            d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"
-          />
-        </svg>
-        <svg aria-hidden="true" class="block h-[18px] w-[18px] dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" />
-        </svg>
-      </button>
+      <div id="theme-toggle-wrap" class="relative shrink-0">
+        <button
+          id="theme-toggle"
+          type="button"
+          aria-label="Theme mode: Ambient — click to switch"
+          aria-pressed="false"
+          class="relative inline-flex h-11 w-11 shrink-0 cursor-pointer touch-manipulation select-none items-center justify-center rounded-full border border-slate-300/80 bg-white/90 text-slate-700 transition-colors hover:border-[#2563EB]/60 hover:text-[#2563EB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-slate-700/80 dark:bg-[#0F172A]/90 dark:text-slate-200 dark:hover:border-[#38BDF8]/60 dark:hover:text-[#38BDF8] dark:focus-visible:ring-[#38BDF8]"
+        >
+          <svg aria-hidden="true" class="theme-icon theme-icon-sun h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4" />
+            <path
+              stroke-linecap="round"
+              d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"
+            />
+          </svg>
+          <svg aria-hidden="true" class="theme-icon theme-icon-moon h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" />
+          </svg>
+          <svg aria-hidden="true" class="theme-icon theme-icon-ambient h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85">
+            <g class="ambient-celestial-sun">
+              <circle cx="8.5" cy="8.5" r="2.7" />
+              <path stroke-linecap="round" d="M8.5 3.1v1.2M4.6 4.7l.85.85M3.1 8.5h1.2M12.35 4.7l-.85.85" />
+            </g>
+            <g class="ambient-celestial-moon">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.8 4.4a3.35 3.35 0 1 0 3.65 4.25 2.65 2.65 0 0 1-3.65-4.25Z" />
+            </g>
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              fill="currentColor"
+              fill-opacity="0.14"
+              d="M7.8 18.8h8.7a3.3 3.3 0 0 0 .35-6.58 4.6 4.6 0 0 0-8.82-1.05A3.05 3.05 0 0 0 7.8 18.8Z"
+            />
+          </svg>
+        </button>
+        {import.meta.env.DEV && <AmbientDevSimulator />}
+      </div>
 
       <button
-        id="header-ping-btn"
+        id="header-ask-btn"
         type="button"
-        data-ping-open
+        data-ask-open
         data-magnetic
+        aria-label="Open Ask Shibili!"
         aria-haspopup="dialog"
-        aria-controls="ping-drawer"
-        class="magnetic-pill inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full border border-blue-200 bg-blue-50/95 px-3.5 py-2 font-mono text-xs font-semibold text-[#2563EB] hover:border-[#2563EB] hover:bg-blue-100/80 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-sky-400/30 dark:bg-sky-400/10 dark:text-[#38BDF8] dark:hover:border-[#38BDF8] dark:hover:bg-sky-400/20 dark:focus-visible:ring-[#38BDF8]"
+        aria-controls="ask-shibili-panel"
+        aria-expanded="false"
+        class="magnetic-pill inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-blue-200 bg-blue-50/95 px-2.5 py-2 text-[12px] font-semibold text-[#2563EB] hover:border-[#2563EB] hover:bg-blue-100/80 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] min-[375px]:px-3.5 min-[375px]:text-[13px] dark:border-sky-400/30 dark:bg-sky-400/10 dark:text-[#38BDF8] dark:hover:border-[#38BDF8] dark:hover:bg-sky-400/20 dark:focus-visible:ring-[#38BDF8]"
       >
-        <span aria-hidden="true" class="h-2 w-2 rounded-full bg-[#2563EB] dark:bg-[#38BDF8]"></span>
-        <span>Ping Me</span>
+        <svg aria-hidden="true" class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M11 2.5c.3 4.1 1.9 5.7 6 6-4.1.3-5.7 1.9-6 6-.3-4.1-1.9-5.7-6-6 4.1-.3 5.7-1.9 6-6Zm7.5 11.5c.2 2.1 1 2.9 3 3-2 .2-2.8 1-3 3-.2-2-1-2.8-3-3 2-.1 2.8-.9 3-3Z" />
+        </svg>
+        <span>Ask Shibili!</span>
       </button>
 
       <a
@@ -166,6 +190,20 @@ const navLinks = [
         ))
       }
       <li class="pt-4">
+        <button
+          id="mobile-ask-btn"
+          type="button"
+          data-ask-open
+          aria-haspopup="dialog"
+          aria-controls="ask-shibili-panel"
+          aria-expanded="false"
+          class="mb-2.5 inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-blue-200 bg-blue-50/95 px-5 py-2.5 text-sm font-semibold text-[#2563EB] dark:border-sky-400/30 dark:bg-sky-400/10 dark:text-[#38BDF8]"
+        >
+          <svg aria-hidden="true" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M11 2.5c.3 4.1 1.9 5.7 6 6-4.1.3-5.7 1.9-6 6-.3-4.1-1.9-5.7-6-6 4.1-.3 5.7-1.9 6-6Zm7.5 11.5c.2 2.1 1 2.9 3 3-2 .2-2.8 1-3 3-.2-2-1-2.8-3-3 2-.1 2.8-.9 3-3Z" />
+          </svg>
+          <span>Ask Shibili!</span>
+        </button>
         <a
           href={`${basePath}/#contact`}
           class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#2563EB] px-5 py-2.5 text-sm font-semibold text-white dark:bg-[#38BDF8] dark:text-[#090D16]"
@@ -179,32 +217,117 @@ const navLinks = [
 </header>
 
 <script>
+  import {
+    applyThemeToDocument,
+    getStoredThemePreference,
+    refreshCachedRegionalWeather,
+    resolveAmbientEnvironment,
+    THEME_STORAGE_KEY,
+    type AmbientEnvironment,
+    type ThemePreference,
+  } from '../scripts/ambientWeather';
+
   const themeToggle = document.getElementById('theme-toggle');
   const mobileBtn = document.getElementById('mobile-menu-btn');
   const mobileDrawer = document.getElementById('mobile-nav-drawer');
   const openIcon = document.getElementById('menu-icon-open');
   const closeIcon = document.getElementById('menu-icon-close');
 
+  const getNextThemeMode = (currentMode: ThemePreference): ThemePreference => {
+    const ambientPreview = resolveAmbientEnvironment('ambient');
+    const cycle: ThemePreference[] = ambientPreview.isDarkPalette
+      ? ['ambient', 'light', 'dark']
+      : ['ambient', 'dark', 'light'];
+    const idx = cycle.indexOf(currentMode);
+    return cycle[(idx + 1) % cycle.length];
+  };
+
+  const formatModeLabel = (env: AmbientEnvironment): string => {
+    const nextMode = getNextThemeMode(env.mode);
+    const nextTitle = nextMode.charAt(0).toUpperCase() + nextMode.slice(1);
+    if (env.mode === 'ambient') {
+      const phaseName = env.phase.charAt(0).toUpperCase() + env.phase.slice(1);
+      const weatherName = env.weather.charAt(0).toUpperCase() + env.weather.slice(1);
+      return `Theme mode: Ambient (${phaseName}, ${weatherName}) — click to switch to ${nextTitle} mode`;
+    }
+    const curTitle = env.mode === 'dark' ? 'Dark' : 'Light';
+    return `Theme mode: ${curTitle} — click to switch to ${nextTitle} mode`;
+  };
+
   if (themeToggle) {
-    const syncPressed = () => {
-      const isDark = document.documentElement.classList.contains('dark');
-      themeToggle.setAttribute('aria-pressed', String(isDark));
+    let transitionTimer = 0;
+
+    const syncUi = (env: AmbientEnvironment) => {
+      themeToggle.setAttribute('aria-label', formatModeLabel(env));
+      themeToggle.setAttribute('aria-pressed', String(env.isDarkPalette));
+      themeToggle.removeAttribute('title');
     };
-    syncPressed();
+
+    const applyAndBroadcast = (mode?: ThemePreference, animate = false) => {
+      if (animate) {
+        window.clearTimeout(transitionTimer);
+        document.documentElement.classList.add('theme-transitioning');
+        transitionTimer = window.setTimeout(() => {
+          document.documentElement.classList.remove('theme-transitioning');
+        }, 620);
+      }
+
+      const targetMode = mode ?? getStoredThemePreference();
+      const env = applyThemeToDocument(resolveAmbientEnvironment(targetMode));
+      syncUi(env);
+      window.dispatchEvent(
+        new CustomEvent('portfolio-theme-change', {
+          detail: {
+            theme: env.isDarkPalette ? 'dark' : 'light',
+            mode: env.mode,
+            env,
+          },
+        })
+      );
+      return env;
+    };
+
+    const initialEnv = applyAndBroadcast(getStoredThemePreference(), false);
+    if (initialEnv.mode === 'ambient') {
+      refreshCachedRegionalWeather().then((updated) => {
+        if (updated && getStoredThemePreference() === 'ambient') {
+          applyAndBroadcast('ambient', true);
+        }
+      });
+    }
 
     themeToggle.addEventListener('click', () => {
-      const nextIsDark = !document.documentElement.classList.contains('dark');
-      const nextTheme = nextIsDark ? 'dark' : 'light';
-      document.documentElement.classList.toggle('dark', nextIsDark);
-      document.documentElement.style.colorScheme = nextTheme;
+      const currentMode = getStoredThemePreference();
+      const nextMode = getNextThemeMode(currentMode);
       try {
-        localStorage.setItem('theme', nextTheme);
+        localStorage.setItem(THEME_STORAGE_KEY, nextMode);
       } catch {
         // Ignore storage restrictions.
       }
-      syncPressed();
-      window.dispatchEvent(new CustomEvent('portfolio-theme-change', { detail: { theme: nextTheme } }));
+      const nextEnv = applyAndBroadcast(nextMode, true);
+      if (nextEnv.mode === 'ambient') {
+        refreshCachedRegionalWeather().then((updated) => {
+          if (updated && getStoredThemePreference() === 'ambient') {
+            applyAndBroadcast('ambient', true);
+          }
+        });
+      }
     });
+
+    window.addEventListener('portfolio-theme-change', (ev) => {
+      const detail = (ev as CustomEvent<{ env?: AmbientEnvironment }>).detail;
+      if (detail?.env) syncUi(detail.env);
+    });
+
+    window.setInterval(() => {
+      if (getStoredThemePreference() === 'ambient' && !document.hidden) {
+        const before = document.documentElement.getAttribute('data-ambient-phase');
+        const nextEnv = resolveAmbientEnvironment('ambient');
+        if (nextEnv.phase !== before) {
+          applyAndBroadcast('ambient', true);
+        }
+      }
+    }, 60_000);
   }
 
   const setMobileOpen = (open: boolean) => {

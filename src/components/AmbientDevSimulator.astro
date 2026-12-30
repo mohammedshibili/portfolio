@@ -1,0 +1,397 @@
+---
+// Strictly development-only Ambient Mode simulator integrated into `#theme-toggle`
+// via 600ms long press or keyboard shortcut (`Shift+Enter`, `Shift+Space`, or long-hold).
+// Omitted completely from production builds via `{import.meta.env.DEV && <AmbientDevSimulator />}`.
+---
+
+{
+  import.meta.env.DEV && (
+    <div
+      id="ambient-sim-popover"
+      role="dialog"
+      aria-label="Ambient simulator (development only)"
+      aria-hidden="true"
+      class="ambient-sim-popover fixed z-[95] w-[min(288px,calc(100vw-24px))] rounded-2xl border border-slate-200/90 bg-white/95 p-3.5 text-xs text-slate-800 shadow-2xl backdrop-blur-xl dark:border-slate-700/80 dark:bg-[#0F172A]/95 dark:text-slate-100"
+      hidden
+    >
+      <div class="mb-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+          <strong class="font-mono text-[11px] uppercase tracking-wider text-slate-600 dark:text-slate-300">Ambient Sim</strong>
+          <span id="ambient-sim-badge" class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-600 dark:bg-slate-800 dark:text-slate-300">Auto</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button
+            id="ambient-sim-reset"
+            type="button"
+            class="rounded-md border border-slate-200 px-2 py-0.5 text-[11px] font-medium hover:border-[#2563EB] hover:text-[#2563EB] dark:border-slate-700 dark:hover:border-[#38BDF8] dark:hover:text-[#38BDF8]"
+          >
+            Auto
+          </button>
+          <button
+            id="ambient-sim-close"
+            type="button"
+            aria-label="Close Ambient simulator"
+            class="inline-flex h-6 w-6 items-center justify-center rounded-md border border-slate-200 text-slate-500 hover:border-slate-300 hover:text-slate-900 dark:border-slate-700 dark:text-slate-400 dark:hover:text-white"
+          >
+            <svg aria-hidden="true" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-2">
+        <label class="flex items-center justify-between gap-2">
+          <span class="font-medium text-slate-600 dark:text-slate-300">Time Phase</span>
+          <select id="ambient-sim-phase" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs dark:border-slate-700 dark:bg-slate-900">
+            <option value="auto">Auto (Solar Clock)</option>
+            <option value="sunrise">Sunrise</option>
+            <option value="day">Daytime</option>
+            <option value="sunset">Sunset</option>
+            <option value="night">Night</option>
+          </select>
+        </label>
+
+        <label class="flex items-center justify-between gap-2">
+          <span class="font-medium text-slate-600 dark:text-slate-300">Weather</span>
+          <select id="ambient-sim-weather" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs dark:border-slate-700 dark:bg-slate-900">
+            <option value="auto">Auto (Regional)</option>
+            <option value="sunny">Sunny / Clear</option>
+            <option value="cloudy">Cloudy</option>
+            <option value="rain">Rain</option>
+            <option value="snow">Snow</option>
+          </select>
+        </label>
+
+        <label class="flex items-center justify-between gap-2">
+          <span class="font-medium text-slate-600 dark:text-slate-300">Season</span>
+          <select id="ambient-sim-season" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs dark:border-slate-700 dark:bg-slate-900">
+            <option value="auto">Auto (Hemisphere)</option>
+            <option value="spring">Spring (Blossoms)</option>
+            <option value="summer">Summer (Sunlit)</option>
+            <option value="autumn">Autumn (Leaves)</option>
+            <option value="winter">Winter (Crisp)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="mt-3 flex flex-wrap gap-1.5">
+        <button type="button" data-sim-preset="sunrise|sunny|spring" class="rounded-md bg-amber-100 px-2 py-1 text-[10px] font-semibold text-amber-900 hover:bg-amber-200">Sunrise Spring</button>
+        <button type="button" data-sim-preset="day|rain|summer" class="rounded-md bg-blue-100 px-2 py-1 text-[10px] font-semibold text-blue-900 hover:bg-blue-200">Day Rain</button>
+        <button type="button" data-sim-preset="sunset|snow|winter" class="rounded-md bg-orange-100 px-2 py-1 text-[10px] font-semibold text-orange-900 hover:bg-orange-200">Sunset Snow</button>
+        <button type="button" data-sim-preset="night|rain|autumn" class="rounded-md bg-slate-800 px-2 py-1 text-[10px] font-semibold text-sky-200 hover:bg-slate-700">Night Rain</button>
+        <button type="button" data-sim-preset="night|snow|winter" class="rounded-md bg-slate-900 px-2 py-1 text-[10px] font-semibold text-white hover:bg-slate-800">Night Snow</button>
+        <button type="button" data-sim-preset="night|clear|winter" class="rounded-md bg-slate-950 px-2 py-1 text-[10px] font-semibold text-sky-300 hover:bg-slate-900">Night Clear</button>
+        <button type="button" data-sim-preset="day|sunny|autumn" class="rounded-md bg-amber-600 px-2 py-1 text-[10px] font-semibold text-white hover:bg-amber-700">Autumn Clear</button>
+      </div>
+
+      <script>
+        import {
+          applyThemeToDocument,
+          readDevOverrides,
+          resolveAmbientEnvironment,
+          THEME_STORAGE_KEY,
+          writeDevOverrides,
+          type LightingPhase,
+          type SeasonName,
+          type WeatherCondition,
+        } from '../scripts/ambientWeather';
+
+        if (import.meta.env.DEV) {
+        const toggleWrap = document.getElementById('theme-toggle-wrap');
+        const toggleBtn = document.getElementById('theme-toggle');
+        const popover = document.getElementById('ambient-sim-popover');
+        const closeBtn = document.getElementById('ambient-sim-close');
+        const badge = document.getElementById('ambient-sim-badge');
+        const resetBtn = document.getElementById('ambient-sim-reset');
+        const phaseSelect = document.getElementById('ambient-sim-phase') as HTMLSelectElement | null;
+        const weatherSelect = document.getElementById('ambient-sim-weather') as HTMLSelectElement | null;
+        const seasonSelect = document.getElementById('ambient-sim-season') as HTMLSelectElement | null;
+
+        if (toggleWrap && toggleBtn && popover) {
+          const LONG_PRESS_MS = 600;
+          const MOVE_TOLERANCE_PX = 10;
+
+          let isOpen = false;
+          let holdTimer = 0;
+          let keyHoldTimer = 0;
+          let suppressClearTimer = 0;
+          let suppressNextClick = false;
+          let activePointerId: number | null = null;
+          let startX = 0;
+          let startY = 0;
+          let closeTimer = 0;
+
+          toggleBtn.setAttribute('aria-controls', 'ambient-sim-popover');
+          toggleBtn.setAttribute('aria-expanded', 'false');
+          toggleBtn.setAttribute('aria-keyshortcuts', 'Shift+Enter Shift+Space');
+
+          const syncControls = () => {
+            const cur = readDevOverrides() ?? {};
+            if (phaseSelect) phaseSelect.value = cur.phase ?? 'auto';
+            if (weatherSelect) weatherSelect.value = cur.weather ?? 'auto';
+            if (seasonSelect) seasonSelect.value = cur.season ?? 'auto';
+            const isOverridden =
+              (cur.phase && cur.phase !== 'auto') ||
+              (cur.weather && cur.weather !== 'auto') ||
+              (cur.season && cur.season !== 'auto');
+            if (badge) {
+              badge.textContent = isOverridden
+                ? `${cur.phase ?? 'auto'}/${cur.weather ?? 'auto'}/${cur.season ?? 'auto'}`
+                : 'Auto';
+            }
+          };
+
+          const positionPopover = () => {
+            const rect = toggleBtn.getBoundingClientRect();
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
+            const popW = Math.min(288, vw - 24);
+            const left = Math.max(12, Math.min(rect.right - popW, vw - popW - 12));
+            const top = Math.min(rect.bottom + 10, Math.max(12, vh - 260));
+            const originX = Math.max(16, Math.min(popW - 16, rect.left + rect.width / 2 - left));
+            popover.style.left = `${Math.round(left)}px`;
+            popover.style.top = `${Math.round(top)}px`;
+            popover.style.transformOrigin = `${Math.round(originX)}px top`;
+          };
+
+          const setPopoverOpen = (nextOpen: boolean, focusInto = false) => {
+            if (nextOpen === isOpen) {
+              if (nextOpen) positionPopover();
+              return;
+            }
+            isOpen = nextOpen;
+            window.clearTimeout(closeTimer);
+            toggleBtn.setAttribute('aria-expanded', String(nextOpen));
+            popover.setAttribute('aria-hidden', String(!nextOpen));
+
+            if (nextOpen) {
+              syncControls();
+              popover.hidden = false;
+              positionPopover();
+              requestAnimationFrame(() => {
+                popover.classList.add('is-open');
+                if (focusInto) {
+                  phaseSelect?.focus({ preventScroll: true });
+                }
+              });
+            } else {
+              popover.classList.remove('is-open');
+              const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+              closeTimer = window.setTimeout(
+                () => {
+                  if (!isOpen) popover.hidden = true;
+                },
+                reduced ? 0 : 220
+              );
+            }
+          };
+
+          const clearHoldState = () => {
+            if (holdTimer) {
+              window.clearTimeout(holdTimer);
+              holdTimer = 0;
+            }
+            if (keyHoldTimer) {
+              window.clearTimeout(keyHoldTimer);
+              keyHoldTimer = 0;
+            }
+            activePointerId = null;
+            toggleBtn.classList.remove('is-holding');
+          };
+
+          const triggerLongPressOpen = (focusInto = false) => {
+            holdTimer = 0;
+            keyHoldTimer = 0;
+            suppressNextClick = true;
+            window.clearTimeout(suppressClearTimer);
+            // Failsafe auto-reset in case a synthetic browser flow skips click
+            suppressClearTimer = window.setTimeout(() => {
+              suppressNextClick = false;
+            }, 900);
+            toggleBtn.classList.remove('is-holding');
+            setPopoverOpen(!isOpen, focusInto);
+          };
+
+          const armSuppressClick = () => {
+            // Capture-phase blocker on wrapper guarantees Navbar's click listener never runs after long press
+            toggleWrap.addEventListener(
+              'click',
+              (ev) => {
+                const target = ev.target as Node | null;
+                if (target && (target === toggleBtn || toggleBtn.contains(target)) && suppressNextClick) {
+                  ev.preventDefault();
+                  ev.stopImmediatePropagation();
+                  suppressNextClick = false;
+                  window.clearTimeout(suppressClearTimer);
+                }
+              },
+              true
+            );
+          };
+
+          armSuppressClick();
+
+          toggleBtn.addEventListener('pointerdown', (ev) => {
+            if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+            clearHoldState();
+            suppressNextClick = false;
+            activePointerId = ev.pointerId;
+            startX = ev.clientX;
+            startY = ev.clientY;
+            toggleBtn.classList.add('is-holding');
+            holdTimer = window.setTimeout(() => {
+              triggerLongPressOpen(false);
+            }, LONG_PRESS_MS);
+          });
+
+          toggleBtn.addEventListener('pointermove', (ev) => {
+            if (!holdTimer || activePointerId !== ev.pointerId) return;
+            if (Math.hypot(ev.clientX - startX, ev.clientY - startY) > MOVE_TOLERANCE_PX) {
+              clearHoldState();
+            }
+          });
+
+          toggleBtn.addEventListener('pointerleave', () => {
+            if (holdTimer) clearHoldState();
+          });
+
+          toggleBtn.addEventListener('pointerup', () => {
+            if (holdTimer) {
+              window.clearTimeout(holdTimer);
+              holdTimer = 0;
+            }
+            activePointerId = null;
+            toggleBtn.classList.remove('is-holding');
+          });
+
+          toggleBtn.addEventListener('pointercancel', () => {
+            clearHoldState();
+          });
+
+          toggleBtn.addEventListener('contextmenu', (ev) => {
+            if (holdTimer || suppressNextClick) {
+              ev.preventDefault();
+            }
+          });
+
+          // Keyboard access: Shift+Enter, Shift+Space, Alt+ArrowDown, or 600ms Enter/Space hold
+          toggleBtn.addEventListener('keydown', (ev) => {
+            const isSimShortcut =
+              ((ev.key === 'Enter' || ev.key === ' ') && ev.shiftKey) ||
+              (ev.key === 'ArrowDown' && ev.altKey);
+
+            if (isSimShortcut) {
+              ev.preventDefault();
+              suppressNextClick = true;
+              setPopoverOpen(!isOpen, !isOpen);
+              return;
+            }
+
+            if ((ev.key === 'Enter' || ev.key === ' ') && !ev.repeat) {
+              clearHoldState();
+              suppressNextClick = false;
+              toggleBtn.classList.add('is-holding');
+              keyHoldTimer = window.setTimeout(() => {
+                triggerLongPressOpen(true);
+              }, LONG_PRESS_MS);
+            }
+          });
+
+          toggleBtn.addEventListener('keyup', (ev) => {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              if (keyHoldTimer) {
+                window.clearTimeout(keyHoldTimer);
+                keyHoldTimer = 0;
+              }
+              toggleBtn.classList.remove('is-holding');
+            }
+          });
+
+          document.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Escape' && isOpen) {
+              ev.preventDefault();
+              setPopoverOpen(false);
+              toggleBtn.focus({ preventScroll: true });
+            }
+          });
+
+          document.addEventListener('pointerdown', (ev) => {
+            if (!isOpen) return;
+            const target = ev.target as Node | null;
+            if (target && !toggleWrap.contains(target)) {
+              setPopoverOpen(false);
+            }
+          });
+
+          window.addEventListener(
+            'resize',
+            () => {
+              if (isOpen) positionPopover();
+            },
+            { passive: true }
+          );
+
+          closeBtn?.addEventListener('click', () => {
+            setPopoverOpen(false);
+            toggleBtn.focus({ preventScroll: true });
+          });
+
+          const commitOverrides = (phase: string, weather: string, season: string) => {
+            document.documentElement.classList.add('theme-transitioning');
+            window.setTimeout(() => document.documentElement.classList.remove('theme-transitioning'), 620);
+
+            try {
+              localStorage.setItem(THEME_STORAGE_KEY, 'ambient');
+            } catch {
+              // Ignore storage restriction.
+            }
+
+            if (phase === 'auto' && weather === 'auto' && season === 'auto') {
+              writeDevOverrides(null);
+            } else {
+              writeDevOverrides({
+                phase: phase as LightingPhase | 'auto',
+                weather: weather as WeatherCondition | 'auto',
+                season: season as SeasonName | 'auto',
+              });
+            }
+            const env = applyThemeToDocument(resolveAmbientEnvironment('ambient'));
+            window.dispatchEvent(
+              new CustomEvent('portfolio-theme-change', {
+                detail: { theme: env.isDarkPalette ? 'dark' : 'light', mode: env.mode, env },
+              })
+            );
+            syncControls();
+          };
+
+          [phaseSelect, weatherSelect, seasonSelect].forEach((sel) => {
+            sel?.addEventListener('change', () => {
+              commitOverrides(
+                phaseSelect?.value ?? 'auto',
+                weatherSelect?.value ?? 'auto',
+                seasonSelect?.value ?? 'auto'
+              );
+            });
+          });
+
+          resetBtn?.addEventListener('click', () => {
+            commitOverrides('auto', 'auto', 'auto');
+          });
+
+          popover.querySelectorAll<HTMLButtonElement>('[data-sim-preset]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const raw = btn.getAttribute('data-sim-preset') || 'auto|auto|auto';
+              const [p, w, s] = raw.split('|');
+              commitOverrides(p || 'auto', w || 'auto', s || 'auto');
+            });
+          });
+
+          syncControls();
+        }
+        }
+      </script>
+    </div>
+  )
+}

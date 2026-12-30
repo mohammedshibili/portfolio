@@ -1,0 +1,1182 @@
+---
+import { profile } from '../data/portfolio';
+
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const suggestedPrompts = [
+  {
+    id: 'summary',
+    label: 'Summarize his experience',
+    action: 'send',
+    query: 'Summarize his professional experience',
+  },
+  {
+    id: 'projects',
+    label: 'Explore cloud & security projects',
+    action: 'send',
+    query: 'Explore his cloud and security projects',
+  },
+  {
+    id: 'certifications',
+    label: 'Show certifications',
+    action: 'send',
+    query: 'Show his certifications',
+  },
+  {
+    id: 'jd',
+    label: 'Compare a job description',
+    action: 'jd',
+    query: '',
+  },
+  {
+    id: 'contact',
+    label: 'Get in touch',
+    action: 'send',
+    query: 'How can I contact him?',
+  },
+] as const;
+---
+
+<!-- Bottom-right Floating AI Orb Launcher (56px diameter, tooltip on hover, safe-area inset) -->
+<button
+  id="ask-shibili-trigger"
+  type="button"
+  aria-label="Open Ask Shibili! AI portfolio assistant"
+  aria-haspopup="dialog"
+  aria-expanded="false"
+  aria-controls="ask-shibili-panel"
+  class="group/launcher fixed right-5 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-50 flex h-14 w-14 cursor-pointer items-center justify-center rounded-full border border-[#E2E8F0] bg-[#FFFFFF]/95 shadow-lg backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[#2563EB]/60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F8FAFC] dark:border-[#263244] dark:bg-[#0D1117]/95 dark:hover:border-[#38BDF8]/60 dark:focus-visible:ring-[#38BDF8] dark:focus-visible:ring-offset-[#090D16]"
+>
+  <canvas
+    id="ask-launcher-orb"
+    aria-hidden="true"
+    width="52"
+    height="52"
+    class="pointer-events-none h-11 w-11"
+  ></canvas>
+  <span
+    aria-hidden="true"
+    class="pointer-events-none absolute right-[calc(100%+10px)] whitespace-nowrap rounded-full border border-[#E2E8F0] bg-[#FFFFFF] px-2.5 py-1 text-xs font-medium text-[#0F172A] opacity-0 shadow-md transition-opacity duration-150 group-hover/launcher:opacity-100 group-focus-visible/launcher:opacity-100 dark:border-[#263244] dark:bg-[#151B25] dark:text-[#F8FAFC]"
+  >
+    Ask Shibili!
+  </span>
+</button>
+
+<!-- Unified Conversational Assistant Panel (Mobile full-screen 100dvh; Desktop floating bottom-right) -->
+<section
+  id="ask-shibili-panel"
+  role="dialog"
+  aria-modal="false"
+  aria-labelledby="ask-shibili-heading"
+  data-lenis-prevent
+  data-base-path={basePath}
+  data-email={profile.email}
+  hidden
+  class="fixed inset-0 z-[70] flex h-[100dvh] w-full flex-col overflow-hidden bg-[#FFFFFF] text-[#0F172A] shadow-2xl transition-[width,border-radius] duration-200 sm:inset-auto sm:right-5 sm:bottom-5 sm:h-[min(670px,calc(100dvh-100px))] sm:max-h-[calc(100dvh-100px)] sm:w-[440px] sm:rounded-[24px] sm:border sm:border-[#E2E8F0] sm:backdrop-blur-md dark:bg-[#0D1117] dark:text-[#F8FAFC] sm:dark:border-[#263244]"
+>
+  <!-- Panel Header -->
+  <header class="flex shrink-0 items-center justify-between gap-2 border-b border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 sm:px-5 dark:border-[#263244] dark:bg-[#151B25]">
+    <div class="flex min-w-0 items-center gap-2.5">
+      <canvas
+        id="ask-header-orb"
+        aria-hidden="true"
+        width="30"
+        height="30"
+        class="h-7 w-7 shrink-0"
+      ></canvas>
+      <div class="min-w-0">
+        <h2 id="ask-shibili-heading" class="truncate text-sm font-semibold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
+          Ask Shibili!
+        </h2>
+        <p id="ask-mode-subtitle" class="truncate text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+          AI portfolio assistant
+        </p>
+      </div>
+    </div>
+
+    <div class="flex shrink-0 items-center gap-1">
+      <button
+        id="ask-new-chat-btn"
+        type="button"
+        aria-label="New conversation"
+        title="New conversation"
+        class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl text-[#64748B] transition-colors hover:bg-[#F1F5F9] hover:text-[#0F172A] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:text-[#94A3B8] dark:hover:bg-[#1E293B] dark:hover:text-[#F8FAFC] dark:focus-visible:ring-[#38BDF8]"
+      >
+        <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+      </button>
+
+      <button
+        id="ask-expand-btn"
+        type="button"
+        aria-label="Expand chat panel"
+        aria-pressed="false"
+        title="Expand chat width"
+        class="hidden h-9 w-9 cursor-pointer items-center justify-center rounded-xl text-[#64748B] transition-colors hover:bg-[#F1F5F9] hover:text-[#0F172A] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] sm:inline-flex dark:text-[#94A3B8] dark:hover:bg-[#1E293B] dark:hover:text-[#F8FAFC] dark:focus-visible:ring-[#38BDF8]"
+      >
+        <svg id="ask-expand-icon" aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+        </svg>
+        <svg id="ask-collapse-icon" aria-hidden="true" class="hidden h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7" />
+        </svg>
+      </button>
+
+      <button
+        id="ask-close-btn"
+        type="button"
+        aria-label="Close Ask Shibili!"
+        title="Close (Esc)"
+        class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl text-[#64748B] transition-colors hover:bg-[#F1F5F9] hover:text-[#0F172A] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:text-[#94A3B8] dark:hover:bg-[#1E293B] dark:hover:text-[#F8FAFC] dark:focus-visible:ring-[#38BDF8]"
+      >
+        <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Polite SR Lifecycle Announcements (never per-token) -->
+  <div id="ask-live-status" aria-live="polite" class="sr-only"></div>
+
+  <!-- Main Scrollable Viewport: Welcome State / Chat Thread / JD Comparison View -->
+  <div class="relative flex min-h-0 flex-1 flex-col">
+    <div
+      id="ask-messages-scroll"
+      data-lenis-prevent
+      class="flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5"
+    >
+      <!-- Welcome View -->
+      <div id="ask-welcome-view" class="flex min-h-full flex-col justify-between py-2">
+        <div class="flex flex-col items-center px-2 pt-3 text-center">
+          <canvas
+            id="ask-welcome-orb"
+            aria-hidden="true"
+            width="76"
+            height="76"
+            class="h-[72px] w-[72px]"
+          ></canvas>
+          <h3 class="mt-3 font-heading text-lg font-bold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
+            Hi, I&rsquo;m Ask Shibili!
+          </h3>
+          <p class="mt-1.5 max-w-[34ch] text-[13px] leading-relaxed text-[#64748B] dark:text-[#94A3B8]">
+            Ask me about his experience, technical skills, projects, certifications, or anything else in his portfolio.
+          </p>
+        </div>
+
+        <div class="mt-5 grid grid-cols-1 gap-2" role="group" aria-label="Suggested prompts">
+          {
+            suggestedPrompts.map((item) => (
+              <button
+                type="button"
+                data-ask-prompt={item.id}
+                data-prompt-action={item.action}
+                data-prompt-query={item.query}
+                class="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-left text-[13px] font-medium text-[#0F172A] transition-colors hover:border-[#2563EB]/45 hover:bg-[#F1F5F9] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-[#263244] dark:bg-[#151B25] dark:text-[#F8FAFC] dark:hover:border-[#38BDF8]/45 dark:hover:bg-[#1B2432] dark:focus-visible:ring-[#38BDF8]"
+              >
+                <span class="flex items-center gap-2.5">
+                  {item.id === 'summary' && (
+                    <svg aria-hidden="true" class="h-4 w-4 shrink-0 text-[#2563EB] dark:text-[#38BDF8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="2" y="7" width="20" height="14" rx="2" /><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+                    </svg>
+                  )}
+                  {item.id === 'projects' && (
+                    <svg aria-hidden="true" class="h-4 w-4 shrink-0 text-[#2563EB] dark:text-[#38BDF8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 2 3 7l9 5 9-5-9-5Z" /><path d="m3 17 9 5 9-5" /><path d="m3 12 9 5 9-5" />
+                    </svg>
+                  )}
+                  {item.id === 'certifications' && (
+                    <svg aria-hidden="true" class="h-4 w-4 shrink-0 text-[#2563EB] dark:text-[#38BDF8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="8" r="6" /><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
+                    </svg>
+                  )}
+                  {item.id === 'jd' && (
+                    <svg aria-hidden="true" class="h-4 w-4 shrink-0 text-[#2563EB] dark:text-[#38BDF8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M9 15l2 2 4-4" />
+                    </svg>
+                  )}
+                  {item.id === 'contact' && (
+                    <svg aria-hidden="true" class="h-4 w-4 shrink-0 text-[#2563EB] dark:text-[#38BDF8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                    </svg>
+                  )}
+                  <span>{item.label}</span>
+                </span>
+                <svg aria-hidden="true" class="h-3.5 w-3.5 shrink-0 text-[#64748B] dark:text-[#94A3B8]" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 0 1 .02-1.06L11.168 10 7.23 6.29a.75.75 0 1 1 1.04-1.08l4.5 4.25a.75.75 0 0 1 0 1.08l-4.5 4.25a.75.75 0 0 1-1.06-.02Z" clip-rule="evenodd" />
+                </svg>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- Active Chat Messages Stream -->
+      <div id="ask-thread-list" class="hidden space-y-4 pb-2"></div>
+
+      <!-- Recruiter Mode: Job Description Comparison Form -->
+      <div id="ask-jd-panel" class="hidden space-y-3 py-1">
+        <div class="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 dark:border-[#263244] dark:bg-[#151B25]">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
+              Compare a job description
+            </h3>
+            <span class="rounded-full bg-[#2563EB]/10 px-2 py-0.5 text-[10px] font-semibold text-[#2563EB] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]">
+              Recruiter mode
+            </span>
+          </div>
+          <p class="mt-1.5 text-xs leading-relaxed text-[#64748B] dark:text-[#94A3B8]">
+            Paste a job description to compare its requirements with Shibili&rsquo;s documented experience. Please remove confidential information and personal details.
+          </p>
+
+          <label for="ask-jd-textarea" class="sr-only">Paste job description</label>
+          <textarea
+            id="ask-jd-textarea"
+            rows="8"
+            maxlength="4000"
+            placeholder="Paste role responsibilities, required cloud platforms, firewall or endpoint tooling..."
+            class="mt-3 w-full resize-y rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-3 text-[13px] leading-relaxed text-[#0F172A] placeholder:text-[#64748B] focus:border-[#2563EB] focus:outline-hidden focus:ring-2 focus:ring-[#2563EB]/25 dark:border-[#263244] dark:bg-[#0D1117] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8] dark:focus:border-[#38BDF8] dark:focus:ring-[#38BDF8]/25"
+          ></textarea>
+
+          <div class="mt-2 flex items-center justify-between text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+            <span>Not saved to session history</span>
+            <span id="ask-jd-counter" class="tabular-nums">0 / 4,000</span>
+          </div>
+
+          <div class="mt-3 flex flex-wrap items-center gap-2">
+            <button
+              id="ask-jd-analyze"
+              type="button"
+              disabled
+              class="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-xl bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:bg-[#38BDF8] dark:text-[#090D16] dark:hover:bg-[#7DD3FC] dark:focus-visible:ring-[#38BDF8]"
+            >
+              Analyze
+            </button>
+            <button
+              id="ask-jd-clear"
+              type="button"
+              class="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-2 text-xs font-medium text-[#0F172A] hover:bg-[#F1F5F9] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-[#263244] dark:bg-[#0D1117] dark:text-[#F8FAFC] dark:hover:bg-[#1E293B] dark:focus-visible:ring-[#38BDF8]"
+            >
+              Clear
+            </button>
+            <button
+              id="ask-jd-cancel"
+              type="button"
+              class="ml-auto inline-flex min-h-10 cursor-pointer items-center justify-center rounded-xl px-3 py-2 text-xs font-medium text-[#64748B] hover:text-[#0F172A] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC] dark:focus-visible:ring-[#38BDF8]"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Jump-to-latest Pill when user scrolls upward during long output -->
+    <button
+      id="ask-jump-latest"
+      type="button"
+      hidden
+      class="absolute bottom-3 left-1/2 z-10 inline-flex -translate-x-1/2 cursor-pointer items-center gap-1 rounded-full border border-[#E2E8F0] bg-[#FFFFFF]/95 px-3 py-1 text-[11px] font-semibold text-[#0F172A] shadow-md backdrop-blur-md hover:border-[#2563EB] dark:border-[#263244] dark:bg-[#151B25]/95 dark:text-[#F8FAFC] dark:hover:border-[#38BDF8]"
+    >
+      <span>Jump to latest</span>
+      <span aria-hidden="true">&darr;</span>
+    </button>
+  </div>
+
+  <!-- Composer Footer -->
+  <footer class="shrink-0 border-t border-[#E2E8F0] bg-[#F8FAFC] px-3.5 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-4 dark:border-[#263244] dark:bg-[#151B25]">
+    <form id="ask-chat-form" class="flex items-end gap-2 rounded-2xl border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-2 focus-within:border-[#2563EB] focus-within:ring-2 focus-within:ring-[#2563EB]/20 dark:border-[#263244] dark:bg-[#0D1117] dark:focus-within:border-[#38BDF8] dark:focus-within:ring-[#38BDF8]/20">
+      <label for="ask-chat-input" class="sr-only">Ask me anything about Shibili</label>
+      <textarea
+        id="ask-chat-input"
+        rows="1"
+        maxlength="800"
+        placeholder="Ask me anything about Shibili..."
+        class="max-h-32 min-h-[36px] flex-1 resize-none bg-transparent py-1.5 text-[13.5px] leading-snug text-[#0F172A] placeholder:text-[#64748B] focus:outline-hidden dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8]"
+      ></textarea>
+
+      <div class="flex shrink-0 items-center gap-1.5 pb-0.5">
+        <span id="ask-char-count" class="hidden text-[10px] font-medium tabular-nums text-[#64748B] dark:text-[#94A3B8]">
+          0/800
+        </span>
+
+        <button
+          id="ask-stop-btn"
+          type="button"
+          hidden
+          aria-label="Stop generating"
+          title="Stop generating"
+          class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl bg-slate-900 text-white transition-colors hover:bg-slate-700 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:bg-slate-200 dark:text-[#090D16] dark:hover:bg-white dark:focus-visible:ring-[#38BDF8]"
+        >
+          <svg aria-hidden="true" class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="currentColor">
+            <rect x="3" y="3" width="10" height="10" rx="2" />
+          </svg>
+        </button>
+
+        <button
+          id="ask-send-btn"
+          type="submit"
+          disabled
+          aria-label="Send message"
+          title="Send (Enter)"
+          class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl bg-[#2563EB] text-white transition-colors hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:bg-[#38BDF8] dark:text-[#090D16] dark:hover:bg-[#7DD3FC] dark:focus-visible:ring-[#38BDF8]"
+        >
+          <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M10 17a.75.75 0 0 1-.75-.75V5.612L5.29 9.77a.75.75 0 0 1-1.08-1.04l5.25-5.5a.75.75 0 0 1 1.08 0l5.25 5.5a.75.75 0 1 1-1.08 1.04l-3.96-4.158V16.25A.75.75 0 0 1 10 17Z" clip-rule="evenodd" />
+          </svg>
+        </button>
+      </div>
+    </form>
+
+    <div class="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 px-1 text-[10.5px] text-[#64748B] dark:text-[#94A3B8]">
+      <span>AI-generated answers may contain mistakes.</span>
+      <span>Processed via Groq &middot; Avoid sensitive info.</span>
+    </div>
+  </footer>
+</section>
+
+<script>
+  import gsap from 'gsap';
+  import { mountAiOrb, type OrbState } from '../scripts/aiOrb';
+  import { renderSafeMarkdown } from '../lib/assistant/markdown';
+  import { buildLocalFallbackResponse } from '../lib/assistant/fallback';
+  import type { ApprovedAction, AssistantRichCard } from '../lib/assistant/actions';
+
+  interface StoredMessage {
+    id: string;
+    role: 'user' | 'assistant';
+    text: string;
+    mode?: 'ai' | 'fallback';
+    actions?: ApprovedAction[];
+    richCards?: AssistantRichCard[];
+    retrySource?: { mode: 'chat' | 'jd_compare'; query: string };
+  }
+
+  const SESSION_KEY = 'ask_shibili_session_v1';
+  const MAX_STORED_TURNS = 18;
+
+  const panel = document.getElementById('ask-shibili-panel') as HTMLElement | null;
+  const launcher = document.getElementById('ask-shibili-trigger') as HTMLButtonElement | null;
+  const headerTriggers = document.querySelectorAll<HTMLElement>('[data-ask-open]');
+
+  if (panel && launcher && !panel.dataset.mounted) {
+    panel.dataset.mounted = 'true';
+
+    const basePath = panel.dataset.basePath || '';
+    const publicEmail = panel.dataset.email || 'shibili227@gmail.com';
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const launcherCanvas = document.getElementById('ask-launcher-orb') as HTMLCanvasElement | null;
+    const headerCanvas = document.getElementById('ask-header-orb') as HTMLCanvasElement | null;
+    const welcomeCanvas = document.getElementById('ask-welcome-orb') as HTMLCanvasElement | null;
+
+    const launcherOrb = launcherCanvas ? mountAiOrb(launcherCanvas, 34) : null;
+    const headerOrb = headerCanvas ? mountAiOrb(headerCanvas, 24) : null;
+    const welcomeOrb = welcomeCanvas ? mountAiOrb(welcomeCanvas, 58) : null;
+
+    const subtitleEl = document.getElementById('ask-mode-subtitle');
+    const liveStatusEl = document.getElementById('ask-live-status');
+    const newChatBtn = document.getElementById('ask-new-chat-btn');
+    const expandBtn = document.getElementById('ask-expand-btn') as HTMLButtonElement | null;
+    const expandIcon = document.getElementById('ask-expand-icon');
+    const collapseIcon = document.getElementById('ask-collapse-icon');
+    const closeBtn = document.getElementById('ask-close-btn');
+
+    const scrollArea = document.getElementById('ask-messages-scroll') as HTMLElement | null;
+    const welcomeView = document.getElementById('ask-welcome-view');
+    const threadList = document.getElementById('ask-thread-list');
+    const jdPanel = document.getElementById('ask-jd-panel');
+    const jdTextarea = document.getElementById('ask-jd-textarea') as HTMLTextAreaElement | null;
+    const jdCounter = document.getElementById('ask-jd-counter');
+    const jdAnalyzeBtn = document.getElementById('ask-jd-analyze') as HTMLButtonElement | null;
+    const jdClearBtn = document.getElementById('ask-jd-clear');
+    const jdCancelBtn = document.getElementById('ask-jd-cancel');
+    const jumpLatestBtn = document.getElementById('ask-jump-latest') as HTMLButtonElement | null;
+
+    const chatForm = document.getElementById('ask-chat-form') as HTMLFormElement | null;
+    const chatInput = document.getElementById('ask-chat-input') as HTMLTextAreaElement | null;
+    const charCountEl = document.getElementById('ask-char-count');
+    const sendBtn = document.getElementById('ask-send-btn') as HTMLButtonElement | null;
+    const stopBtn = document.getElementById('ask-stop-btn') as HTMLButtonElement | null;
+
+    let isOpen = false;
+    let isExpanded = false;
+    let isStreaming = false;
+    let lastOpener: HTMLElement = launcher;
+    let activeAbort: AbortController | null = null;
+    let messages: StoredMessage[] = [];
+    let autoFollowScroll = true;
+
+    const setAllOrbs = (state: OrbState) => {
+      launcherOrb?.setState(state);
+      headerOrb?.setState(state);
+      welcomeOrb?.setState(state);
+    };
+
+    const syncOrbVisibility = () => {
+      launcherOrb?.setVisible(!isOpen);
+      headerOrb?.setVisible(isOpen);
+      welcomeOrb?.setVisible(isOpen && messages.length === 0 && (jdPanel?.classList.contains('hidden') ?? true));
+    };
+
+    const saveSession = () => {
+      try {
+        // Never persist pasted Job Description text in sessionStorage
+        const safe = messages
+          .filter((m) => m.retrySource?.mode !== 'jd_compare')
+          .slice(-MAX_STORED_TURNS);
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify(safe));
+      } catch {
+        // Ignore private browsing quota errors.
+      }
+    };
+
+    const loadSession = () => {
+      try {
+        const raw = sessionStorage.getItem(SESSION_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          messages = parsed.filter(
+            (m): m is StoredMessage =>
+              Boolean(m && typeof m.id === 'string' && (m.role === 'user' || m.role === 'assistant') && typeof m.text === 'string')
+          );
+        }
+      } catch {
+        // Ignore corrupt storage.
+      }
+    };
+
+    const setModeSubtitle = (mode: 'ai' | 'fallback') => {
+      if (!subtitleEl) return;
+      subtitleEl.textContent = mode === 'fallback' ? 'Portfolio search mode' : 'AI portfolio assistant';
+    };
+
+    const updateViewVisibility = () => {
+      const jdOpen = jdPanel && !jdPanel.classList.contains('hidden');
+      const hasMsgs = messages.length > 0;
+      if (welcomeView) welcomeView.classList.toggle('hidden', hasMsgs || Boolean(jdOpen));
+      if (threadList) threadList.classList.toggle('hidden', !hasMsgs || Boolean(jdOpen));
+      syncOrbVisibility();
+    };
+
+    const scrollToBottom = (force = false) => {
+      if (!scrollArea) return;
+      if (!force && !autoFollowScroll) {
+        if (jumpLatestBtn) jumpLatestBtn.hidden = false;
+        return;
+      }
+      requestAnimationFrame(() => {
+        scrollArea.scrollTop = scrollArea.scrollHeight;
+        if (jumpLatestBtn) jumpLatestBtn.hidden = true;
+      });
+    };
+
+    scrollArea?.addEventListener('scroll', () => {
+      const gap = scrollArea.scrollHeight - scrollArea.scrollTop - scrollArea.clientHeight;
+      autoFollowScroll = gap < 56;
+      if (autoFollowScroll && jumpLatestBtn) {
+        jumpLatestBtn.hidden = true;
+      }
+    });
+
+    jumpLatestBtn?.addEventListener('click', () => {
+      autoFollowScroll = true;
+      scrollToBottom(true);
+    });
+
+    const navigatePortfolio = (optsNav: { hash?: string; projectSlug?: string; externalUrl?: string; researchSlug?: string }) => {
+      const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+      const onHome = currentPath === '/' || currentPath === '/index.html';
+
+      if (optsNav.externalUrl) {
+        window.open(optsNav.externalUrl, '_blank', 'noopener,noreferrer');
+        return;
+      }
+
+      if (optsNav.researchSlug) {
+        window.location.href = `${basePath}/research#${encodeURIComponent(optsNav.researchSlug)}`;
+        return;
+      }
+
+      // Minimize assistant so user can inspect the target section / project cleanly
+      setOpen(false);
+
+      if (optsNav.projectSlug) {
+        if (onHome && document.getElementById('projects')) {
+          window.dispatchEvent(
+            new CustomEvent('portfolio-select-project', {
+              detail: { slug: optsNav.projectSlug, pushHistory: true, scrollIntoView: true },
+            })
+          );
+          const el = document.getElementById('projects');
+          if (el) {
+            const topY = el.getBoundingClientRect().top + window.scrollY - 68;
+            window.dispatchEvent(new CustomEvent('portfolio-scroll-y', { detail: { y: topY } }));
+          }
+        } else {
+          window.location.href = `${basePath}/?project=${encodeURIComponent(optsNav.projectSlug)}#projects`;
+        }
+        return;
+      }
+
+      if (optsNav.hash) {
+        const clean = optsNav.hash.replace(/^#/, '');
+        const chapterAnchors = new Set(['about', 'chapter-about', 'skills', 'education', 'certifications', 'workshops']);
+        if (onHome && chapterAnchors.has(clean)) {
+          window.dispatchEvent(
+            new CustomEvent('portfolio-navigate-chapter', { detail: { anchor: `#${clean}` } })
+          );
+          return;
+        }
+        if (onHome && document.getElementById(clean)) {
+          const targetEl = document.getElementById(clean)!;
+          const topY = targetEl.getBoundingClientRect().top + window.scrollY - 68;
+          window.dispatchEvent(new CustomEvent('portfolio-scroll-y', { detail: { y: topY } }));
+          return;
+        }
+        window.location.href = `${basePath}/#${clean}`;
+      }
+    };
+
+    const runAction = (id: ApprovedAction['id'], btn?: HTMLButtonElement) => {
+      switch (id) {
+        case 'VIEW_PROJECTS':
+          navigatePortfolio({ hash: 'projects' });
+          break;
+        case 'VIEW_EXPERIENCE':
+          navigatePortfolio({ hash: 'experience' });
+          break;
+        case 'VIEW_SKILLS':
+          navigatePortfolio({ hash: 'skills' });
+          break;
+        case 'VIEW_CERTIFICATIONS':
+          navigatePortfolio({ hash: 'certifications' });
+          break;
+        case 'VIEW_EDUCATION':
+          navigatePortfolio({ hash: 'education' });
+          break;
+        case 'VIEW_WORKSHOPS':
+          navigatePortfolio({ hash: 'workshops' });
+          break;
+        case 'VIEW_RESEARCH':
+          window.location.href = `${basePath}/research`;
+          break;
+        case 'DOWNLOAD_CV': {
+          const a = document.createElement('a');
+          a.href = `${basePath}/cv.pdf`;
+          a.download = 'Mohammed-Shibili-Basheer-CV.pdf';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          break;
+        }
+        case 'OPEN_LINKEDIN':
+          window.open('https://www.linkedin.com/in/mohammedxshibili', '_blank', 'noopener,noreferrer');
+          break;
+        case 'OPEN_GITHUB':
+          window.open('https://github.com/mohammedshibili', '_blank', 'noopener,noreferrer');
+          break;
+        case 'OPEN_WHATSAPP':
+          window.open('https://wa.me/+918606697810', '_blank', 'noopener,noreferrer');
+          break;
+        case 'CONTACT_SHIBILI':
+          navigatePortfolio({ hash: 'contact' });
+          break;
+        case 'COPY_EMAIL':
+          navigator.clipboard?.writeText(publicEmail).then(() => {
+            if (btn) {
+              const prev = btn.textContent;
+              btn.textContent = 'Email copied';
+              window.setTimeout(() => {
+                btn.textContent = prev || 'Copy email';
+              }, 1600);
+            }
+          });
+          break;
+      }
+    };
+
+    const buildRichCardNode = (card: AssistantRichCard): HTMLElement => {
+      if (card.kind === 'certification') {
+        const row = document.createElement('div');
+        row.className =
+          'flex items-center gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-2.5 dark:border-[#263244] dark:bg-[#151B25]';
+        const imgWrap = document.createElement('div');
+        imgWrap.className = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-white p-1 border border-slate-200';
+        const img = document.createElement('img');
+        img.src = `${basePath}${card.badgeImage}`;
+        img.alt = card.badgeAlt;
+        img.width = 40;
+        img.height = 40;
+        img.className = 'h-full w-full object-contain';
+        imgWrap.appendChild(img);
+
+        const body = document.createElement('div');
+        body.className = 'min-w-0 flex-1';
+        const title = document.createElement('p');
+        title.className = 'truncate text-xs font-semibold text-[#0F172A] dark:text-[#F8FAFC]';
+        title.textContent = card.title;
+        const meta = document.createElement('p');
+        meta.className = 'text-[11px] text-[#64748B] dark:text-[#94A3B8]';
+        meta.textContent = `${card.issuer} · ${card.status}`;
+        body.append(title, meta);
+
+        row.append(imgWrap, body);
+        if (card.verifyUrl) {
+          const link = document.createElement('a');
+          link.href = card.verifyUrl;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = 'Verify';
+          link.className = 'shrink-0 rounded-lg border border-[#E2E8F0] px-2 py-1 text-[11px] font-medium text-[#2563EB] dark:border-[#263244] dark:text-[#38BDF8]';
+          row.appendChild(link);
+        }
+        return row;
+      }
+
+      if (card.kind === 'project') {
+        const box = document.createElement('div');
+        box.className =
+          'rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 dark:border-[#263244] dark:bg-[#151B25]';
+        const head = document.createElement('div');
+        head.className = 'flex items-start justify-between gap-2';
+        const title = document.createElement('p');
+        title.className = 'text-xs font-semibold text-[#0F172A] dark:text-[#F8FAFC]';
+        title.textContent = card.title;
+        const viewBtn = document.createElement('button');
+        viewBtn.type = 'button';
+        viewBtn.className =
+          'shrink-0 cursor-pointer rounded-lg bg-[#2563EB]/10 px-2 py-1 text-[11px] font-semibold text-[#2563EB] hover:bg-[#2563EB]/20 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8] dark:hover:bg-[#38BDF8]/25';
+        viewBtn.textContent = 'View Project';
+        viewBtn.addEventListener('click', () => navigatePortfolio({ projectSlug: card.slug }));
+        head.append(title, viewBtn);
+
+        const desc = document.createElement('p');
+        desc.className = 'mt-1 text-[11.5px] leading-relaxed text-[#64748B] dark:text-[#94A3B8]';
+        desc.textContent = card.description;
+
+        const tagsWrap = document.createElement('div');
+        tagsWrap.className = 'mt-2 flex flex-wrap gap-1';
+        card.tags.forEach((tag) => {
+          const pill = document.createElement('span');
+          pill.className =
+            'rounded-md border border-[#E2E8F0] bg-[#FFFFFF] px-1.5 py-0.5 text-[10px] font-medium text-[#334155] dark:border-[#263244] dark:bg-[#0D1117] dark:text-[#CBD5E1]';
+          pill.textContent = tag;
+          tagsWrap.appendChild(pill);
+        });
+        box.append(head, desc, tagsWrap);
+        return box;
+      }
+
+      if (card.kind === 'research') {
+        const box = document.createElement('div');
+        box.className =
+          'rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 dark:border-[#263244] dark:bg-[#151B25]';
+        const badge = document.createElement('span');
+        badge.className = 'inline-block rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300';
+        badge.textContent = card.classification;
+        const title = document.createElement('p');
+        title.className = 'mt-1 text-xs font-semibold text-[#0F172A] dark:text-[#F8FAFC]';
+        title.textContent = card.title;
+        const link = document.createElement('a');
+        link.href = `${basePath}/research#${card.slug}`;
+        link.className = 'mt-2 inline-block text-[11px] font-semibold text-[#2563EB] hover:underline dark:text-[#38BDF8]';
+        link.textContent = `Open ${card.shortTitle} study ->`;
+        box.append(badge, title, link);
+        return box;
+      }
+
+      // Contact card
+      const contactBox = document.createElement('div');
+      contactBox.className =
+        'rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 dark:border-[#263244] dark:bg-[#151B25]';
+      const emailLine = document.createElement('p');
+      emailLine.className = 'text-xs font-semibold text-[#0F172A] dark:text-[#F8FAFC]';
+      emailLine.textContent = card.email;
+      const btnRow = document.createElement('div');
+      btnRow.className = 'mt-2 flex flex-wrap gap-1.5';
+
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'cursor-pointer rounded-lg bg-[#2563EB] px-2.5 py-1 text-[11px] font-semibold text-white dark:bg-[#38BDF8] dark:text-[#090D16]';
+      copyBtn.textContent = 'Copy email';
+      copyBtn.addEventListener('click', () => runAction('COPY_EMAIL', copyBtn));
+      btnRow.appendChild(copyBtn);
+
+      const links: Array<[string, string]> = [
+        ['LinkedIn', card.linkedinUrl],
+        ['GitHub', card.githubUrl],
+        ['WhatsApp', card.whatsappUrl],
+      ];
+      links.forEach(([name, href]) => {
+        if (!href) return;
+        const a = document.createElement('a');
+        a.href = href;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.className = 'rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-2.5 py-1 text-[11px] font-medium text-[#0F172A] hover:border-[#2563EB] dark:border-[#263244] dark:bg-[#0D1117] dark:text-[#F8FAFC] dark:hover:border-[#38BDF8]';
+        a.textContent = name;
+        btnRow.appendChild(a);
+      });
+      contactBox.append(emailLine, btnRow);
+      return contactBox;
+    };
+
+    const renderMessages = () => {
+      if (!threadList) return;
+      threadList.replaceChildren();
+
+      messages.forEach((msg) => {
+        if (msg.role === 'user') {
+          const wrap = document.createElement('div');
+          wrap.className = 'flex justify-end';
+          const bubble = document.createElement('div');
+          bubble.className =
+            'max-w-[85%] rounded-2xl rounded-br-md bg-[#2563EB] px-3.5 py-2.5 text-[13px] leading-relaxed text-white shadow-2xs dark:bg-[#0284C7] dark:text-white';
+          bubble.textContent = msg.text;
+          wrap.appendChild(bubble);
+          threadList.appendChild(wrap);
+          return;
+        }
+
+        const article = document.createElement('article');
+        article.className = 'group/msg flex flex-col items-start space-y-2.5';
+        article.dataset.msgId = msg.id;
+
+        if (msg.mode === 'fallback') {
+          const pill = document.createElement('span');
+          pill.className =
+            'rounded-md bg-[#F1F5F9] px-2 py-0.5 text-[10px] font-medium text-[#64748B] dark:bg-[#151B25] dark:text-[#94A3B8]';
+          pill.textContent = 'Portfolio search mode';
+          article.appendChild(pill);
+        }
+
+        const mdContainer = document.createElement('div');
+        mdContainer.className = 'w-full space-y-2 text-[13.5px]';
+        if (msg.text) {
+          renderSafeMarkdown(mdContainer, msg.text);
+        } else {
+          const thinking = document.createElement('span');
+          thinking.className = 'inline-block animate-pulse text-xs text-[#64748B] dark:text-[#94A3B8]';
+          thinking.textContent = 'Thinking...';
+          mdContainer.appendChild(thinking);
+        }
+        article.appendChild(mdContainer);
+
+        if (msg.richCards && msg.richCards.length > 0) {
+          const cardList = document.createElement('div');
+          cardList.className = 'w-full space-y-2 pt-0.5';
+          msg.richCards.forEach((c) => cardList.appendChild(buildRichCardNode(c)));
+          article.appendChild(cardList);
+        }
+
+        if (msg.actions && msg.actions.length > 0) {
+          const actRow = document.createElement('div');
+          actRow.className = 'flex flex-wrap gap-1.5 pt-0.5';
+          msg.actions.forEach((act) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className =
+              'cursor-pointer rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-[11.5px] font-medium text-[#0F172A] transition-colors hover:border-[#2563EB]/50 hover:text-[#2563EB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-[#263244] dark:bg-[#151B25] dark:text-[#F8FAFC] dark:hover:border-[#38BDF8]/50 dark:hover:text-[#38BDF8] dark:focus-visible:ring-[#38BDF8]';
+            btn.textContent = act.label;
+            btn.addEventListener('click', () => runAction(act.id, btn));
+            actRow.appendChild(btn);
+          });
+          article.appendChild(actRow);
+        }
+
+        if (msg.text && !isStreaming) {
+          const tools = document.createElement('div');
+          tools.className = 'flex items-center gap-2 pt-0.5';
+
+          const copyResp = document.createElement('button');
+          copyResp.type = 'button';
+          copyResp.className =
+            'cursor-pointer rounded-lg px-2 py-1 text-[11px] font-medium text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:bg-[#151B25] dark:hover:text-[#F8FAFC]';
+          copyResp.textContent = 'Copy';
+          copyResp.addEventListener('click', () => {
+            navigator.clipboard?.writeText(msg.text).then(() => {
+              copyResp.textContent = 'Copied';
+              window.setTimeout(() => {
+                copyResp.textContent = 'Copy';
+              }, 1400);
+            });
+          });
+          tools.appendChild(copyResp);
+
+          if (msg.retrySource) {
+            const retryBtn = document.createElement('button');
+            retryBtn.type = 'button';
+            retryBtn.className =
+              'cursor-pointer rounded-lg px-2 py-1 text-[11px] font-medium text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:bg-[#151B25] dark:hover:text-[#F8FAFC]';
+            retryBtn.textContent = 'Retry';
+            retryBtn.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              const src = msg.retrySource!;
+              if (!isStreaming) sendAssistantQuery(src.query, src.mode, true);
+            });
+            tools.appendChild(retryBtn);
+          }
+
+          article.appendChild(tools);
+        }
+
+        threadList.appendChild(article);
+      });
+
+      updateViewVisibility();
+    };
+
+    const setComposerStreaming = (streaming: boolean) => {
+      isStreaming = streaming;
+      if (sendBtn) sendBtn.hidden = streaming;
+      if (stopBtn) stopBtn.hidden = !streaming;
+      if (jdAnalyzeBtn) jdAnalyzeBtn.disabled = streaming || !(jdTextarea?.value.trim().length);
+    };
+
+    const sendAssistantQuery = async (rawText: string, mode: 'chat' | 'jd_compare' = 'chat', isRetry = false) => {
+      const cleaned = rawText.trim();
+      if (!cleaned || isStreaming) return;
+
+      if (jdPanel) jdPanel.classList.add('hidden');
+      autoFollowScroll = true;
+
+      if (!isRetry) {
+        const displayLabel =
+          mode === 'jd_compare'
+            ? `Compare pasted job description (${cleaned.length} chars)`
+            : cleaned;
+        messages.push({ id: `u_${Date.now()}`, role: 'user', text: displayLabel, retrySource: { mode, query: cleaned } });
+      }
+
+      const assistantMsg: StoredMessage = {
+        id: `a_${Date.now()}`,
+        role: 'assistant',
+        text: '',
+        retrySource: { mode, query: cleaned },
+      };
+      messages.push(assistantMsg);
+      renderMessages();
+      scrollToBottom(true);
+
+      setComposerStreaming(true);
+      setAllOrbs('thinking');
+      if (liveStatusEl) liveStatusEl.textContent = 'Ask Shibili! is thinking.';
+
+      const abortController = new AbortController();
+      activeAbort = abortController;
+
+      const historyPayload =
+        mode === 'chat'
+          ? messages
+              .filter((m) => m.id !== assistantMsg.id && m.retrySource?.mode !== 'jd_compare' && m.text.trim())
+              .slice(-6)
+              .map((m) => ({ role: m.role, content: m.text.slice(0, 800) }))
+          : [];
+
+      const finishTurn = (finalState: OrbState = 'idle', srNote = 'Ask Shibili! finished responding.') => {
+        activeAbort = null;
+        setComposerStreaming(false);
+        setAllOrbs(finalState);
+        renderMessages();
+        scrollToBottom();
+        saveSession();
+        if (liveStatusEl) liveStatusEl.textContent = srNote;
+      };
+
+      const applyLocalFallback = () => {
+        const fb = buildLocalFallbackResponse(cleaned, mode);
+        assistantMsg.text = fb.text;
+        assistantMsg.mode = 'fallback';
+        assistantMsg.actions = fb.actions;
+        assistantMsg.richCards = fb.richCards;
+        setModeSubtitle('fallback');
+      };
+
+      try {
+        const simHeader = import.meta.env.DEV
+          ? window.sessionStorage.getItem('ask_shibili_dev_sim')
+          : null;
+        const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+        if (simHeader) headers['x-ask-sim-error'] = simHeader;
+
+        const res = await fetch(`${basePath}/api/chat`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ mode, message: cleaned, history: historyPayload }),
+          signal: abortController.signal,
+        });
+
+        if (!res.ok || !res.body) {
+          applyLocalFallback();
+          finishTurn('idle', 'Responded in Portfolio search mode.');
+          return;
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let firstDelta = true;
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+
+          let nlIdx: number;
+          while ((nlIdx = buffer.indexOf('\n')) >= 0) {
+            const line = buffer.slice(0, nlIdx).trim();
+            buffer = buffer.slice(nlIdx + 1);
+            if (!line) continue;
+
+            const ev = JSON.parse(line) as {
+              type: string;
+              mode?: 'ai' | 'fallback';
+              text?: string;
+              actions?: ApprovedAction[];
+              richCards?: AssistantRichCard[];
+              message?: string;
+            };
+
+            if (ev.type === 'meta') {
+              assistantMsg.mode = ev.mode ?? 'ai';
+              assistantMsg.actions = ev.actions ?? [];
+              assistantMsg.richCards = ev.richCards ?? [];
+              setModeSubtitle(assistantMsg.mode);
+            } else if (ev.type === 'delta' && typeof ev.text === 'string') {
+              if (firstDelta) {
+                firstDelta = false;
+                setAllOrbs('generating');
+              }
+              assistantMsg.text += ev.text;
+              const liveMd = threadList?.querySelector<HTMLElement>(`[data-msg-id="${assistantMsg.id}"] > div`);
+              if (liveMd) {
+                renderSafeMarkdown(liveMd, assistantMsg.text);
+              }
+              scrollToBottom();
+            } else if (ev.type === 'fallback') {
+              assistantMsg.mode = 'fallback';
+              assistantMsg.text = ev.text ?? '';
+              assistantMsg.actions = ev.actions ?? [];
+              assistantMsg.richCards = ev.richCards ?? [];
+              setModeSubtitle('fallback');
+            } else if (ev.type === 'error' && !assistantMsg.text) {
+              applyLocalFallback();
+            }
+          }
+        }
+
+        if (!assistantMsg.text.trim()) {
+          applyLocalFallback();
+        }
+        finishTurn('idle');
+      } catch (err: unknown) {
+        if ((err as { name?: string })?.name === 'AbortError') {
+          if (!assistantMsg.text.trim()) {
+            assistantMsg.text = '_Generation stopped._';
+          }
+          finishTurn('stopped', 'Response stopped.');
+          window.setTimeout(() => {
+            if (!isStreaming) setAllOrbs('idle');
+          }, 260);
+        } else {
+          applyLocalFallback();
+          finishTurn('idle', 'Responded in Portfolio search mode.');
+        }
+      }
+    };
+
+    const setOpen = (nextOpen: boolean, opener?: HTMLElement) => {
+      if (nextOpen && opener) lastOpener = opener;
+      if (nextOpen === isOpen) return;
+      isOpen = nextOpen;
+
+      launcher.setAttribute('aria-expanded', String(nextOpen));
+      headerTriggers.forEach((el) => el.setAttribute('aria-expanded', String(nextOpen)));
+      document.documentElement.classList.toggle('ask-mobile-open', nextOpen && window.innerWidth < 640);
+
+      if (nextOpen) {
+        panel.hidden = false;
+        syncOrbVisibility();
+        if (!prefersReducedMotion) {
+          gsap.fromTo(
+            panel,
+            { opacity: 0, y: 14, scale: 0.97 },
+            { opacity: 1, y: 0, scale: 1, duration: 0.24, ease: 'power3.out', clearProps: 'transform,opacity' }
+          );
+        }
+        window.setTimeout(() => chatInput?.focus({ preventScroll: true }), 40);
+      } else {
+        activeAbort?.abort();
+        document.documentElement.classList.remove('ask-mobile-open');
+        if (prefersReducedMotion) {
+          panel.hidden = true;
+          syncOrbVisibility();
+          lastOpener.focus({ preventScroll: true });
+        } else {
+          gsap.to(panel, {
+            opacity: 0,
+            y: 12,
+            scale: 0.97,
+            duration: 0.16,
+            ease: 'power2.in',
+            onComplete: () => {
+              if (!isOpen) {
+                panel.hidden = true;
+                panel.style.opacity = '';
+                panel.style.transform = '';
+                syncOrbVisibility();
+              }
+            },
+          });
+          lastOpener.focus({ preventScroll: true });
+        }
+      }
+    };
+
+    launcher.addEventListener('pointerenter', () => {
+      if (!isStreaming) launcherOrb?.setState('hover');
+    });
+    launcher.addEventListener('pointerleave', () => {
+      if (!isStreaming) launcherOrb?.setState('idle');
+    });
+    launcher.addEventListener('click', () => setOpen(!isOpen, launcher));
+
+    headerTriggers.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        window.dispatchEvent(new CustomEvent('portfolio-close-nav'));
+        setOpen(true, btn);
+      });
+    });
+
+    closeBtn?.addEventListener('click', () => setOpen(false));
+
+    expandBtn?.addEventListener('click', () => {
+      isExpanded = !isExpanded;
+      expandBtn.setAttribute('aria-pressed', String(isExpanded));
+      expandBtn.setAttribute('aria-label', isExpanded ? 'Collapse chat panel' : 'Expand chat panel');
+      panel.classList.toggle('sm:w-[440px]', !isExpanded);
+      panel.classList.toggle('sm:w-[min(800px,calc(100vw-2.5rem))]', isExpanded);
+      expandIcon?.classList.toggle('hidden', isExpanded);
+      collapseIcon?.classList.toggle('hidden', !isExpanded);
+    });
+
+    newChatBtn?.addEventListener('click', () => {
+      activeAbort?.abort();
+      messages = [];
+      jdPanel?.classList.add('hidden');
+      try {
+        sessionStorage.removeItem(SESSION_KEY);
+      } catch {
+        // Ignore.
+      }
+      renderMessages();
+      chatInput?.focus();
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('[data-ask-prompt]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const action = btn.dataset.promptAction;
+        const query = btn.dataset.promptQuery || '';
+        if (action === 'jd' && jdPanel) {
+          jdPanel.classList.remove('hidden');
+          updateViewVisibility();
+          jdTextarea?.focus();
+        } else if (query) {
+          sendAssistantQuery(query, 'chat');
+        }
+      });
+    });
+
+    jdTextarea?.addEventListener('input', () => {
+      const len = jdTextarea.value.length;
+      if (jdCounter) jdCounter.textContent = `${len.toLocaleString()} / 4,000`;
+      if (jdAnalyzeBtn) jdAnalyzeBtn.disabled = isStreaming || jdTextarea.value.trim().length === 0;
+    });
+
+    jdClearBtn?.addEventListener('click', () => {
+      if (!jdTextarea) return;
+      jdTextarea.value = '';
+      if (jdCounter) jdCounter.textContent = '0 / 4,000';
+      if (jdAnalyzeBtn) jdAnalyzeBtn.disabled = true;
+      jdTextarea.focus();
+    });
+
+    jdCancelBtn?.addEventListener('click', () => {
+      jdPanel?.classList.add('hidden');
+      updateViewVisibility();
+    });
+
+    jdAnalyzeBtn?.addEventListener('click', () => {
+      if (!jdTextarea) return;
+      const val = jdTextarea.value.trim();
+      if (!val) return;
+      jdTextarea.value = '';
+      if (jdCounter) jdCounter.textContent = '0 / 4,000';
+      sendAssistantQuery(val, 'jd_compare');
+    });
+
+    chatInput?.addEventListener('input', () => {
+      chatInput.style.height = 'auto';
+      chatInput.style.height = `${Math.min(128, Math.max(36, chatInput.scrollHeight))}px`;
+      const len = chatInput.value.length;
+      if (charCountEl) {
+        charCountEl.textContent = `${len}/800`;
+        charCountEl.classList.toggle('hidden', len < 500);
+      }
+      if (sendBtn) sendBtn.disabled = isStreaming || chatInput.value.trim().length === 0;
+    });
+
+    chatInput?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        if (chatInput.value.trim() && !isStreaming) {
+          chatForm?.requestSubmit();
+        }
+      }
+    });
+
+    chatForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!chatInput || isStreaming) return;
+      const text = chatInput.value.trim();
+      if (!text) return;
+      chatInput.value = '';
+      chatInput.style.height = '36px';
+      if (charCountEl) charCountEl.classList.add('hidden');
+      if (sendBtn) sendBtn.disabled = true;
+      sendAssistantQuery(text, 'chat');
+    });
+
+    stopBtn?.addEventListener('click', () => {
+      activeAbort?.abort();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isOpen) {
+        e.preventDefault();
+        setOpen(false);
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!isOpen || window.innerWidth < 640) return;
+      const t = e.target as Node | null;
+      if (!t || !t.isConnected) return;
+      const themeToggle = document.getElementById('theme-toggle');
+      const onTrigger =
+        launcher.contains(t) ||
+        Array.from(headerTriggers).some((el) => el.contains(t)) ||
+        Boolean(themeToggle?.contains(t));
+      if (!panel.contains(t) && !onTrigger) {
+        setOpen(false);
+      }
+    });
+
+    loadSession();
+    renderMessages();
+    syncOrbVisibility();
+  }
+</script>

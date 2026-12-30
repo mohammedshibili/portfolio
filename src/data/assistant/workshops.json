@@ -1,0 +1,20 @@
+[
+  {
+    "id": "workshop-iit-madras",
+    "title": "Ethical Hacking Workshop — IIT Madras",
+    "classification": "Workshop",
+    "summary": "Structured workshop focused on reconnaissance methodologies, threat vectors, and defensive security fundamentals."
+  },
+  {
+    "id": "home-lab-network-security",
+    "title": "Multi-vendor network security labs",
+    "classification": "Personal Lab · Non-production",
+    "summary": "Isolated sandbox topologies testing firewall segmentation, routing policies, VPN failover, and packet diagnostics."
+  },
+  {
+    "id": "poc-endpoint-mdm",
+    "title": "Endpoint security and MDM product evaluations",
+    "classification": "Proof of Concept · Non-production",
+    "summary": "Comparative non-production evaluations across SentinelOne, Kaspersky, Bitdefender, SOTI MobiControl, and Scalefusion outside live production."
+  }
+]

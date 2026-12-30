@@ -135,6 +135,8 @@ const FRAGMENT_SHADER = /* glsl */ `
   uniform float uDarkMode;
   uniform vec3 uAccentColor;
   uniform vec2 uPointer;
+  uniform float uWetness;
+  uniform vec3 uAmbientSkyTint;
 
   varying vec3 vObjPos;
   varying vec3 vViewNormal;
@@ -248,6 +250,16 @@ const FRAGMENT_SHADER = /* glsl */ `
     float domeGloss = pow(max(0.0, dot(N, halfKey)), 28.0) * vLensFalloff;
     col += cWhite * (crispSpecLine * 0.92 + specPrimary * 0.35 + domeGloss * 0.38);
     col += mix(cAccent, cWhite, 0.65) * softSpecCoat * 0.55;
+
+    // Restrained Ambient sky tint & rain wetness reflection when Ambient Mode is active
+    if (uWetness > 0.005) {
+      float wetSheen = pow(max(0.0, dot(N, halfKey)), 110.0) * uWetness;
+      float wetRim = pow(1.0 - ndotv, 3.2) * uWetness;
+      float trickleBand = smoothstep(0.58, 0.94, sin(vObjPos.y * 9.0 + uTime * 3.4 + noise3D(vObjPos * 5.0) * 3.0)) * uWetness;
+      col = mix(col, mix(col, uAmbientSkyTint, 0.16), uWetness * 0.45);
+      col += cWhite * (wetSheen * 0.55 + trickleBand * 0.14);
+      col += uAmbientSkyTint * wetRim * 0.24;
+    }
 
     gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
   }
@@ -392,6 +404,7 @@ export function initLiquidChromeTorus({
   const geometry = createMobiusPinchedTorusGeometry(isCompactGpu ? 104 : 192, isCompactGpu ? 52 : 96);
 
   const accentColor = new THREE.Color('#38bdf8');
+  const ambientSkyTint = new THREE.Color('#38bdf8');
   const uniforms = {
     uTime: { value: 0 },
     uDarkMode: { value: 1 },
@@ -402,6 +415,8 @@ export function initLiquidChromeTorus({
     uRadiusPx: { value: 74 },
     uHover: { value: 0 },
     uVelocity: { value: new THREE.Vector2(0, 0) },
+    uWetness: { value: 0 },
+    uAmbientSkyTint: { value: ambientSkyTint },
   };
 
   const material = new THREE.ShaderMaterial({
@@ -461,6 +476,25 @@ export function initLiquidChromeTorus({
       uniforms.uAccentColor.value.set(rawAccent);
     } catch {
       uniforms.uAccentColor.value.set(isDark ? '#38bdf8' : '#2563eb');
+    }
+
+    const html = document.documentElement;
+    const ambientOn = html.classList.contains('ambient-active');
+    const ambWeather = html.getAttribute('data-ambient-weather');
+    const ambPhase = html.getAttribute('data-ambient-phase');
+    uniforms.uWetness.value = ambientOn && ambWeather === 'rain' ? 0.85 : ambientOn ? 0.22 : 0.0;
+    const tintHex =
+      ambPhase === 'sunrise'
+        ? '#fdba74'
+        : ambPhase === 'sunset'
+          ? '#f59e0b'
+          : ambPhase === 'night'
+            ? '#7dd3fc'
+            : '#93c5fd';
+    try {
+      uniforms.uAmbientSkyTint.value.set(tintHex);
+    } catch {
+      uniforms.uAmbientSkyTint.value.set('#93c5fd');
     }
 
     if (prefersReducedMotion || !rafId) {
@@ -584,7 +618,14 @@ export function initLiquidChromeTorus({
   const mo = new MutationObserver(syncThemeUniforms);
   mo.observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ['class', 'data-theme', 'style'],
+    attributeFilter: [
+      'class',
+      'data-theme',
+      'data-theme-mode',
+      'data-ambient-phase',
+      'data-ambient-weather',
+      'style',
+    ],
   });
   if (document.body) {
     mo.observe(document.body, {

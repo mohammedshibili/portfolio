@@ -1,0 +1,14 @@
+<canvas
+  id="ambient-weather-canvas"
+  aria-hidden="true"
+  class="pointer-events-none fixed inset-0 z-[38] h-full w-full opacity-0 transition-opacity duration-500"
+></canvas>
+
+<script>
+  import { mountAmbientPhysics } from '../scripts/ambientPhysics';
+
+  const canvas = document.getElementById('ambient-weather-canvas');
+  if (canvas instanceof HTMLCanvasElement) {
+    mountAmbientPhysics(canvas);
+  }
+</script>

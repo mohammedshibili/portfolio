@@ -19,6 +19,7 @@
  */
 
 import * as THREE from 'three';
+import { createChapterMilestones, type ChapterMilestonesHandle } from './aboutMilestones';
 
 export interface AboutSceneController {
   setEntryProgress: (value: number) => void;
@@ -33,12 +34,34 @@ export interface AboutSceneOptions {
   stageEl: HTMLElement;
   terrainCanvas: HTMLCanvasElement;
   chapterPanels: HTMLElement[];
-  waypointLabelEls: HTMLElement[];
   portraitSrc: string;
+  basePath?: string;
+  certUrls?: string[];
   prefersReducedMotion: boolean;
 }
 
-const WAYPOINT_CURVE_T = [0.10, 0.32, 0.54, 0.76, 0.96];
+/**
+ * S-curve lateral path center as a function of depth Z so terrain hills frame a gentle valley.
+ */
+function trailCenterX(z: number): number {
+  return Math.sin(z * 0.048 + 0.55) * 4.8 + Math.cos(z * 0.022) * 1.4;
+}
+
+/**
+ * Organic rolling heightfield: smooth central fibre valley flanked by gently undulating ridges.
+ */
+function terrainHeight(x: number, z: number): number {
+  const dx = Math.abs(x - trailCenterX(z));
+  const valleyWall = smoothstep01((dx - 2.6) / 14.5);
+  const centralFloor = -2.35 + Math.sin(z * 0.032) * 0.48 + Math.cos(z * 0.017) * 0.35;
+  const rollingHills =
+    (Math.sin(x * 0.17 + z * 0.09) * 1.15 +
+      Math.cos(x * 0.11 - z * 0.13) * 0.85 +
+      Math.sin((x + z) * 0.065) * 0.72) *
+    valleyWall;
+  const flankRise = valleyWall * 2.45;
+  return centralFloor + flankRise + rollingHills;
+}
 
 function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
@@ -58,18 +81,25 @@ function dampAlpha(lambda: number, dt: number): number {
 }
 
 /**
- * Logistic-power easing per segment so scroll plateaus gently on each milestone
- * while gliding cleanly across the dead-zone handoff; 100% symmetric in reverse.
+ * Piecewise smooth rhythm matching requested chapter timing (~0-20% plateau,
+ * 20-40% accelerate, 40-70% travel, 70-90% emerge, 90-100% settle),
+ * strictly monotonic and 100% symmetric for reverse scrolling.
  */
 function applyPlateauPacing(rawProg: number, stopsCount: number): number {
   const segs = Math.max(1, stopsCount - 1);
   const scaled = clamp01(rawProg) * segs;
   const segIdx = Math.min(segs - 1, Math.floor(scaled));
   const u = clamp01(scaled - segIdx);
-  const p = 2.35;
-  const uPow = Math.pow(u, p);
-  const invPow = Math.pow(1 - u, p);
-  const eased = uPow + invPow > 0 ? uPow / (uPow + invPow) : u;
+  let eased: number;
+  if (u <= 0.14) {
+    eased = u * 0.18;
+  } else if (u >= 0.86) {
+    eased = 1 - (1 - u) * 0.18;
+  } else {
+    const t = (u - 0.14) / 0.72;
+    const s = t * t * (3 - 2 * t);
+    eased = 0.0252 + s * (1 - 0.0504);
+  }
   return (segIdx + eased) / segs;
 }
 
@@ -78,37 +108,144 @@ function getPalette() {
   return isDark
     ? {
         bgHex: 0x080b10,
-        chassisHex: 0x0f172a,
+        particleHex: 0x334155,
+        wireHex: 0x1e3a5f,
+        primaryTrailHex: 0x38bdf8,
+        coreFilamentHex: 0x67e8f9,
+        secondaryGlowHex: 0x38bdf8,
+        highlightHex: 0x67e8f9,
         accentHex: 0x38bdf8,
-        accentSoftHex: 0x0ea5e9,
-        accentGlowHex: 0x7dd3fc,
-        cyanAccentHex: 0x2ea8e0,
-        packetCoreHex: 0xe0f2fe,
-        gridLineHex: 0x1e293b,
-        latticePrimaryRgb: [148, 163, 184],
-        latticeAccentRgb: [46, 168, 224],
-        canvasAccent: '#2EA8E0',
-        canvasDot: '148, 163, 184',
-        portraitDarkDot: [226, 232, 240],
-        portraitLightDot: [15, 23, 42],
+        canvasAccent: '#38BDF8',
+        canvasDot: '51, 65, 85',
       }
     : {
         bgHex: 0xf8fafc,
-        chassisHex: 0xe2e8f0,
+        particleHex: 0x94a3b8,
+        wireHex: 0xcbd5e1,
+        primaryTrailHex: 0x2563eb,
+        coreFilamentHex: 0xe0f2fe,
+        secondaryGlowHex: 0x60a5fa,
+        highlightHex: 0xf8fafc,
         accentHex: 0x2563eb,
-        accentSoftHex: 0x0284c7,
-        accentGlowHex: 0x2ea8e0,
-        cyanAccentHex: 0x2ea8e0,
-        packetCoreHex: 0x1d4ed8,
-        gridLineHex: 0xcbd5e1,
-        latticePrimaryRgb: [100, 116, 139],
-        latticeAccentRgb: [37, 99, 235],
         canvasAccent: '#2563EB',
-        canvasDot: '71, 85, 105',
-        portraitDarkDot: [226, 232, 240],
-        portraitLightDot: [15, 23, 42],
+        canvasDot: '148, 163, 184',
       };
 }
+
+/* -------------------------------------------------------------------------- */
+/* Custom GLSL Shaders for Rolling Terrain & Fibre-Optic Trail                */
+/* -------------------------------------------------------------------------- */
+const TERRAIN_VERT = /* glsl */ `
+  attribute float aCrest;
+  attribute float aSeed;
+
+  uniform float uTime;
+  uniform float uPointSize;
+
+  varying float vCrest;
+  varying float vFogDepth;
+  varying float vAlpha;
+
+  void main() {
+    vec3 pos = position;
+    pos.y += sin(pos.z * 0.09 + pos.x * 0.12 + uTime * 0.65 + aSeed * 6.28) * 0.09;
+
+    vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
+    vFogDepth = -mvPos.z;
+    vCrest = aCrest;
+    vAlpha = 0.42 + 0.50 * aCrest;
+
+    gl_Position = projectionMatrix * mvPos;
+    float sz = uPointSize * (0.72 + aCrest * 0.68) * (14.0 / max(2.2, -mvPos.z));
+    gl_PointSize = clamp(sz, 1.15, 7.5);
+  }
+`;
+
+const TERRAIN_FRAG = /* glsl */ `
+  uniform vec3 uBaseColor;
+  uniform vec3 uHighlightColor;
+  uniform vec3 uFogColor;
+  uniform float uFogDensity;
+  uniform float uDarkMode;
+  uniform float uExitFade;
+
+  varying float vCrest;
+  varying float vFogDepth;
+  varying float vAlpha;
+
+  void main() {
+    vec2 c = gl_PointCoord - vec2(0.5);
+    float d = length(c);
+    if (d > 0.5) discard;
+
+    float mask = smoothstep(0.5, 0.14, d);
+    float fogFactor = exp(-pow(uFogDensity * vFogDepth, 2.0));
+    float nearFade = smoothstep(0.8, 3.2, vFogDepth);
+
+    vec3 col = mix(uBaseColor, uHighlightColor, clamp(vCrest * mix(0.45, 0.62, uDarkMode), 0.0, 0.72));
+    col = mix(uFogColor, col, clamp(fogFactor, 0.0, 1.0));
+
+    float alpha = vAlpha * mask * nearFade * clamp(fogFactor, 0.0, 1.0) * uExitFade;
+    if (alpha <= 0.008) discard;
+    gl_FragColor = vec4(col, alpha);
+  }
+`;
+
+const TRAIL_VERT = /* glsl */ `
+  varying float vU;
+  varying float vRim;
+  varying float vFogDepth;
+
+  void main() {
+    vU = uv.x;
+    vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+    vec3 viewN = normalize(normalMatrix * normal);
+    vec3 viewV = normalize(-mvPos.xyz);
+    vRim = abs(dot(viewN, viewV));
+    vFogDepth = -mvPos.z;
+    gl_Position = projectionMatrix * mvPos;
+  }
+`;
+
+const TRAIL_FRAG = /* glsl */ `
+  uniform float uTime;
+  uniform float uReveal;
+  uniform float uIsGlowLayer;
+  uniform float uPulseSpeed;
+  uniform float uBaseOpacity;
+  uniform float uDarkMode;
+  uniform vec3 uPrimaryColor;
+  uniform vec3 uCoreColor;
+  uniform vec3 uFogColor;
+  uniform float uFogDensity;
+  uniform float uExitFade;
+
+  varying float vU;
+  varying float vRim;
+  varying float vFogDepth;
+
+  void main() {
+    float revealMask = smoothstep(uReveal + 0.065, uReveal - 0.02, vU);
+    float horizonFade = 1.0 - smoothstep(0.84, 0.995, vU);
+    float fogFactor = clamp(exp(-pow(uFogDensity * vFogDepth, 2.0)), 0.0, 1.0);
+
+    float pulseA = pow(0.5 + 0.5 * sin((vU - uTime * uPulseSpeed) * 26.0), 12.0);
+    float pulseB = pow(0.5 + 0.5 * sin((vU - uTime * (uPulseSpeed * 1.45) + 0.35) * 42.0), 16.0);
+    float pulseBoost = max(pulseA, pulseB * 0.85);
+
+    float falloff = uIsGlowLayer > 0.5
+      ? pow(clamp(vRim, 0.0, 1.0), 3.1)
+      : pow(clamp(vRim, 0.0, 1.0), 0.72);
+
+    vec3 glowMix = mix(uPrimaryColor, uCoreColor, uIsGlowLayer > 0.5 ? pulseBoost * 0.45 : (0.35 + pulseBoost * 0.65));
+    vec3 col = mix(uFogColor, glowMix, uDarkMode > 0.5 ? 1.0 : fogFactor);
+
+    float alpha = falloff * uBaseOpacity * revealMask * horizonFade * fogFactor * uExitFade;
+    alpha *= (1.0 + pulseBoost * (uIsGlowLayer > 0.5 ? 0.55 : 0.42));
+    if (alpha <= 0.004) discard;
+    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.98));
+  }
+`;
 
 function createRadialGlowTexture(innerRgba: string, midRgba: string): THREE.CanvasTexture {
   const c = document.createElement('canvas');
@@ -614,8 +751,9 @@ export function initAboutExperience(opts: AboutSceneOptions): AboutSceneControll
     stageEl,
     terrainCanvas,
     chapterPanels,
-    waypointLabelEls,
     portraitSrc,
+    basePath = '',
+    certUrls = ['/certifications/ccna.png', '/certifications/md-102.png', '/certifications/az-104.jpg'],
     prefersReducedMotion,
   } = opts;
 
@@ -633,6 +771,7 @@ export function initAboutExperience(opts: AboutSceneOptions): AboutSceneControll
   let lastTime = 0;
   let elapsedTime = 0;
   let tapDecayTimer = 0;
+  let baseFovDesktop = 47;
 
   const pointer = {
     clientX: -9999,
@@ -644,7 +783,7 @@ export function initAboutExperience(opts: AboutSceneOptions): AboutSceneControll
     active: false,
   };
 
-  /* --- Single Shared WebGLRenderer: Background Network Scene + Overlay Portrait Scene --- */
+  /* --- Single Shared WebGLRenderer: Rolling Terrain + Fibre-Optic Trail + Milestones + Portrait --- */
   let renderer: THREE.WebGLRenderer | null = null;
   let scene: THREE.Scene | null = null;
   let camera: THREE.PerspectiveCamera | null = null;
@@ -660,67 +799,42 @@ export function initAboutExperience(opts: AboutSceneOptions): AboutSceneControll
   let repulseArr: Float32Array | null = null;
   let repulseActive = false;
 
-  let netPoints: THREE.Points | null = null;
-  let netGeo: THREE.BufferGeometry | null = null;
-  let netMat: THREE.PointsMaterial | null = null;
-  let gridSegments: THREE.LineSegments | null = null;
-  let gridGeo: THREE.BufferGeometry | null = null;
-  let gridMat: THREE.LineBasicMaterial | null = null;
+  let terrainPoints: THREE.Points | null = null;
+  let terrainGeo: THREE.BufferGeometry | null = null;
+  let terrainMat: THREE.ShaderMaterial | null = null;
+  let wireMesh: THREE.LineSegments | null = null;
+  let wireGeo: THREE.BufferGeometry | null = null;
+  let wireMat: THREE.LineBasicMaterial | null = null;
+  let dustPoints: THREE.Points | null = null;
+  let dustGeo: THREE.BufferGeometry | null = null;
+  let dustMat: THREE.PointsMaterial | null = null;
 
   let dotTexture: THREE.CanvasTexture | null = null;
   let haloTexture: THREE.CanvasTexture | null = null;
   let curve: THREE.CatmullRomCurve3 | null = null;
-  let coreGeo: THREE.TubeGeometry | null = null;
-  let glowGeo: THREE.TubeGeometry | null = null;
-  let coreMat: THREE.MeshBasicMaterial | null = null;
-  let glowMat: THREE.MeshBasicMaterial | null = null;
-  let totalCoreIndices = 0;
-  let totalGlowIndices = 0;
-
-  interface RouterWaypoint {
-    group: THREE.Group;
-    chassisMat: THREE.MeshBasicMaterial;
-    wireMat: THREE.LineBasicMaterial;
-    innerRing: THREE.Mesh;
-    outerRing: THREE.Mesh;
-    coreNode: THREE.Mesh;
-    beaconMesh: THREE.Mesh;
-    haloSprite: THREE.Sprite;
-    worldPos: THREE.Vector3;
-  }
-  const routers: RouterWaypoint[] = [];
-
-  interface BranchLine {
-    curve: THREE.CatmullRomCurve3;
-    mat: THREE.LineBasicMaterial;
-    endNode: THREE.Mesh;
-  }
-  const branches: BranchLine[] = [];
-
-  interface AmbientPacket {
-    mesh: THREE.Mesh;
-    halo: THREE.Sprite;
-    pathCurve: THREE.CatmullRomCurve3;
-    offset: number;
-    speed: number;
-    dir: 1 | -1;
-  }
-  const ambientPackets: AmbientPacket[] = [];
-
-  let heroPacketGroup: THREE.Group | null = null;
-  let heroPacketMat: THREE.MeshBasicMaterial | null = null;
-  let heroPacketHaloMat: THREE.SpriteMaterial | null = null;
+  let trailCoreMat: THREE.ShaderMaterial | null = null;
+  let trailGlowMat: THREE.ShaderMaterial | null = null;
+  let subTrailLeftMat: THREE.ShaderMaterial | null = null;
+  let subTrailRightMat: THREE.ShaderMaterial | null = null;
+  let milestones: ChapterMilestonesHandle | null = null;
 
   const disposableExtras: Array<{ dispose: () => void }> = [];
 
   const camTargetPos = new THREE.Vector3();
   const camTargetLook = new THREE.Vector3();
-  const smoothCamPos = new THREE.Vector3(0, 2.2, 8);
-  const smoothLookAt = new THREE.Vector3(0, 0, -10);
+  const smoothCamPos = new THREE.Vector3(0, 2.2, 10);
+  const smoothLookAt = new THREE.Vector3(0, 0, -14);
+  const lookMatrix = new THREE.Matrix4();
+  const targetQuat = new THREE.Quaternion();
   const tempVec = new THREE.Vector3();
   const tempTangent = new THREE.Vector3();
-  const zAxis = new THREE.Vector3(0, 0, 1);
-  const portraitAnchor = new THREE.Vector3(0.72, 0.0, 0);
+  const upVec = new THREE.Vector3(0, 1, 0);
+  const portraitAnchor = new THREE.Vector3(0.62, -0.02, 0);
+  let trailParticles: THREE.Points | null = null;
+  let trailPartGeo: THREE.BufferGeometry | null = null;
+  let trailPartMat: THREE.PointsMaterial | null = null;
+  let trailPartAttr: THREE.BufferAttribute | null = null;
+  const trailPartSeeds: number[] = [];
 
   const computePortraitAnchor = (viewW: number, viewH: number) => {
     const isDesktop = viewW >= 1024;
@@ -759,8 +873,11 @@ export function initAboutExperience(opts: AboutSceneOptions): AboutSceneControll
   };
 
   try {
-    const isCompact = window.innerWidth < 768;
+    const isLowPower = typeof navigator !== 'undefined' && (navigator.hardwareConcurrency || 8) <= 4;
+    const isCompact = window.innerWidth < 768 || isLowPower;
     const isMobile = window.innerWidth < 640;
+    const dpr = Math.min(window.devicePixelRatio || 1, isCompact ? 1.65 : 2.0);
+    baseFovDesktop = isMobile ? 54 : isCompact ? 52 : 50;
 
     renderer = new THREE.WebGLRenderer({
       canvas: terrainCanvas,
@@ -768,308 +885,288 @@ export function initAboutExperience(opts: AboutSceneOptions): AboutSceneControll
       antialias: true,
       powerPreference: 'high-performance',
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isCompact ? 1.85 : 2.0));
+    renderer.setPixelRatio(dpr);
     renderer.setClearColor(0x000000, 0);
     renderer.autoClear = false;
 
     scene = new THREE.Scene();
     const palette = getPalette();
-    fog = new THREE.FogExp2(palette.bgHex, 0.0145);
+    const fogDensity = 0.0155;
+    fog = new THREE.FogExp2(palette.bgHex, fogDensity);
     scene.fog = fog;
 
     const rect = terrainCanvas.getBoundingClientRect();
     const viewW = Math.max(1, rect.width);
     const viewH = Math.max(1, rect.height);
     const aspect = Math.max(0.4, viewW / viewH);
-    camera = new THREE.PerspectiveCamera(isMobile ? 54 : isCompact ? 50 : 48, aspect, 0.25, 175);
+    camera = new THREE.PerspectiveCamera(baseFovDesktop, aspect, 0.25, 195);
+    camera.up.set(0, 1, 0);
     renderer.setSize(viewW, viewH, false);
 
-    // 1) Winding CatmullRomCurve3 Internet Fibre Backbone (5 router milestones)
-    curve = new THREE.CatmullRomCurve3(
-      [
-        new THREE.Vector3(1.1, -1.2, 6),
-        new THREE.Vector3(3.2, -0.8, -10),
-        new THREE.Vector3(-4.2, 0.1, -26),
-        new THREE.Vector3(3.6, 0.7, -44),
-        new THREE.Vector3(-3.8, 0.3, -62),
-        new THREE.Vector3(3.0, 1.0, -80),
-        new THREE.Vector3(-1.8, 1.35, -97),
-        new THREE.Vector3(0.4, 1.65, -112),
-      ],
-      false,
-      'catmullrom',
-      0.5
-    );
+    // 1) Continuous Organic S-Shaped CatmullRomCurve3 Following Rolling Terrain Elevation
+    const controlZ = [10, -10, -34, -56, -80, -106, -132, -162];
+    const controlOffsets = [3.1, 1.4, -3.4, -2.0, 3.6, -2.8, 3.2, -1.2];
+    const curvePts = controlZ.map((z, idx) => {
+      const x = trailCenterX(z) + controlOffsets[idx] * 0.55;
+      return new THREE.Vector3(x, terrainHeight(x, z) + 0.16, z);
+    });
+    curve = new THREE.CatmullRomCurve3(curvePts, false, 'catmullrom', 0.5);
 
-    // 2) Cyberspace Network Floor Lattice & Peripheral Edge Nodes
-    const gridCols = isCompact ? 14 : 24;
-    const gridRows = isCompact ? 18 : 32;
-    const spanX = 96;
-    const spanZ = 134;
-    const startZ = 14;
-    const floorY = -3.8;
+    // 2) Rolling Terrain Field: Thousands of Fine Particles + Ultra-Subtle Contour Wireframe
+    const cols = isCompact ? 42 : 76;
+    const rows = isCompact ? 54 : 88;
+    const widthX = 112;
+    const minZ = -174;
+    const maxZ = 16;
 
-    const gridPositions: number[] = [];
-    for (let r = 0; r < gridRows; r++) {
-      const z = startZ - (r / (gridRows - 1)) * spanZ;
-      gridPositions.push(-spanX * 0.5, floorY, z, spanX * 0.5, floorY, z);
+    const terrainPos = new Float32Array(cols * rows * 3);
+    const terrainCrest = new Float32Array(cols * rows);
+    const terrainSeed = new Float32Array(cols * rows);
+
+    let pIdx = 0;
+    for (let r = 0; r < rows; r++) {
+      const rz = r / (rows - 1);
+      const z = lerp(maxZ, minZ, rz);
+      for (let c = 0; c < cols; c++) {
+        const cx = c / (cols - 1);
+        const seed = Math.abs(Math.sin(c * 17.13 + r * 53.71) * 43758.5453) % 1;
+        const jx = (seed - 0.5) * 0.85;
+        const jz = (((seed * 7.31) % 1) - 0.5) * 1.1;
+        const px = (cx - 0.5) * widthX + jx;
+        const pz = z + jz;
+        const py = terrainHeight(px, pz);
+        terrainPos[pIdx * 3] = px;
+        terrainPos[pIdx * 3 + 1] = py;
+        terrainPos[pIdx * 3 + 2] = pz;
+        terrainCrest[pIdx] = clamp01((py + 2.3) / 4.2);
+        terrainSeed[pIdx] = seed;
+        pIdx++;
+      }
     }
-    for (let c = 0; c < gridCols; c++) {
-      const x = ((c / (gridCols - 1)) - 0.5) * spanX;
-      gridPositions.push(x, floorY, startZ, x, floorY, startZ - spanZ);
-    }
 
-    gridGeo = new THREE.BufferGeometry();
-    gridGeo.setAttribute('position', new THREE.Float32BufferAttribute(gridPositions, 3));
-    gridMat = new THREE.LineBasicMaterial({
-      color: palette.gridLineHex,
+    terrainGeo = new THREE.BufferGeometry();
+    terrainGeo.setAttribute('position', new THREE.BufferAttribute(terrainPos, 3));
+    terrainGeo.setAttribute('aCrest', new THREE.BufferAttribute(terrainCrest, 1));
+    terrainGeo.setAttribute('aSeed', new THREE.BufferAttribute(terrainSeed, 1));
+
+    const isDarkInit = document.documentElement.classList.contains('dark');
+    terrainMat = new THREE.ShaderMaterial({
+      vertexShader: TERRAIN_VERT,
+      fragmentShader: TERRAIN_FRAG,
       transparent: true,
-      opacity: 0.32,
+      depthWrite: false,
+      uniforms: {
+        uTime: { value: 0 },
+        uPointSize: { value: (isCompact ? 2.8 : 2.35) * dpr },
+        uBaseColor: { value: new THREE.Color(palette.particleHex) },
+        uHighlightColor: { value: new THREE.Color(palette.highlightHex) },
+        uFogColor: { value: new THREE.Color(palette.bgHex) },
+        uFogDensity: { value: fogDensity },
+        uDarkMode: { value: isDarkInit ? 1 : 0 },
+        uExitFade: { value: 1 },
+      },
+    });
+    terrainPoints = new THREE.Points(terrainGeo, terrainMat);
+    scene.add(terrainPoints);
+
+    // Subtle undulating wireframe contour threads tracing terrain waves
+    const wireCols = isCompact ? 14 : 26;
+    const wireRows = isCompact ? 42 : 70;
+    const wirePositions: number[] = [];
+    for (let c = 0; c < wireCols; c++) {
+      const cx = ((c / (wireCols - 1)) - 0.5) * 96;
+      for (let r = 0; r < wireRows - 1; r++) {
+        const z1 = lerp(maxZ, minZ, r / (wireRows - 1));
+        const z2 = lerp(maxZ, minZ, (r + 1) / (wireRows - 1));
+        wirePositions.push(
+          cx,
+          terrainHeight(cx, z1) + 0.02,
+          z1,
+          cx,
+          terrainHeight(cx, z2) + 0.02,
+          z2
+        );
+      }
+    }
+    for (let r = 0; r < wireRows; r += 3) {
+      const z = lerp(maxZ, minZ, r / (wireRows - 1));
+      for (let c = 0; c < wireCols - 1; c++) {
+        const x1 = ((c / (wireCols - 1)) - 0.5) * 96;
+        const x2 = (((c + 1) / (wireCols - 1)) - 0.5) * 96;
+        wirePositions.push(
+          x1,
+          terrainHeight(x1, z) + 0.02,
+          z,
+          x2,
+          terrainHeight(x2, z) + 0.02,
+          z
+        );
+      }
+    }
+    wireGeo = new THREE.BufferGeometry();
+    wireGeo.setAttribute('position', new THREE.Float32BufferAttribute(wirePositions, 3));
+    wireMat = new THREE.LineBasicMaterial({
+      color: palette.wireHex,
+      transparent: true,
+      opacity: isDarkInit ? 0.19 : 0.24,
       depthWrite: false,
     });
-    gridSegments = new THREE.LineSegments(gridGeo, gridMat);
-    scene.add(gridSegments);
+    wireMesh = new THREE.LineSegments(wireGeo, wireMat);
+    scene.add(wireMesh);
 
-    const cloudCount = isCompact ? 190 : 420;
-    const cloudPos = new Float32Array(cloudCount * 3);
-    const cloudCols = new Float32Array(cloudCount * 3);
-
-    for (let i = 0; i < cloudCount; i++) {
-      const seedA = Math.abs(Math.sin(i * 19.31 + 1.7) * 43758.5453) % 1;
-      const seedB = Math.abs(Math.cos(i * 41.17 + 3.1) * 23421.631) % 1;
-      const seedC = Math.abs(Math.sin(i * 73.89 + 5.9) * 19283.417) % 1;
-
-      cloudPos[i * 3] = (seedA - 0.5) * 86;
-      cloudPos[i * 3 + 1] = seedB * 18 - 3.6;
-      cloudPos[i * 3 + 2] = startZ - seedC * spanZ;
+    // Luminous Signal Particles Travelling Smoothly Along Main Fibre Trail
+    const trailPartCount = isCompact ? 20 : 38;
+    const trailPartArr = new Float32Array(trailPartCount * 3);
+    for (let i = 0; i < trailPartCount; i++) {
+      const seed = (i / trailPartCount) + ((i * 17) % 10) * 0.007;
+      trailPartSeeds.push(seed % 1);
+      const pt = curve.getPointAt(trailPartSeeds[i]);
+      trailPartArr[i * 3] = pt.x;
+      trailPartArr[i * 3 + 1] = pt.y + 0.04;
+      trailPartArr[i * 3 + 2] = pt.z;
     }
-
-    netGeo = new THREE.BufferGeometry();
-    netGeo.setAttribute('position', new THREE.BufferAttribute(cloudPos, 3));
-    netGeo.setAttribute('color', new THREE.BufferAttribute(cloudCols, 3));
-
-    dotTexture = createRadialGlowTexture('rgba(255,255,255,1)', 'rgba(255,255,255,0.6)');
-    netMat = new THREE.PointsMaterial({
-      size: isCompact ? 0.56 : 0.48,
-      map: dotTexture,
-      vertexColors: true,
+    const signalGlowTex = createRadialGlowTexture('rgba(255,255,255,1)', 'rgba(103,232,249,0.55)');
+    trailPartGeo = new THREE.BufferGeometry();
+    trailPartAttr = new THREE.BufferAttribute(trailPartArr, 3);
+    trailPartAttr.setUsage(THREE.DynamicDrawUsage);
+    trailPartGeo.setAttribute('position', trailPartAttr);
+    trailPartMat = new THREE.PointsMaterial({
+      size: isCompact ? 0.34 : 0.28,
+      map: signalGlowTex,
+      color: palette.coreFilamentHex,
       transparent: true,
-      opacity: 0.72,
+      opacity: isDarkInit ? 0.88 : 0.72,
+      depthWrite: false,
+      blending: isDarkInit ? THREE.AdditiveBlending : THREE.NormalBlending,
+      sizeAttenuation: true,
+    });
+    trailParticles = new THREE.Points(trailPartGeo, trailPartMat);
+    scene.add(trailParticles);
+    disposableExtras.push(signalGlowTex);
+
+    // Sparse Ambient Atmospheric Particles above valley
+    const dustCount = isCompact ? 80 : 165;
+    const dustArr = new Float32Array(dustCount * 3);
+    for (let i = 0; i < dustCount; i++) {
+      const sA = Math.abs(Math.sin(i * 31.7 + 2.1) * 43758.5453) % 1;
+      const sB = Math.abs(Math.cos(i * 67.3 + 4.9) * 23421.631) % 1;
+      const sC = Math.abs(Math.sin(i * 97.1 + 1.3) * 19283.417) % 1;
+      dustArr[i * 3] = (sA - 0.5) * 76;
+      dustArr[i * 3 + 1] = sB * 14 + 0.4;
+      dustArr[i * 3 + 2] = lerp(maxZ, minZ, sC);
+    }
+    dotTexture = createRadialGlowTexture('rgba(255,255,255,1)', 'rgba(255,255,255,0.45)');
+    dustGeo = new THREE.BufferGeometry();
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustArr, 3));
+    dustMat = new THREE.PointsMaterial({
+      size: isCompact ? 0.24 : 0.19,
+      map: dotTexture,
+      color: palette.primaryTrailHex,
+      transparent: true,
+      opacity: isDarkInit ? 0.42 : 0.28,
       depthWrite: false,
       sizeAttenuation: true,
     });
-    netPoints = new THREE.Points(netGeo, netMat);
-    scene.add(netPoints);
+    dustPoints = new THREE.Points(dustGeo, dustMat);
+    scene.add(dustPoints);
 
-    // 3) Glowing Primary Fibre-Optic Tubular Rail
-    const tubeSegs = isCompact ? 120 : 220;
-    coreGeo = new THREE.TubeGeometry(curve, tubeSegs, 0.095, isCompact ? 6 : 8, false);
-    glowGeo = new THREE.TubeGeometry(curve, tubeSegs, 0.29, isCompact ? 6 : 8, false);
-    totalCoreIndices = coreGeo.index ? coreGeo.index.count : 0;
-    totalGlowIndices = glowGeo.index ? glowGeo.index.count : 0;
-
-    coreMat = new THREE.MeshBasicMaterial({
-      color: palette.accentHex,
-      transparent: true,
-      opacity: 0.95,
-    });
-    glowMat = new THREE.MeshBasicMaterial({
-      color: palette.accentGlowHex,
-      transparent: true,
-      opacity: 0.24,
-      depthWrite: false,
-    });
-    scene.add(new THREE.Mesh(glowGeo, glowMat));
-    scene.add(new THREE.Mesh(coreGeo, coreMat));
-
-    // 4) Five Futuristic 3D Router Milestones + Secondary Branch Fibres
-    haloTexture = createRadialGlowTexture('rgba(255,255,255,0.95)', 'rgba(46,168,224,0.28)');
-
-    const ringSegs = isCompact ? 28 : 48;
-    const chassisGeo = new THREE.CylinderGeometry(0.95, 1.08, 0.28, 8);
-    const chassisEdgesGeo = new THREE.EdgesGeometry(chassisGeo);
-    const ringInnerGeo = new THREE.TorusGeometry(1.52, 0.026, 6, ringSegs);
-    const ringOuterGeo = new THREE.TorusGeometry(2.22, 0.017, 6, ringSegs + 8);
-    const nodeCoreGeo = new THREE.SphereGeometry(0.32, isCompact ? 12 : 16, isCompact ? 12 : 16);
-    const beaconGeo = new THREE.CylinderGeometry(0.015, 0.04, 5.2, 6);
-    const branchEndGeo = new THREE.OctahedronGeometry(0.28, 0);
-    disposableExtras.push(chassisGeo, chassisEdgesGeo, ringInnerGeo, ringOuterGeo, nodeCoreGeo, beaconGeo, branchEndGeo);
-
-    WAYPOINT_CURVE_T.forEach((t, idx) => {
-      const worldPos = curve!.getPointAt(t);
-      const tangent = curve!.getTangentAt(t).normalize();
-
-      const group = new THREE.Group();
-      group.position.copy(worldPos);
-
-      const routerBase = new THREE.Group();
-      routerBase.position.y = -0.78;
-      routerBase.rotation.y = Math.atan2(tangent.x, tangent.z);
-
-      const chassisMat = new THREE.MeshBasicMaterial({
-        color: palette.chassisHex,
-        transparent: true,
-        opacity: 0.9,
-      });
-      const wireMat = new THREE.LineBasicMaterial({
-        color: palette.accentHex,
-        transparent: true,
-        opacity: 0.78,
-      });
-      const chassisMesh = new THREE.Mesh(chassisGeo, chassisMat);
-      const chassisEdges = new THREE.LineSegments(chassisEdgesGeo, wireMat);
-      routerBase.add(chassisMesh, chassisEdges);
-
-      const beaconMat = new THREE.MeshBasicMaterial({
-        color: palette.accentGlowHex,
-        transparent: true,
-        opacity: 0.16,
-        depthWrite: false,
-      });
-      const beaconMesh = new THREE.Mesh(beaconGeo, beaconMat);
-      beaconMesh.position.y = 2.6;
-
-      const portalGroup = new THREE.Group();
-      portalGroup.quaternion.setFromUnitVectors(zAxis, tangent);
-
-      const innerMat = new THREE.MeshBasicMaterial({
-        color: palette.accentHex,
-        transparent: true,
-        opacity: 0.75,
-      });
-      const outerMat = new THREE.MeshBasicMaterial({
-        color: palette.accentSoftHex,
-        transparent: true,
-        opacity: 0.36,
-      });
-      const coreNodeMat = new THREE.MeshBasicMaterial({
-        color: palette.accentHex,
-        transparent: true,
-        opacity: 0.95,
-      });
-      const haloMat = new THREE.SpriteMaterial({
-        map: haloTexture!,
-        color: palette.accentHex,
-        transparent: true,
-        opacity: 0.56,
-        depthWrite: false,
-      });
-
-      const innerRing = new THREE.Mesh(ringInnerGeo, innerMat);
-      const outerRing = new THREE.Mesh(ringOuterGeo, outerMat);
-      const coreNode = new THREE.Mesh(nodeCoreGeo, coreNodeMat);
-      const haloSprite = new THREE.Sprite(haloMat);
-      haloSprite.scale.set(3.4, 3.4, 1);
-
-      portalGroup.add(innerRing, outerRing, coreNode, haloSprite);
-      group.add(routerBase, beaconMesh, portalGroup);
-      scene!.add(group);
-
-      disposableExtras.push(chassisMat, wireMat, beaconMat, innerMat, outerMat, coreNodeMat, haloMat);
-
-      routers.push({
-        group,
-        chassisMat,
-        wireMat,
-        innerRing,
-        outerRing,
-        coreNode,
-        beaconMesh,
-        haloSprite,
-        worldPos,
-      });
-
-      for (const side of [-1, 1]) {
-        const reachX = side * (9 + ((idx + 1) % 3) * 4.5);
-        const midPt = new THREE.Vector3(
-          worldPos.x + reachX * 0.48,
-          lerp(worldPos.y - 0.5, floorY + 0.5, 0.5),
-          worldPos.z - 2.5 * side
-        );
-        const endPt = new THREE.Vector3(worldPos.x + reachX, floorY + 0.35, worldPos.z - 6.5);
-        const bCurve = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(worldPos.x, worldPos.y - 0.65, worldPos.z),
-          midPt,
-          endPt,
-        ]);
-        const bGeo = new THREE.BufferGeometry().setFromPoints(bCurve.getPoints(18));
-        const bMat = new THREE.LineBasicMaterial({
-          color: palette.accentSoftHex,
-          transparent: true,
-          opacity: 0.28,
-        });
-        const bLine = new THREE.Line(bGeo, bMat);
-
-        const endMat = new THREE.MeshBasicMaterial({
-          color: palette.accentHex,
-          transparent: true,
-          opacity: 0.72,
-        });
-        const endMesh = new THREE.Mesh(branchEndGeo, endMat);
-        endMesh.position.copy(endPt);
-
-        scene!.add(bLine, endMesh);
-        disposableExtras.push(bGeo, bMat, endMat);
-        branches.push({ curve: bCurve, mat: bMat, endNode: endMesh });
+    // 3) Glowing Fibre-Optic Trail Assembly (Core Filament + Soft Feathered Glow + 2 Secondary Parallel Filaments)
+    const buildOffsetCurve = (latOffset: number) => {
+      const pts: THREE.Vector3[] = [];
+      const segs = 44;
+      for (let i = 0; i <= segs; i++) {
+        const t = i / segs;
+        const p = curve!.getPointAt(t);
+        const tan = curve!.getTangentAt(t).normalize();
+        const binorm = new THREE.Vector3().crossVectors(tan, upVec).normalize();
+        const ox = p.x + binorm.x * latOffset;
+        const oz = p.z + binorm.z * latOffset;
+        pts.push(new THREE.Vector3(ox, terrainHeight(ox, oz) + 0.15, oz));
       }
-    });
+      return new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.5);
+    };
 
-    // 5) Primary Visitor Packet + Ambient Streaming Packets
-    const heroPacketGeo = new THREE.CapsuleGeometry(0.14, 0.42, 4, 8);
-    heroPacketGeo.rotateX(Math.PI * 0.5);
-    heroPacketMat = new THREE.MeshBasicMaterial({ color: palette.packetCoreHex });
-    heroPacketHaloMat = new THREE.SpriteMaterial({
-      map: haloTexture!,
-      color: palette.accentHex,
-      transparent: true,
-      opacity: 0.85,
-      depthWrite: false,
-    });
-    const heroPacketMesh = new THREE.Mesh(heroPacketGeo, heroPacketMat);
-    const heroPacketHalo = new THREE.Sprite(heroPacketHaloMat);
-    heroPacketHalo.scale.set(2.1, 2.1, 1);
-    heroPacketGroup = new THREE.Group();
-    heroPacketGroup.add(heroPacketMesh, heroPacketHalo);
-    scene.add(heroPacketGroup);
-    disposableExtras.push(heroPacketGeo, heroPacketMat, heroPacketHaloMat);
-
-    const pulseGeo = new THREE.CapsuleGeometry(0.065, 0.22, 4, 6);
-    pulseGeo.rotateX(Math.PI * 0.5);
-    disposableExtras.push(pulseGeo);
-
-    const packetPaths: THREE.CatmullRomCurve3[] = [curve, ...branches.map((b) => b.curve)];
-    const packetTotal = isCompact ? 9 : 18;
-    for (let i = 0; i < packetTotal; i++) {
-      const pCurve = i < 6 ? curve : packetPaths[(i - 5) % packetPaths.length];
-      const pMat = new THREE.MeshBasicMaterial({
-        color: palette.accentGlowHex,
+    const makeTrailShaderMat = (optsMat: {
+      isGlow: boolean;
+      opacity: number;
+      pulseSpeed: number;
+      blending: THREE.Blending;
+    }) =>
+      new THREE.ShaderMaterial({
+        vertexShader: TRAIL_VERT,
+        fragmentShader: TRAIL_FRAG,
         transparent: true,
-        opacity: 0.9,
-      });
-      const sMat = new THREE.SpriteMaterial({
-        map: haloTexture!,
-        color: palette.accentHex,
-        transparent: true,
-        opacity: 0.55,
         depthWrite: false,
+        blending: optsMat.blending,
+        uniforms: {
+          uTime: { value: 0 },
+          uReveal: { value: 0.24 },
+          uIsGlowLayer: { value: optsMat.isGlow ? 1 : 0 },
+          uPulseSpeed: { value: optsMat.pulseSpeed },
+          uBaseOpacity: { value: optsMat.opacity },
+          uDarkMode: { value: isDarkInit ? 1 : 0 },
+          uPrimaryColor: { value: new THREE.Color(palette.primaryTrailHex) },
+          uCoreColor: { value: new THREE.Color(palette.coreFilamentHex) },
+          uFogColor: { value: new THREE.Color(palette.bgHex) },
+          uFogDensity: { value: fogDensity },
+          uExitFade: { value: 1 },
+        },
       });
-      const mesh = new THREE.Mesh(pulseGeo, pMat);
-      const halo = new THREE.Sprite(sMat);
-      halo.scale.set(0.95, 0.95, 1);
-      scene.add(mesh, halo);
-      disposableExtras.push(pMat, sMat);
 
-      ambientPackets.push({
-        mesh,
-        halo,
-        pathCurve: pCurve,
-        offset: (i * 0.23) % 1,
-        speed: i < 6 ? 0.08 + (i % 3) * 0.025 : 0.22 + (i % 4) * 0.06,
-        dir: i % 2 === 0 ? 1 : -1,
-      });
-    }
+    const tubeSegs = isCompact ? 160 : 280;
+    const coreTubeGeo = new THREE.TubeGeometry(curve, tubeSegs, 0.055, isCompact ? 6 : 8, false);
+    const glowTubeGeo = new THREE.TubeGeometry(curve, tubeSegs, 0.34, isCompact ? 8 : 10, false);
+    const leftCurve = buildOffsetCurve(-0.72);
+    const rightCurve = buildOffsetCurve(0.72);
+    const leftTubeGeo = new THREE.TubeGeometry(leftCurve, isCompact ? 110 : 180, 0.022, 5, false);
+    const rightTubeGeo = new THREE.TubeGeometry(rightCurve, isCompact ? 110 : 180, 0.022, 5, false);
 
-    // 6) Interactive Custom-Shader Halftone Portrait Scene (Pass 2 on same WebGLRenderer)
+    trailCoreMat = makeTrailShaderMat({
+      isGlow: false,
+      opacity: 0.96,
+      pulseSpeed: 0.14,
+      blending: isDarkInit ? THREE.AdditiveBlending : THREE.NormalBlending,
+    });
+    trailGlowMat = makeTrailShaderMat({
+      isGlow: true,
+      opacity: isDarkInit ? 0.54 : 0.42,
+      pulseSpeed: 0.14,
+      blending: isDarkInit ? THREE.AdditiveBlending : THREE.NormalBlending,
+    });
+    subTrailLeftMat = makeTrailShaderMat({
+      isGlow: false,
+      opacity: isDarkInit ? 0.42 : 0.34,
+      pulseSpeed: 0.19,
+      blending: isDarkInit ? THREE.AdditiveBlending : THREE.NormalBlending,
+    });
+    subTrailRightMat = makeTrailShaderMat({
+      isGlow: false,
+      opacity: isDarkInit ? 0.42 : 0.34,
+      pulseSpeed: 0.11,
+      blending: isDarkInit ? THREE.AdditiveBlending : THREE.NormalBlending,
+    });
+
+    scene.add(new THREE.Mesh(glowTubeGeo, trailGlowMat));
+    scene.add(new THREE.Mesh(coreTubeGeo, trailCoreMat));
+    scene.add(new THREE.Mesh(leftTubeGeo, subTrailLeftMat));
+    scene.add(new THREE.Mesh(rightTubeGeo, subTrailRightMat));
+    disposableExtras.push(coreTubeGeo, glowTubeGeo, leftTubeGeo, rightTubeGeo);
+
+    haloTexture = createRadialGlowTexture('rgba(255,255,255,0.95)', 'rgba(56,189,248,0.28)');
+
+    // 4) 3D World Chapter Milestones (Ch 02 Tech Logos, Ch 03 Academic Wireframe, Ch 04 Badges, Ch 05 Network)
+    milestones = createChapterMilestones({
+      scene,
+      curve,
+      terrainHeight,
+      basePath,
+      isDark: isDarkInit,
+      isCompact,
+      certUrls,
+      haloTexture,
+    });
+
+    // 5) Interactive Custom-Shader Halftone Portrait Scene (Pass 2 on same WebGLRenderer)
     portraitScene = new THREE.Scene();
     portraitCam = new THREE.PerspectiveCamera(36, aspect, 0.1, 30);
     portraitCam.position.set(0, 0, 3.3);
@@ -1089,8 +1186,8 @@ export function initAboutExperience(opts: AboutSceneOptions): AboutSceneControll
         uTilt: { value: new THREE.Vector2(0, 0) },
         uAnchor: { value: portraitAnchor },
         uPortraitScale: { value: anchorCfg.scale },
-        uPointSize: { value: anchorCfg.ptSize * Math.min(window.devicePixelRatio || 1, isCompact ? 1.85 : 2.0) },
-        uDarkMode: { value: document.documentElement.classList.contains('dark') ? 1 : 0 },
+        uPointSize: { value: anchorCfg.ptSize * dpr },
+        uDarkMode: { value: isDarkInit ? 1 : 0 },
         uCyanAccent: { value: new THREE.Color('#2EA8E0') },
       },
     });
@@ -1157,65 +1254,53 @@ export function initAboutExperience(opts: AboutSceneOptions): AboutSceneControll
       const isDark = document.documentElement.classList.contains('dark');
 
       if (fog) fog.color.setHex(pal.bgHex);
-      if (gridMat) {
-        gridMat.color.setHex(pal.gridLineHex);
-        gridMat.opacity = isDark ? 0.34 : 0.45;
+      if (terrainMat) {
+        terrainMat.uniforms.uBaseColor.value.setHex(pal.particleHex);
+        terrainMat.uniforms.uHighlightColor.value.setHex(pal.highlightHex);
+        terrainMat.uniforms.uFogColor.value.setHex(pal.bgHex);
+        terrainMat.uniforms.uDarkMode.value = isDark ? 1 : 0;
       }
-      if (coreMat) coreMat.color.setHex(pal.accentHex);
-      if (glowMat) {
-        glowMat.color.setHex(pal.accentGlowHex);
-        glowMat.opacity = isDark ? 0.24 : 0.18;
+      if (wireMat) {
+        wireMat.color.setHex(pal.wireHex);
+        wireMat.opacity = isDark ? 0.19 : 0.24;
       }
-      if (netMat) netMat.opacity = isDark ? 0.72 : 0.55;
-      if (heroPacketMat) heroPacketMat.color.setHex(pal.packetCoreHex);
-      if (heroPacketHaloMat) heroPacketHaloMat.color.setHex(pal.accentHex);
+      if (trailPartMat) {
+        trailPartMat.color.setHex(pal.coreFilamentHex);
+        trailPartMat.opacity = isDark ? 0.88 : 0.72;
+        trailPartMat.blending = isDark ? THREE.AdditiveBlending : THREE.NormalBlending;
+        trailPartMat.needsUpdate = true;
+      }
+      if (dustMat) {
+        dustMat.color.setHex(pal.primaryTrailHex);
+        dustMat.opacity = isDark ? 0.42 : 0.28;
+      }
+
+      const blend = isDark ? THREE.AdditiveBlending : THREE.NormalBlending;
+      [trailCoreMat, trailGlowMat, subTrailLeftMat, subTrailRightMat].forEach((m, idx) => {
+        if (!m) return;
+        m.blending = blend;
+        m.needsUpdate = true;
+        m.uniforms.uDarkMode.value = isDark ? 1 : 0;
+        m.uniforms.uFogColor.value.setHex(pal.bgHex);
+        if (idx === 1) {
+          m.uniforms.uPrimaryColor.value.setHex(pal.secondaryGlowHex);
+          m.uniforms.uCoreColor.value.setHex(pal.coreFilamentHex);
+          m.uniforms.uBaseOpacity.value = isDark ? 0.54 : 0.42;
+        } else if (idx === 0) {
+          m.uniforms.uPrimaryColor.value.setHex(pal.primaryTrailHex);
+          m.uniforms.uCoreColor.value.setHex(pal.coreFilamentHex);
+        } else {
+          m.uniforms.uPrimaryColor.value.setHex(pal.secondaryGlowHex);
+          m.uniforms.uCoreColor.value.setHex(pal.primaryTrailHex);
+          m.uniforms.uBaseOpacity.value = isDark ? 0.42 : 0.34;
+        }
+      });
 
       if (portraitMat) {
-        portraitMat.uniforms.uDarkMode.value = isDark ? 1.0 : 0.0;
+        portraitMat.uniforms.uDarkMode.value = isDark ? 1 : 0;
       }
 
-      routers.forEach((rt) => {
-        rt.chassisMat.color.setHex(pal.chassisHex);
-        rt.wireMat.color.setHex(pal.accentHex);
-        (rt.innerRing.material as THREE.MeshBasicMaterial).color.setHex(pal.accentHex);
-        (rt.outerRing.material as THREE.MeshBasicMaterial).color.setHex(pal.accentSoftHex);
-        (rt.coreNode.material as THREE.MeshBasicMaterial).color.setHex(pal.accentHex);
-        (rt.beaconMesh.material as THREE.MeshBasicMaterial).color.setHex(pal.accentGlowHex);
-        (rt.haloSprite.material as THREE.SpriteMaterial).color.setHex(pal.accentHex);
-      });
-
-      branches.forEach((br) => {
-        br.mat.color.setHex(pal.accentSoftHex);
-        br.mat.opacity = isDark ? 0.28 : 0.36;
-        (br.endNode.material as THREE.MeshBasicMaterial).color.setHex(pal.accentHex);
-      });
-
-      ambientPackets.forEach((pkt) => {
-        (pkt.mesh.material as THREE.MeshBasicMaterial).color.setHex(pal.accentGlowHex);
-        (pkt.halo.material as THREE.SpriteMaterial).color.setHex(pal.accentHex);
-      });
-
-      if (netGeo) {
-        const colAttr = netGeo.getAttribute('color') as THREE.BufferAttribute;
-        const posAttr = netGeo.getAttribute('position') as THREE.BufferAttribute;
-        for (let i = 0; i < posAttr.count; i++) {
-          const x = posAttr.getX(i);
-          const mix = (Math.sin(x * 0.27 + i) + 1) * 0.5;
-          const rBase = pal.latticePrimaryRgb[0] / 255;
-          const gBase = pal.latticePrimaryRgb[1] / 255;
-          const bBase = pal.latticePrimaryRgb[2] / 255;
-          const rAcc = pal.latticeAccentRgb[0] / 255;
-          const gAcc = pal.latticeAccentRgb[1] / 255;
-          const bAcc = pal.latticeAccentRgb[2] / 255;
-          colAttr.setXYZ(
-            i,
-            lerp(rBase, rAcc, mix * 0.72),
-            lerp(gBase, gAcc, mix * 0.72),
-            lerp(bBase, bAcc, mix * 0.72)
-          );
-        }
-        colAttr.needsUpdate = true;
-      }
+      milestones?.setTheme(isDark, pal.accentHex, pal.wireHex);
     };
 
     applyThemeToScene();
@@ -1224,10 +1309,10 @@ export function initAboutExperience(opts: AboutSceneOptions): AboutSceneControll
       dispose: () => window.removeEventListener('portfolio-theme-change', applyThemeToScene),
     });
 
-    const p0 = curve.getPointAt(0.02);
-    const l0 = curve.getPointAt(0.14);
-    smoothCamPos.set(p0.x - 1.1, p0.y + 2.2, p0.z + 5.2);
-    smoothLookAt.set(l0.x, l0.y + 0.3, l0.z);
+    const p0 = curve.getPointAt(0.01);
+    const l0 = curve.getPointAt(0.11);
+    smoothCamPos.set(p0.x - 0.6, p0.y + 2.5, p0.z + 5.6);
+    smoothLookAt.set(l0.x, l0.y + 0.4, l0.z);
     camera.position.copy(smoothCamPos);
     camera.lookAt(smoothLookAt);
   } catch {
@@ -1490,110 +1575,98 @@ export function initAboutExperience(opts: AboutSceneOptions): AboutSceneControll
     const viewRect = terrainCanvas.getBoundingClientRect();
     const viewW = Math.max(1, viewRect.width);
     const viewH = Math.max(1, viewRect.height);
+    const compactLayout = window.innerWidth < 1024;
+    const isDark = document.documentElement.classList.contains('dark');
     const pacedProg = applyPlateauPacing(currentProgress, stopsCount);
     const entryEase = prefersReducedMotion ? 1 : smoothstep01(currentEntry);
 
     if (renderer && scene && camera && curve) {
       renderer.clear();
 
-      const railFrac = 0.08 + entryEase * 0.08 + pacedProg * 0.82;
-      if (coreGeo && totalCoreIndices) {
-        coreGeo.setDrawRange(0, Math.max(24, Math.floor(railFrac * totalCoreIndices)));
-      }
-      if (glowGeo && totalGlowIndices) {
-        glowGeo.setDrawRange(0, Math.max(24, Math.floor(railFrac * totalGlowIndices)));
+      // Master scroll-driven trail reveal + gentle fade near final handoff into Experience
+      const trailReveal = clamp01(0.16 + entryEase * 0.08 + pacedProg * 0.76);
+      const exitFade = pacedProg > 0.93 ? 1 - ((pacedProg - 0.93) / 0.07) * 0.42 : 1;
+
+      if (terrainMat) {
+        terrainMat.uniforms.uTime.value = elapsedTime;
+        terrainMat.uniforms.uExitFade.value = exitFade;
       }
 
-      // Camera flies along spline starting slightly further back before Stage 01 holds
-      const entryOffset = (1 - entryEase) * -0.025;
-      const camT = clamp01(lerp(0.01, 0.84, pacedProg) + entryOffset);
-      const lookT = clamp01(camT + 0.115);
+      [trailCoreMat, trailGlowMat, subTrailLeftMat, subTrailRightMat].forEach((m) => {
+        if (!m) return;
+        m.uniforms.uTime.value = elapsedTime;
+        m.uniforms.uReveal.value = trailReveal;
+        m.uniforms.uExitFade.value = exitFade;
+      });
+
+      // Physical 3D camera rail using getPointAt() and getTangentAt() smoothed look-ahead
+      const entryOffset = (1 - entryEase) * -0.022;
+      const camT = clamp01(lerp(0.015, 0.865, pacedProg) + entryOffset);
+      const lookT = clamp01(camT + 0.085);
       curve.getPointAt(camT, camTargetPos);
+      curve.getTangentAt(camT, tempTangent).normalize();
       curve.getPointAt(lookT, camTargetLook);
 
-      const lateralSway = Math.cos(pacedProg * Math.PI * 1.8) * 1.05;
-      camTargetPos.x += lateralSway + pointer.tiltX * 0.42;
-      camTargetPos.y += 2.15 + Math.sin(pacedProg * Math.PI) * 0.45 - pointer.tiltY * 0.2;
-      camTargetPos.z += 5.1 + (1 - entryEase) * 2.4;
+      // Gentle framing offsets keeping camera comfortably above rolling hills with zero harsh banking
+      const baseCamY = Math.max(camTargetPos.y + 2.45, terrainHeight(camTargetPos.x, camTargetPos.z) + 1.85);
+      camTargetPos.x += Math.sin(pacedProg * Math.PI * 1.4) * 0.35 + pointer.tiltX * 0.42;
+      camTargetPos.y = baseCamY + Math.sin(pacedProg * Math.PI * 0.85) * 0.25 - pointer.tiltY * 0.18;
+      camTargetPos.z += 4.9 + (1 - entryEase) * 2.2;
 
-      camTargetLook.y += 0.3 - pointer.tiltY * 0.12;
-      camTargetLook.x += pointer.tiltX * 0.18;
+      camTargetLook.y = Math.max(camTargetLook.y + 0.55, terrainHeight(camTargetLook.x, camTargetLook.z) + 0.65) - pointer.tiltY * 0.10;
+      camTargetLook.x += pointer.tiltX * 0.22;
 
-      const camAlpha = prefersReducedMotion ? 1 : dampAlpha(8.5, dt);
+      // Subtle cinematic FOV zoom during travel transitions between chapters
+      const segPhase = (pacedProg * Math.max(1, stopsCount - 1)) % 1;
+      const transitPulse = Math.sin(segPhase * Math.PI);
+      const targetFov = baseFovDesktop - transitPulse * 3.2;
+      if (Math.abs(camera.fov - targetFov) > 0.02) {
+        camera.fov = lerp(camera.fov, targetFov, prefersReducedMotion ? 1 : dampAlpha(6.5, dt));
+        camera.updateProjectionMatrix();
+      }
+
+      // Smooth quaternion orientation damping & stabilized horizon
+      const camAlpha = prefersReducedMotion ? 1 : dampAlpha(7.2, dt);
       smoothCamPos.lerp(camTargetPos, camAlpha);
       smoothLookAt.lerp(camTargetLook, camAlpha);
 
+      camera.up.set(0, 1, 0);
       camera.position.copy(smoothCamPos);
-      camera.lookAt(smoothLookAt);
+      lookMatrix.lookAt(smoothCamPos, smoothLookAt, upVec);
+      targetQuat.setFromRotationMatrix(lookMatrix);
+      camera.quaternion.slerp(targetQuat, camAlpha);
 
-      if (heroPacketGroup) {
-        const leadPacketT = clamp01(camT + 0.065);
-        curve.getPointAt(leadPacketT, tempVec);
-        curve.getTangentAt(leadPacketT, tempTangent);
-        heroPacketGroup.position.copy(tempVec);
-        heroPacketGroup.quaternion.setFromUnitVectors(zAxis, tempTangent.normalize());
+      // Move luminous signal particles gently forward along the continuous curve
+      if (trailPartAttr && trailPartSeeds.length > 0 && trailPartMat) {
+        const arr = trailPartAttr.array as Float32Array;
+        for (let i = 0; i < trailPartSeeds.length; i++) {
+          const u = (trailPartSeeds[i] + elapsedTime * 0.055) % 0.96;
+          curve.getPointAt(u, tempVec);
+          arr[i * 3] = tempVec.x;
+          arr[i * 3 + 1] = tempVec.y + 0.04;
+          arr[i * 3 + 2] = tempVec.z;
+        }
+        trailPartAttr.needsUpdate = true;
+        trailPartMat.opacity = (isDark ? 0.88 : 0.72) * exitFade;
       }
 
-      for (let i = 0; i < ambientPackets.length; i++) {
-        const pkt = ambientPackets[i];
-        const rawT = pkt.offset + elapsedTime * pkt.speed * pkt.dir + pacedProg * 0.15;
-        const t = ((rawT % 1) + 1) % 1;
-        pkt.pathCurve.getPointAt(t, tempVec);
-        pkt.pathCurve.getTangentAt(t, tempTangent);
-        pkt.mesh.position.copy(tempVec);
-        pkt.halo.position.copy(tempVec);
-        pkt.mesh.quaternion.setFromUnitVectors(zAxis, tempTangent.normalize());
-      }
-
-      const rAlpha = dampAlpha(10, dt);
-      routers.forEach((rt, idx) => {
-        const isCurrent = idx === activeChapter;
-        const isReached = pacedProg >= idx / Math.max(1, stopsCount - 1) - 0.05;
-
-        if (!prefersReducedMotion) {
-          rt.innerRing.rotation.z = elapsedTime * 0.42 + idx;
-          rt.outerRing.rotation.z = -elapsedTime * 0.26 - idx;
-        }
-
-        const targetScale = isCurrent ? 1.22 : isReached ? 1.0 : 0.84;
-        rt.group.scale.lerp(tempVec.set(targetScale, targetScale, targetScale), rAlpha);
-
-        (rt.innerRing.material as THREE.MeshBasicMaterial).opacity = isCurrent ? 0.96 : isReached ? 0.56 : 0.24;
-        (rt.outerRing.material as THREE.MeshBasicMaterial).opacity = isCurrent ? 0.5 : isReached ? 0.26 : 0.12;
-        (rt.coreNode.material as THREE.MeshBasicMaterial).opacity = isCurrent ? 1.0 : isReached ? 0.82 : 0.36;
-        (rt.haloSprite.material as THREE.SpriteMaterial).opacity = isCurrent ? 0.78 : isReached ? 0.42 : 0.16;
-        (rt.beaconMesh.material as THREE.MeshBasicMaterial).opacity = isCurrent ? 0.26 : isReached ? 0.12 : 0.04;
-
-        // Upcoming router pill hidden during settled plateau or before About Me completes entry
-        const labelEl = waypointLabelEls[idx];
-        if (labelEl) {
-          const stepSpan = Math.max(1, stopsCount - 1);
-          const dNext = (pacedProg - idx / stepSpan) * stepSpan;
-          const dActive = (pacedProg - activeChapter / stepSpan) * stepSpan;
-          if (!isPinned || entryEase < 0.85 || idx !== activeChapter + 1 || dNext > -0.52 || Math.abs(dActive) < 0.24) {
-            labelEl.style.opacity = '0';
-          } else {
-            tempVec.copy(rt.worldPos).add(new THREE.Vector3(0, 2.35, 0)).project(camera!);
-            const sx = (tempVec.x * 0.5 + 0.5) * viewW;
-            const sy = (-tempVec.y * 0.5 + 0.5) * viewH;
-            const inFront = tempVec.z < 1 && tempVec.z > -1;
-            const distCam = camera!.position.distanceTo(rt.worldPos);
-            const onScreen = sx > 56 && sx < viewW - 56 && sy > 76 && sy < viewH * 0.56;
-            const visible = inFront && onScreen && distCam >= 14 && distCam <= 58;
-            labelEl.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -50%)`;
-            labelEl.style.opacity = visible ? '0.68' : '0';
-          }
-        }
+      // Update 3D Milestone Objects in Ch 02..05
+      milestones?.update({
+        time: elapsedTime,
+        pacedProg,
+        compactLayout,
+        cameraQuat: camera.quaternion,
+        isDark,
       });
 
       renderer.render(scene, camera);
 
-      // Pass 2: 3D Shader Halftone Portrait (Synchronized Scatter -> Assembly -> Hold -> Dispersal)
+      // Pass 2: Interactive 3D Shader Halftone Portrait (Chapter 01 hold -> Particle Dispersal on scroll)
       if (portraitScene && portraitCam && portraitMat && portraitPoints) {
         const stepSize = 1 / Math.max(1, stopsCount - 1);
         const d0 = pacedProg / stepSize;
         const scatter = 1 - entryEase;
-        const disperse = smoothstep01((d0 - 0.04) / 0.40);
+        const disperse = smoothstep01((d0 - 0.04) / 0.42);
 
         if (isPinned && disperse < 0.99 && currentEntry > 0.02) {
           stepPortraitRepulsion(dt, pacedProg, viewW, viewH);
@@ -1618,9 +1691,6 @@ export function initAboutExperience(opts: AboutSceneOptions): AboutSceneControll
       }
     } else {
       drawNetwork2DFallback(pacedProg, elapsedTime);
-      waypointLabelEls.forEach((el) => {
-        el.style.opacity = '0';
-      });
     }
 
     updateStageTransforms(pacedProg);
@@ -1712,20 +1782,27 @@ export function initAboutExperience(opts: AboutSceneOptions): AboutSceneControll
     const h = Math.max(1, rect.height);
     if (renderer && camera) {
       const vw = window.innerWidth;
-      const dpr = Math.min(window.devicePixelRatio || 1, vw < 768 ? 1.85 : 2.0);
+      const isCompactNow = vw < 768;
+      const isMobileNow = vw < 640;
+      const dprNow = Math.min(window.devicePixelRatio || 1, isCompactNow ? 1.85 : 2.0);
       const aspect = Math.max(0.4, w / h);
-      camera.fov = vw < 640 ? 54 : vw < 768 ? 50 : 48;
+      baseFovDesktop = isMobileNow ? 54 : isCompactNow ? 52 : 50;
+      camera.fov = baseFovDesktop;
       camera.aspect = aspect;
       camera.updateProjectionMatrix();
+
+      if (terrainMat) {
+        terrainMat.uniforms.uPointSize.value = (isCompactNow ? 2.8 : 2.35) * dprNow;
+      }
 
       if (portraitCam && portraitMat) {
         portraitCam.aspect = aspect;
         portraitCam.updateProjectionMatrix();
         const cfg = computePortraitAnchor(vw, window.innerHeight);
-        portraitMat.uniforms.uPointSize.value = cfg.ptSize * dpr;
+        portraitMat.uniforms.uPointSize.value = cfg.ptSize * dprNow;
       }
 
-      renderer.setPixelRatio(dpr);
+      renderer.setPixelRatio(dprNow);
       renderer.setSize(w, h, false);
     }
     renderFrame(1 / 60);
@@ -1786,16 +1863,21 @@ export function initAboutExperience(opts: AboutSceneOptions): AboutSceneControll
 
       portraitGeo?.dispose();
       portraitMat?.dispose();
-      netGeo?.dispose();
-      netMat?.dispose();
-      gridGeo?.dispose();
-      gridMat?.dispose();
+      terrainGeo?.dispose();
+      terrainMat?.dispose();
+      wireGeo?.dispose();
+      wireMat?.dispose();
+      dustGeo?.dispose();
+      dustMat?.dispose();
+      trailPartGeo?.dispose();
+      trailPartMat?.dispose();
       dotTexture?.dispose();
       haloTexture?.dispose();
-      coreGeo?.dispose();
-      glowGeo?.dispose();
-      coreMat?.dispose();
-      glowMat?.dispose();
+      trailCoreMat?.dispose();
+      trailGlowMat?.dispose();
+      subTrailLeftMat?.dispose();
+      subTrailRightMat?.dispose();
+      milestones?.dispose();
       disposableExtras.forEach((d) => d.dispose());
       renderer?.dispose();
     },
