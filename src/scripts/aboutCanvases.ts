@@ -152,7 +152,7 @@ function samplePortraitFromImage(img: HTMLImageElement, viewW: number): Portrait
   const natH = Math.max(1, img.naturalHeight);
   const isMobile = viewW < 640;
   const isTablet = viewW >= 640 && viewW < 1024;
-  const sampleW = isMobile ? 240 : isTablet ? 260 : 340;
+  const sampleW = isMobile ? 320 : isTablet ? 360 : 460;
   const sampleH = Math.max(64, Math.round((sampleW * natH) / natW));
 
   const off = document.createElement('canvas');
@@ -332,8 +332,8 @@ function samplePortraitFromImage(img: HTMLImageElement, viewW: number): Portrait
     lumMap[i] = (0.299 * rgba[p] + 0.587 * rgba[p + 1] + 0.114 * rgba[p + 2]) / 255;
   }
 
-  // 3) High-definition halftone grid preserving true aspect ratio & natural tonal dynamic range
-  const gridCols = isMobile ? 148 : isTablet ? 148 : 178;
+  // 3) High-definition halftone grid preserving true aspect ratio & deep tonal contrast
+  const gridCols = isMobile ? 162 : isTablet ? 204 : 244;
   const gridRows = Math.max(48, Math.round((gridCols * cropH) / cropW));
   const maxDim = Math.max(cropW, cropH);
   const normSpanW = (cropW / maxDim) * 1.48;
@@ -375,14 +375,15 @@ function samplePortraitFromImage(img: HTMLImageElement, viewW: number): Portrait
         }
       }
       const blurLum = cntLum > 0 ? sumLum / cntLum : rawLum;
-      const clarifiedLum = clamp01(rawLum + (rawLum - blurLum) * 0.55);
+      // Stronger local unsharp clarity brings out eyes behind tinted lenses, eyebrows, beard & hair curls
+      const clarifiedLum = clamp01(rawLum + (rawLum - blurLum) * 0.92);
 
-      // Natural tonal balance: crisp dark shirt/frames + clear hair sheen, eyes & facial midtones
+      // Rich photographic S-curve: deeper shadows without crushing highlights
       const sCurve =
         clarifiedLum < 0.5
-          ? 0.5 * Math.pow(clarifiedLum * 2, 0.94)
-          : 1 - 0.5 * Math.pow((1 - clarifiedLum) * 2, 1.06);
-      const dotLum = clamp01(0.06 + sCurve * 0.94);
+          ? 0.5 * Math.pow(clarifiedLum * 2, 1.28)
+          : 1 - 0.5 * Math.pow((1 - clarifiedLum) * 2, 1.28);
+      const dotLum = clamp01(0.02 + sCurve * 0.98);
 
       // Outer silhouette detection ONLY (face interior stays neutral white/grey)
       let bgNeighbors = 0;
@@ -545,20 +546,20 @@ const PORTRAIT_VERT = /* glsl */ `
 
     float fadeIn = clamp(1.0 - uEntryScatter * 0.72, 0.0, 1.0);
     float fadeOut = clamp(1.0 - uDisperse * 1.08, 0.0, 1.0);
-    // Keep opacity balanced so hair curls & eyes stay readable in Dark Mode and highlights stay sculpted in Light Mode
-    float toneVis = mix(0.46 + (1.0 - lum) * 0.54, 0.76 + lum * 0.24, uDarkMode);
+    // Rich Light Mode ink depth vs high-contrast Dark Mode facial highlights & hair definition
+    float toneVis = mix(0.28 + pow(1.0 - lum, 0.88) * 0.72, 0.62 + pow(lum, 0.82) * 0.38, uDarkMode);
     vAlpha = aBaseAlpha * toneVis * fadeIn * fadeOut * (isHalo > 0.5 ? (0.65 + 0.35 * sin(uTime * 1.8 + phase)) : 1.0);
 
     float depthScale = 3.3 / max(0.8, -mvPos.z);
-    // Halftone dot sizing: Dark Mode highlights are larger bright dots; Light Mode shadows are crisp ink dots
+    // Finer, sharper halftone dot variation matching high-definition grid pitch
     float halftoneFactor = mix(
-      0.50 + (1.0 - lum) * 0.52,
-      0.52 + lum * 0.66,
+      0.34 + pow(1.0 - lum, 1.06) * 0.76,
+      0.32 + pow(lum, 1.02) * 0.82,
       uDarkMode
     );
-    float sz = uPointSize * (halftoneFactor + vRepelGlow * 0.32 + rim * 0.14) * depthScale * uPortraitScale;
+    float sz = uPointSize * (halftoneFactor + vRepelGlow * 0.30 + rim * 0.14) * depthScale * uPortraitScale;
     if (isHalo > 0.5) sz *= 1.15;
-    gl_PointSize = clamp(sz, 1.1, 18.0);
+    gl_PointSize = clamp(sz, 1.05, 16.0);
   }
 `;
 
@@ -582,11 +583,11 @@ const PORTRAIT_FRAG = /* glsl */ `
     // Crisp anti-aliased halftone circle on face, soft radial glow on sparse outer halo
     float dotMask = vIsHalo > 0.5
       ? smoothstep(0.5, 0.08, d)
-      : smoothstep(0.5, 0.34, d);
+      : smoothstep(0.48, 0.24, d);
 
-    // True neutral grey/white tonal scale for dark hair/shirt contrast + natural facial highlights
-    vec3 darkBody = mix(vec3(0.20, 0.23, 0.30), vec3(1.0, 1.0, 1.0), pow(vLum, 0.86));
-    vec3 lightBody = mix(vec3(0.05, 0.08, 0.13), vec3(0.46, 0.53, 0.63), vLum);
+    // High-contrast photographic grayscale: Dark mode deep slate-charcoal -> bright white; Light mode deep ink -> cool slate
+    vec3 darkBody = mix(vec3(0.11, 0.14, 0.20), vec3(1.0, 1.0, 1.0), pow(vLum, 0.94));
+    vec3 lightBody = mix(vec3(0.015, 0.025, 0.055), vec3(0.32, 0.39, 0.49), pow(vLum, 0.92));
     vec3 baseCol = mix(lightBody, darkBody, uDarkMode);
 
     // Restrict cyan (#2EA8E0) rim lighting strictly to the outer foreground silhouette
@@ -730,7 +731,7 @@ export function initAboutExperience(opts: AboutSceneOptions): AboutSceneControll
         y: -0.02,
         z: 0,
         scale: viewW >= 1280 ? 1.06 : 0.92,
-        ptSize: viewW >= 1280 ? 3.05 : 2.75,
+        ptSize: viewW >= 1280 ? 2.55 : 2.30,
       };
     }
     if (isTabletPortrait) {
@@ -739,7 +740,7 @@ export function initAboutExperience(opts: AboutSceneOptions): AboutSceneControll
         y: 0.40,
         z: 0,
         scale: 0.78,
-        ptSize: 2.70,
+        ptSize: 2.25,
       };
     }
     // Mobile portrait (< 640px): cleanly side-by-side on the TOP RIGHT opposite "Hello! About me." (left)
@@ -753,7 +754,7 @@ export function initAboutExperience(opts: AboutSceneOptions): AboutSceneControll
       y: yBias,
       z: 0,
       scale: desiredScale,
-      ptSize: viewW < 380 ? 2.48 : 2.72,
+      ptSize: viewW < 380 ? 2.28 : 2.48,
     };
   };
 
@@ -767,7 +768,7 @@ export function initAboutExperience(opts: AboutSceneOptions): AboutSceneControll
       antialias: true,
       powerPreference: 'high-performance',
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isCompact ? 1.35 : 1.75));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isCompact ? 1.85 : 2.0));
     renderer.setClearColor(0x000000, 0);
     renderer.autoClear = false;
 
@@ -1088,7 +1089,7 @@ export function initAboutExperience(opts: AboutSceneOptions): AboutSceneControll
         uTilt: { value: new THREE.Vector2(0, 0) },
         uAnchor: { value: portraitAnchor },
         uPortraitScale: { value: anchorCfg.scale },
-        uPointSize: { value: anchorCfg.ptSize * Math.min(window.devicePixelRatio || 1, isCompact ? 1.35 : 1.75) },
+        uPointSize: { value: anchorCfg.ptSize * Math.min(window.devicePixelRatio || 1, isCompact ? 1.85 : 2.0) },
         uDarkMode: { value: document.documentElement.classList.contains('dark') ? 1 : 0 },
         uCyanAccent: { value: new THREE.Color('#2EA8E0') },
       },
@@ -1711,7 +1712,7 @@ export function initAboutExperience(opts: AboutSceneOptions): AboutSceneControll
     const h = Math.max(1, rect.height);
     if (renderer && camera) {
       const vw = window.innerWidth;
-      const dpr = Math.min(window.devicePixelRatio || 1, vw < 768 ? 1.35 : 1.75);
+      const dpr = Math.min(window.devicePixelRatio || 1, vw < 768 ? 1.85 : 2.0);
       const aspect = Math.max(0.4, w / h);
       camera.fov = vw < 640 ? 54 : vw < 768 ? 50 : 48;
       camera.aspect = aspect;

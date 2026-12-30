@@ -406,32 +406,48 @@ const workshops = [
 
     <!-- Bottom Sticky Stage Stepper (01 / 05 .. 05 / 05) -->
     <div class="journey-bottom-bar relative z-20 hidden border-t border-slate-200/70 bg-[#F8FAFC]/88 py-2.5 backdrop-blur-md sm:py-3.5 dark:border-slate-800/75 dark:bg-[#080B10]/85">
-      <div class="wrap grid grid-cols-[auto_1fr_auto] items-center gap-1 px-2.5 sm:gap-4 sm:px-4">
-        <p id="journey-stage-counter" class="font-mono text-[10px] font-bold tabular-nums tracking-wider text-[#0F172A] min-[360px]:text-[11px] sm:text-xs dark:text-[#F8FAFC]">
+      <div class="wrap grid grid-cols-[auto_1fr_auto] items-center gap-1.5 px-2.5 sm:gap-4 sm:px-4">
+        <p id="journey-stage-counter" class="inline-flex h-5 items-center font-mono text-[10px] font-bold tabular-nums leading-none tracking-wider text-[#0F172A] min-[360px]:text-[11px] sm:text-xs dark:text-[#F8FAFC]">
           <span class="journey-accent-text" data-journey-num>01</span>
           <span class="text-slate-400 dark:text-slate-500">/05</span>
         </p>
 
-        <nav aria-label="About and 3D network journey stages" class="relative mx-auto flex w-full max-w-2xl items-center justify-between px-0.5 sm:px-2">
-          <div aria-hidden="true" class="absolute left-3 right-3 top-2 h-px bg-slate-300 sm:left-6 sm:right-6 sm:top-2.5 dark:bg-slate-700/80">
+        <nav aria-label="About and 3D network journey stages" class="relative mx-auto grid w-full max-w-2xl grid-cols-5 items-start">
+          <!-- Axis-locked progress track spanning exact center of col 1 (10%) to exact center of col 5 (90%) -->
+          <div aria-hidden="true" class="pointer-events-none absolute left-[10%] right-[10%] top-[10px] h-[1.5px] -translate-y-1/2 bg-slate-300 dark:bg-slate-700/80">
             <div id="journey-stepper-fill" class="h-full w-full origin-left transition-transform duration-150" style="transform: scaleX(0);"></div>
           </div>
 
           {
-            stages.map((st) => (
-              <button
-                type="button"
-                data-journey-jump={st.index}
-                aria-label={`Stage ${st.num}: ${st.label}`}
-                aria-current={st.index === 0 ? 'step' : 'false'}
-                class="journey-step-node group relative z-10 flex cursor-pointer flex-col items-center gap-1 rounded-lg px-0.5 py-0.5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] min-[360px]:px-1 sm:gap-1.5 sm:px-1.5 dark:focus-visible:ring-[#38BDF8]"
-              >
-                <span class="journey-node-dot h-2.5 w-2.5 rounded-full border border-slate-400 bg-[#F8FAFC] transition-all duration-200 dark:border-slate-600 dark:bg-[#080B10]"></span>
-                <span class="font-mono text-[8.5px] font-semibold tracking-tight text-slate-500 transition-colors group-hover:text-[#0F172A] min-[360px]:text-[9px] sm:text-[10px] dark:text-slate-400 dark:group-hover:text-[#F8FAFC]">
-                  {st.shortLabel}
-                </span>
-              </button>
-            ))
+            stages.map((st) => {
+              const compactLabel =
+                st.index === 0
+                  ? 'About'
+                  : st.index === 2
+                    ? 'Edu'
+                    : st.index === 3
+                      ? 'Certs'
+                      : st.index === 4
+                        ? 'Labs'
+                        : st.shortLabel;
+              return (
+                <button
+                  type="button"
+                  data-journey-jump={st.index}
+                  aria-label={`Stage ${st.num}: ${st.label}`}
+                  aria-current={st.index === 0 ? 'step' : 'false'}
+                  class="journey-step-node group relative z-10 grid w-full cursor-pointer grid-rows-[20px_auto] justify-items-center rounded-lg py-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:focus-visible:ring-[#38BDF8]"
+                >
+                  <span class="flex h-5 w-5 items-center justify-center">
+                    <span class="journey-node-dot h-2.5 w-2.5 rounded-full border border-slate-400 bg-[#F8FAFC] transition-[transform,background-color,border-color,box-shadow] duration-200 dark:border-slate-600 dark:bg-[#080B10]"></span>
+                  </span>
+                  <span class="mt-1 whitespace-nowrap font-mono text-[8.5px] font-semibold leading-none tracking-tight text-slate-500 transition-colors group-hover:text-[#0F172A] min-[360px]:text-[9px] sm:mt-1.5 sm:text-[10px] dark:text-slate-400 dark:group-hover:text-[#F8FAFC]">
+                    <span class="sm:hidden">{compactLabel}</span>
+                    <span class="hidden sm:inline">{st.shortLabel}</span>
+                  </span>
+                </button>
+              );
+            })
           }
         </nav>
 
@@ -439,7 +455,7 @@ const workshops = [
           id="journey-scroll-next"
           type="button"
           aria-label="Scroll to next stage"
-          class="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-full px-2 py-1 font-mono text-xs font-semibold text-[#334155] transition-opacity duration-200 hover:text-[#2563EB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] sm:gap-1.5 sm:px-3 dark:text-slate-300 dark:hover:text-[#38BDF8] dark:focus-visible:ring-[#38BDF8]"
+          class="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-full px-1.5 py-1 font-mono text-xs font-semibold leading-none text-[#334155] transition-opacity duration-200 hover:text-[#2563EB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2563EB] sm:gap-1.5 sm:px-3 dark:text-slate-300 dark:hover:text-[#38BDF8] dark:focus-visible:ring-[#38BDF8]"
         >
           <span class="hidden sm:inline">Scroll</span>
           <span aria-hidden="true">&darr;</span>
@@ -473,11 +489,11 @@ const workshops = [
     box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.24);
   }
 
-  .journey-step-node.is-active span:last-child {
+  .journey-step-node.is-active > span:last-child {
     color: #1d4ed8;
   }
 
-  :global(.dark) .journey-step-node.is-active span:last-child {
+  :global(.dark) .journey-step-node.is-active > span:last-child {
     color: #38bdf8;
   }
 
@@ -645,6 +661,7 @@ const workshops = [
     const total = panels.length; // 5 stages: About me -> Skills -> Education -> Certificates -> Workshops
     let currentStage = 0;
     let entryTrigger: ScrollTrigger | null = null;
+    let barVisibilityTrigger: ScrollTrigger | null = null;
     let journeyTrigger: ScrollTrigger | null = null;
 
     const portraitSrc = aboutEl.dataset.portraitSrc || '';
@@ -708,7 +725,8 @@ const workshops = [
       const topY = rect.top + window.scrollY;
       const scrollable = Math.max(0, aboutEl.offsetHeight - window.innerHeight);
       const ratio = Math.max(0, Math.min(1, idx / Math.max(1, total - 1)));
-      return topY + ratio * scrollable;
+      const target = topY + ratio * scrollable;
+      return idx === 0 ? target + 2 : target;
     };
 
     const scrollToStage = (idx: number, immediate = false) => {
@@ -746,6 +764,10 @@ const workshops = [
         entryTrigger.kill();
         entryTrigger = null;
       }
+      if (barVisibilityTrigger) {
+        barVisibilityTrigger.kill();
+        barVisibilityTrigger = null;
+      }
       if (journeyTrigger) {
         journeyTrigger.kill();
         journeyTrigger = null;
@@ -775,15 +797,25 @@ const workshops = [
         },
       });
 
+      // Hide bottom-right Ping FAB slightly early as sticky stepper settles so controls never overlap
+      barVisibilityTrigger = ScrollTrigger.create({
+        trigger: aboutEl,
+        start: 'top 28px',
+        end: 'bottom 85%',
+        onToggle: (self) => {
+          document.documentElement.classList.toggle('journey-bar-active', self.isActive);
+        },
+        onRefresh: (self) => {
+          document.documentElement.classList.toggle('journey-bar-active', self.isActive);
+        },
+      });
+
       // Unified 5-Stage Pinned Journey Trigger: About me -> Skills -> Education -> Certificates -> Workshops
       journeyTrigger = ScrollTrigger.create({
         trigger: aboutEl,
         start: 'top top',
         end: 'bottom bottom',
         scrub: 0.35,
-        onToggle: (self) => {
-          document.documentElement.classList.toggle('journey-bar-active', self.isActive);
-        },
         snap: {
           snapTo: 1 / (total - 1),
           duration: { min: 0.22, max: 0.48 },
@@ -872,6 +904,7 @@ const workshops = [
       () => {
         document.documentElement.classList.remove('journey-bar-active');
         if (entryTrigger) entryTrigger.kill();
+        if (barVisibilityTrigger) barVisibilityTrigger.kill();
         if (journeyTrigger) journeyTrigger.kill();
         sceneCtrl.destroy();
         window.removeEventListener('resize', onResize);
