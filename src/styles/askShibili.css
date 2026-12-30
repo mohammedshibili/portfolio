@@ -1,0 +1,442 @@
+/* ============================================================================
+   ASK SHIBILI! — LIQUID GLASS WORKSPACE, AURORA & INTERACTIVE REFLECTIONS
+   Integrates automatically with Light, Dark, and Ambient website modes.
+   ============================================================================ */
+
+/* Floating Liquid Glass Launcher (56px circle + subtle background generating halo + unread indicator) */
+.ask-glass-launcher {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 14px 36px -10px rgba(15, 23, 42, 0.2),
+    0 4px 12px rgba(37, 99, 235, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 0 0 1px rgba(37, 99, 235, 0.12);
+  backdrop-filter: blur(22px) saturate(155%);
+  -webkit-backdrop-filter: blur(22px) saturate(155%);
+}
+
+.dark .ask-glass-launcher {
+  background: rgba(12, 19, 34, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 16px 40px -10px rgba(2, 6, 23, 0.72),
+    0 0 24px -6px rgba(56, 189, 248, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.ask-glass-launcher.is-bg-generating::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 9999px;
+  padding: 2px;
+  background: conic-gradient(from 0deg, transparent 0%, rgba(37, 99, 235, 0.75) 35%, transparent 72%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: ask-launcher-orbit 2.2s linear infinite;
+  pointer-events: none;
+}
+
+.dark .ask-glass-launcher.is-bg-generating::before {
+  background: conic-gradient(from 0deg, transparent 0%, rgba(56, 189, 248, 0.88) 35%, transparent 72%);
+}
+
+@keyframes ask-launcher-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ask-unread-dot {
+  box-shadow: 0 0 0 2px #ffffff, 0 0 10px rgba(37, 99, 235, 0.65);
+}
+
+.dark .ask-unread-dot {
+  box-shadow: 0 0 0 2px #0a101c, 0 0 12px rgba(56, 189, 248, 0.85);
+}
+
+/* Primary Liquid Glass Workspace Panel */
+.ask-glass-panel {
+  --ask-bg: rgba(255, 255, 255, 0.78);
+  --ask-surface: rgba(255, 255, 255, 0.58);
+  --ask-surface-strong: rgba(255, 255, 255, 0.84);
+  --ask-border: rgba(255, 255, 255, 0.8);
+  --ask-hairline: rgba(15, 23, 42, 0.08);
+  --ask-fg: #0f172a;
+  --ask-muted: #475569;
+  --ask-accent: #2563eb;
+  --ask-refl-rgb: 255, 255, 255;
+  background: var(--ask-bg);
+  color: var(--ask-fg);
+  border: 1px solid var(--ask-border);
+  box-shadow:
+    0 28px 72px -18px rgba(15, 23, 42, 0.22),
+    0 6px 24px -6px rgba(37, 99, 235, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    inset 0 0 0 1px var(--ask-hairline);
+  backdrop-filter: blur(28px) saturate(155%);
+  -webkit-backdrop-filter: blur(28px) saturate(155%);
+}
+
+.dark .ask-glass-panel {
+  --ask-bg: rgba(10, 16, 28, 0.82);
+  --ask-surface: rgba(255, 255, 255, 0.055);
+  --ask-surface-strong: rgba(20, 29, 48, 0.78);
+  --ask-border: rgba(255, 255, 255, 0.12);
+  --ask-hairline: rgba(255, 255, 255, 0.07);
+  --ask-fg: #f8fafc;
+  --ask-muted: #a5b4c8;
+  --ask-accent: #38bdf8;
+  --ask-refl-rgb: 186, 230, 253;
+  box-shadow:
+    0 32px 84px -18px rgba(2, 6, 23, 0.78),
+    0 0 42px -14px rgba(56, 189, 248, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 0 0 1px var(--ask-hairline);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .ask-glass-panel,
+  .ask-glass-launcher {
+    background: rgba(248, 250, 252, 0.96);
+  }
+  .dark .ask-glass-panel,
+  .dark .ask-glass-launcher {
+    background: rgba(10, 16, 28, 0.96);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .ask-glass-panel,
+  .ask-glass-launcher {
+    background: rgba(255, 255, 255, 0.96) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .dark .ask-glass-panel,
+  .dark .ask-glass-launcher {
+    background: rgba(10, 16, 28, 0.96) !important;
+  }
+}
+
+/* Mobile panel remains near full-bleed 100dvh */
+@media (max-width: 639px) {
+  .ask-glass-panel {
+    border-width: 0;
+    border-radius: 0;
+  }
+}
+
+/* Animated Multi-Depth Atmospheric Aurora (pauses automatically when closed or tab hidden) */
+.ask-aurora-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+  transition: opacity 0.6s ease;
+}
+
+#ask-shibili-panel[data-conversation-active='true'] .ask-aurora-layer {
+  opacity: 0.48;
+}
+
+.ask-aurora-blob {
+  position: absolute;
+  border-radius: 9999px;
+  will-change: transform, opacity;
+  filter: blur(44px);
+}
+
+.ask-aurora-blob--1 {
+  top: -16%;
+  left: -12%;
+  width: 78%;
+  height: 52%;
+  background: radial-gradient(circle, rgba(147, 197, 253, 0.56), rgba(186, 230, 253, 0.28) 55%, transparent 78%);
+  animation: ask-aurora-1 22s ease-in-out infinite alternate;
+}
+
+.ask-aurora-blob--2 {
+  top: -8%;
+  right: -18%;
+  width: 68%;
+  height: 48%;
+  background: radial-gradient(circle, rgba(196, 181, 253, 0.34), rgba(186, 230, 253, 0.22) 55%, transparent 78%);
+  animation: ask-aurora-2 29s ease-in-out infinite alternate;
+}
+
+.ask-aurora-blob--3 {
+  bottom: 12%;
+  left: 14%;
+  width: 74%;
+  height: 46%;
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.14), rgba(147, 197, 253, 0.16) 58%, transparent 78%);
+  animation: ask-aurora-3 25s ease-in-out infinite alternate;
+}
+
+.dark .ask-aurora-blob--1 {
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.34), rgba(6, 182, 212, 0.16) 55%, transparent 78%);
+}
+
+.dark .ask-aurora-blob--2 {
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.26), rgba(56, 189, 248, 0.14) 55%, transparent 78%);
+}
+
+.dark .ask-aurora-blob--3 {
+  background: radial-gradient(circle, rgba(6, 182, 212, 0.20), rgba(37, 99, 235, 0.12) 55%, transparent 78%);
+}
+
+@keyframes ask-aurora-1 {
+  0% {
+    transform: translate3d(-4%, -2%, 0) scale(1);
+    opacity: 0.78;
+  }
+  100% {
+    transform: translate3d(10%, 8%, 0) scale(1.12);
+    opacity: 0.96;
+  }
+}
+
+@keyframes ask-aurora-2 {
+  0% {
+    transform: translate3d(4%, -4%, 0) scale(1.06);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(-11%, 9%, 0) scale(0.95);
+    opacity: 0.92;
+  }
+}
+
+@keyframes ask-aurora-3 {
+  0% {
+    transform: translate3d(-6%, 5%, 0) scale(0.96);
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(8%, -7%, 0) scale(1.1);
+    opacity: 0.88;
+  }
+}
+
+/* Subtle network dot-matrix pattern + faint fibre curve on Welcome screen */
+.ask-dot-matrix {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.22;
+  background-image: radial-gradient(rgba(37, 99, 235, 0.26) 1px, transparent 1px);
+  background-size: 20px 20px;
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.15) 68%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.15) 68%, transparent 100%);
+}
+
+.dark .ask-dot-matrix {
+  opacity: 0.25;
+  background-image: radial-gradient(rgba(56, 189, 248, 0.28) 1px, transparent 1px);
+}
+
+#ask-shibili-panel[hidden] .ask-aurora-blob,
+#ask-shibili-panel[data-paused='true'] .ask-aurora-blob {
+  animation-play-state: paused !important;
+}
+
+/* Cursor-Responsive Glass Surface Reflections (pointer-fine hover only; never rotates/tilts panel) */
+@layer components {
+  .ask-reflective {
+    position: relative;
+    overflow: hidden;
+    --rx: 50%;
+    --ry: 50%;
+    --ref-alpha: 0;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ask-reflective::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    opacity: var(--ref-alpha);
+    transition: opacity 0.24s ease;
+    background: radial-gradient(
+      210px circle at var(--rx) var(--ry),
+      rgba(255, 255, 255, 0.34),
+      rgba(147, 197, 253, 0.08) 46%,
+      transparent 74%
+    );
+    z-index: 2;
+  }
+
+  .dark .ask-reflective::after {
+    background: radial-gradient(
+      220px circle at var(--rx) var(--ry),
+      rgba(186, 230, 253, 0.14),
+      rgba(56, 189, 248, 0.04) 48%,
+      transparent 74%
+    );
+  }
+}
+
+/* Glass Quick Action Tiles */
+.ask-tile {
+  background: var(--ask-surface);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow:
+    0 2px 10px -4px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.22s ease;
+}
+
+.dark .ask-tile {
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    0 4px 14px -4px rgba(2, 6, 23, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ask-tile:hover {
+    transform: translateY(-2.5px) scale(1.01);
+    border-color: rgba(37, 99, 235, 0.36);
+    background: var(--ask-surface-strong);
+    box-shadow:
+      0 12px 26px -10px rgba(37, 99, 235, 0.18),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+
+  .dark .ask-tile:hover {
+    border-color: rgba(56, 189, 248, 0.38);
+    box-shadow:
+      0 14px 28px -10px rgba(56, 189, 248, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  }
+}
+
+/* User Cobalt-Blue Glass Bubble */
+.ask-user-bubble {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.94), rgba(29, 78, 216, 0.92));
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    0 8px 20px -8px rgba(37, 99, 235, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.dark .ask-user-bubble {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.72), rgba(14, 116, 144, 0.74));
+  border: 1px solid rgba(103, 232, 249, 0.28);
+  box-shadow:
+    0 10px 24px -8px rgba(6, 182, 212, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* Floating Liquid Glass Composer Capsule */
+.ask-composer-capsule {
+  background: rgba(255, 255, 255, 0.76);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  box-shadow:
+    0 8px 24px -10px rgba(15, 23, 42, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.22s ease,
+    background-color 0.2s ease;
+}
+
+.dark .ask-composer-capsule {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow:
+    0 10px 28px -10px rgba(2, 6, 23, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.ask-composer-capsule:focus-within {
+  border-color: rgba(37, 99, 235, 0.58);
+  box-shadow:
+    0 10px 28px -10px rgba(37, 99, 235, 0.22),
+    0 0 0 3px rgba(37, 99, 235, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+
+.dark .ask-composer-capsule:focus-within {
+  border-color: rgba(56, 189, 248, 0.62);
+  box-shadow:
+    0 10px 28px -10px rgba(56, 189, 248, 0.24),
+    0 0 0 3px rgba(56, 189, 248, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+/* Flowing AI Thinking Particle Wave */
+.ask-thinking-wave span {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: #2563eb;
+  animation: ask-wave-dot 1.25s ease-in-out infinite;
+}
+
+.dark .ask-thinking-wave span {
+  background: #38bdf8;
+}
+
+.ask-thinking-wave span:nth-child(2) {
+  animation-delay: 0.18s;
+}
+
+.ask-thinking-wave span:nth-child(3) {
+  animation-delay: 0.36s;
+}
+
+@keyframes ask-wave-dot {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0) scale(0.8);
+    opacity: 0.4;
+  }
+  40% {
+    transform: translateY(-4px) scale(1.15);
+    opacity: 1;
+  }
+}
+
+/* Gentle Message Entrance (never replayed on streaming tokens) */
+@keyframes ask-msg-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ask-msg-enter {
+  animation: ask-msg-enter 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ask-aurora-blob,
+  .ask-glass-launcher.is-bg-generating::before,
+  .ask-thinking-wave span,
+  .ask-msg-enter {
+    animation: none !important;
+  }
+  .ask-tile,
+  .ask-glass-panel,
+  .ask-reflective::after {
+    transition: none !important;
+  }
+}

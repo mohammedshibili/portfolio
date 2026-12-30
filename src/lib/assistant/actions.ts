@@ -60,11 +60,19 @@ export interface AssistantContactCard {
   whatsappUrl: string;
 }
 
+export interface AssistantCvCard {
+  kind: 'cv';
+  title: string;
+  subtitle: string;
+  href: string;
+}
+
 export type AssistantRichCard =
   | AssistantProjectCard
   | AssistantCertCard
   | AssistantResearchCard
-  | AssistantContactCard;
+  | AssistantContactCard
+  | AssistantCvCard;
 
 export const ALLOWLISTED_ACTION_IDS: ReadonlySet<AssistantActionId> = new Set([
   'VIEW_PROJECTS',
@@ -163,7 +171,13 @@ export function resolveRichPayload(opts: {
   }
 
   // CV / Resume query
-  if (/\b(cv|resume|download)\b/.test(q)) {
+  if (/\b(cv|resumes?|downloads?)\b/.test(q)) {
+    richCards.push({
+      kind: 'cv',
+      title: 'Mohammed Shibili Basheer — CV',
+      subtitle: 'Cloud & Network Security Engineer · PDF',
+      href: '/cv.pdf',
+    });
     actionIds.push('DOWNLOAD_CV', 'VIEW_EXPERIENCE', 'CONTACT_SHIBILI');
   }
 

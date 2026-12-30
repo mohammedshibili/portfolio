@@ -81,6 +81,17 @@ export function renderSafeMarkdown(target: HTMLElement, rawMarkdown: string): vo
   let listEl: HTMLUListElement | HTMLOListElement | null = null;
   let listType: 'ul' | 'ol' | null = null;
   let paragraphLines: string[] = [];
+  let tableRows: string[][] = [];
+
+  const isSeparatorRow = (cells: string[]) =>
+    cells.length > 0 && cells.every((c) => /^:?-{2,}:?$/.test(c));
+
+  const parsePipeCells = (line: string) =>
+    line
+      .replace(/^\|/, '')
+      .replace(/\|$/, '')
+      .split('|')
+      .map((c) => c.trim());
 
   const flushParagraph = () => {
     if (paragraphLines.length === 0) return;
@@ -99,13 +110,64 @@ export function renderSafeMarkdown(target: HTMLElement, rawMarkdown: string): vo
     }
   };
 
+  const flushTable = () => {
+    if (tableRows.length === 0) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'my-1.5 overflow-x-auto rounded-xl border border-[#E2E8F0] dark:border-[#263244]';
+    const table = document.createElement('table');
+    table.className = 'w-full border-collapse text-left text-[12px]';
+
+    let bodyStart = 0;
+    if (tableRows.length >= 2 && isSeparatorRow(tableRows[1])) {
+      const thead = document.createElement('thead');
+      thead.className = 'bg-[#F8FAFC] dark:bg-[#151B25]';
+      const tr = document.createElement('tr');
+      tableRows[0].forEach((cell) => {
+        const th = document.createElement('th');
+        th.className = 'border-b border-[#E2E8F0] px-2.5 py-1.5 font-semibold text-[#0F172A] dark:border-[#263244] dark:text-[#F8FAFC]';
+        appendInlineFormatted(th, cell);
+        tr.appendChild(th);
+      });
+      thead.appendChild(tr);
+      table.appendChild(thead);
+      bodyStart = 2;
+    }
+
+    const tbody = document.createElement('tbody');
+    for (let r = bodyStart; r < tableRows.length; r++) {
+      if (isSeparatorRow(tableRows[r])) continue;
+      const tr = document.createElement('tr');
+      tr.className = 'border-t border-[#E2E8F0]/70 dark:border-[#263244]/70';
+      tableRows[r].forEach((cell) => {
+        const td = document.createElement('td');
+        td.className = 'px-2.5 py-1.5 align-top text-[#334155] dark:text-[#CBD5E1]';
+        appendInlineFormatted(td, cell);
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    target.appendChild(wrap);
+    tableRows = [];
+  };
+
   for (const rawLine of lines) {
     const line = rawLine.trim();
     if (!line) {
       flushParagraph();
       flushList();
+      flushTable();
       continue;
     }
+
+    if (line.startsWith('|') && line.includes('|', 1)) {
+      flushParagraph();
+      flushList();
+      tableRows.push(parsePipeCells(line));
+      continue;
+    }
+    flushTable();
 
     const headingMatch = line.match(/^#{1,4}\s+(.+)$/);
     if (headingMatch) {
@@ -156,4 +218,5 @@ export function renderSafeMarkdown(target: HTMLElement, rawMarkdown: string): vo
 
   flushParagraph();
   flushList();
+  flushTable();
 }
